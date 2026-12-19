@@ -8,6 +8,7 @@
         "@fontsource-variable/geist": "^5.3.1",
         "@fontsource-variable/geist-mono": "^5.3.1",
         "@fontsource-variable/noto-sans-bengali": "^5.3.1",
+        "@fontsource-variable/source-serif-4": "^5.3.2",
         "@xyflow/react": "^13.1.0",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
@@ -127,6 +128,8 @@
     "@fontsource-variable/geist-mono": ["@fontsource-variable/geist-mono@5.3.1", "", {}, "sha512-v56FPkAweNYp/9XlfU2pTs+8nDAKDuP8VGyXty/95BDJjEuGftAY7sWQ58C7iQF2MXM4rL2zGlpzPDIEGJWebw=="],
 
     "@fontsource-variable/noto-sans-bengali": ["@fontsource-variable/noto-sans-bengali@5.3.1", "", {}, "sha512-FuG9twjYlDO7PGkWYx72FgDUmDx1O7BnUdejlBxWFi3vEJYs/nkm8zFWnKRedhZZEcZQFeLsst7yRS7mxJ0QqA=="],
+
+    "@fontsource-variable/source-serif-4": ["@fontsource-variable/source-serif-4@5.3.2", "", {}, "sha512-Ln8jJcT7PsLnzDs2t3VdebJxi6VLGaRdHSpeuKq5rAj3i4hBLloJtC66t087eMi3SolETmmXKEh8XsmdmLopAg=="],
 
     "@formatjs/fast-memoize": ["@formatjs/fast-memoize@3.1.8", "", {}, "sha512-Y9YFFfeBDkAWmLWD3LVNHbHlyELsP2lYRNoY6+QhtPh1/ujCiX5QYBzAqe0cWdkCxKVezHLt0qjWz1veEUV7UA=="],
 

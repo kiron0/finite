@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button"
 import { useMachineStore } from "@/stores/machine-store"
+import { X } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useMemo } from "react"
 
@@ -67,7 +68,7 @@ export function TransitionTable({ active }: { active: string[] }) {
                     }))
                   }
                 >
-                  ×
+                  <X aria-hidden="true" />
                 </Button>
               </td>
             </tr>

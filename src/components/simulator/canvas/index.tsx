@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils"
 import type { Automaton } from "@/types/automata"
 import {
   Background,
+  BackgroundVariant,
   BaseEdge,
   Controls,
   Handle,
@@ -12,6 +13,7 @@ import {
   ReactFlow,
 } from "@xyflow/react"
 import type { Edge, EdgeProps, Node, NodeProps } from "@xyflow/react"
+import { ArrowRight } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useMemo, useState } from "react"
 
@@ -35,9 +37,9 @@ function StateShape({ data }: NodeProps<StateNode>) {
     <div
       aria-label={data.aria}
       className={cn(
-        "relative grid size-14 place-items-center rounded-full border-2 border-secondary bg-surface font-mono text-sm text-foreground",
+        "relative grid size-14 place-items-center rounded-full border-2 border-secondary bg-surface font-book text-lg text-foreground",
         data.active &&
-          "ring-2 ring-accent ring-offset-4 ring-offset-background",
+          "border-accent bg-accent text-background ring-4 ring-accent/20",
       )}
     >
       <Handle type="target" position={Position.Left} className="opacity-0" />
@@ -47,7 +49,7 @@ function StateShape({ data }: NodeProps<StateNode>) {
           aria-hidden="true"
           className="absolute top-1/2 -left-6 -translate-y-1/2 font-sans text-xl text-secondary"
         >
-          →
+          <ArrowRight className="size-5" />
         </span>
       )}
       {data.accepting && (
@@ -78,13 +80,26 @@ function TransitionShape(props: EdgeProps<GraphEdge>) {
     labelX = x
     labelY = y - 51
   } else {
-    const sign = sourceX < targetX ? -1 : 1
-    const sx = sign < 0 ? sourceX : sourceX - 56
-    const tx = sign < 0 ? targetX : targetX + 56
-    const arc = data?.curved ? sign * 38 : 0
-    labelX = (sx + tx) / 2
-    labelY = (sourceY + targetY) / 2 + arc / 2 - 8
-    path = `M ${sx},${sourceY} Q ${labelX},${(sourceY + targetY) / 2 + arc} ${tx},${targetY}`
+    // The handles sit on the right and left rims of the 56px states.
+    // Route opposite directions on separate sides of the center line.
+    const radius = 28
+    const fromX = sourceX - radius
+    const toX = targetX + radius
+    const angle = Math.atan2(targetY - sourceY, toX - fromX)
+    const dx = Math.cos(angle)
+    const dy = Math.sin(angle)
+    const offset = data?.curved ? 10 : 0
+    const inset = Math.sqrt(radius ** 2 - offset ** 2)
+    const sx = fromX + dx * inset + dy * offset
+    const sy = sourceY + dy * inset - dx * offset
+    const tx = toX - dx * inset + dy * offset
+    const ty = targetY - dy * inset - dx * offset
+    const bend = data?.curved ? 38 : 0
+    const mx = (sx + tx) / 2
+    const my = (sy + ty) / 2
+    path = `M ${sx},${sy} Q ${mx + dy * bend},${my - dx * bend} ${tx},${ty}`
+    labelX = mx + dy * (bend / 2 + 13)
+    labelY = my - dx * (bend / 2 + 13) + 5
   }
   return (
     <>
@@ -102,8 +117,8 @@ function TransitionShape(props: EdgeProps<GraphEdge>) {
         y={labelY}
         textAnchor="middle"
         fontSize="14"
-        fill="var(--foreground)"
-        stroke="var(--background)"
+        fill={data?.active ? "var(--accent)" : "var(--foreground)"}
+        stroke="var(--paper)"
         strokeWidth="4"
         paintOrder="stroke"
       >
@@ -112,6 +127,10 @@ function TransitionShape(props: EdgeProps<GraphEdge>) {
     </>
   )
 }
+const fitOptions = {
+  padding: { x: "40px", top: "84px", bottom: "60px" },
+  maxZoom: 1.25,
+} as const
 const nodeTypes = { finit: StateShape }
 const edgeTypes = { finit: TransitionShape }
 const noItems: string[] = []
@@ -181,9 +200,10 @@ export function Canvas({
   return (
     <div
       aria-label={t("diagram")}
-      className="h-[250px] min-w-0 overflow-hidden bg-background sm:h-[365px]"
+      className="h-64 min-w-0 overflow-hidden bg-paper sm:h-[clamp(17rem,37vh,26rem)]"
     >
       <ReactFlow<StateNode, GraphEdge>
+        proOptions={{ hideAttribution: true }}
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}
@@ -194,7 +214,7 @@ export function Canvas({
         minZoom={0.1}
         maxZoom={2}
         fitView
-        fitViewOptions={{ padding: 0.27, maxZoom: 1.15 }}
+        fitViewOptions={fitOptions}
         onNodeDrag={(_, node) =>
           setMoving({ id: node.id, position: node.position })
         }
@@ -212,8 +232,17 @@ export function Canvas({
           "controls.fitView.ariaLabel": t("fit"),
         }}
       >
-        <Background gap={18} size={1} color="var(--border)" />
-        <Controls showInteractive={false} />
+        <Background
+          variant={BackgroundVariant.Lines}
+          gap={24}
+          lineWidth={1}
+          color="var(--grid)"
+        />
+        <Controls
+          fitViewOptions={fitOptions}
+          orientation="horizontal"
+          showInteractive={false}
+        />
       </ReactFlow>
     </div>
   )

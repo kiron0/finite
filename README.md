@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <img src="./docs/simulator-preview.png" width="100%" alt="Finit in dark mode. The transition from q₀ to q₁ is highlighted after reading 1, and the next symbol is 0." />
+  <img src="./docs/simulator-preview.png" width="100%" alt="Finit in light mode. The transition from q₀ to q₁ is highlighted after reading 1, and the next symbol is 0." />
 </p>
 
 ## Walk through a match
@@ -29,6 +29,8 @@ The default machine accepts binary strings ending in `1`. Enter `101` and select
 - **Test:** Step forward or back, play a run, or test several inputs at once.
 - **Take it with you:** Import and export JSON. Simulation runs locally in the browser.
 
+The editor uses [React Flow](https://reactflow.dev/) under the [MIT license](./public/react-flow-LICENSE.txt).
+
 ## Quick start
 
 ```sh
@@ -36,4 +38,4 @@ bun install
 bun run dev
 ```
 
-Open [localhost:3000](http://localhost:3000) and select **Try the simulator**. Finit is in development; [PLAN.md](PLAN.md) tracks what’s verified and what’s next.
+Open [localhost:3000](http://localhost:3000) and select **Open simulator** or **Simulator**. Finit is in development; [PLAN.md](PLAN.md) tracks what’s verified and what’s next.

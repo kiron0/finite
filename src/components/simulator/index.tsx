@@ -1,5 +1,6 @@
 "use client"
 
+import { Legend } from "@/components/common/legend"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -26,10 +27,12 @@ import type { SimulationResult } from "@/types/simulation"
 import {
   ArrowLeft,
   ArrowRight,
+  ChevronDown,
   Pause,
   Play,
   Redo2,
   RotateCcw,
+  Settings2,
   Undo2,
 } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -143,7 +146,7 @@ export function Simulator() {
 
   return (
     <div
-      className="mt-7"
+      className="mt-5"
       tabIndex={0}
       role="region"
       aria-label={t("title")}
@@ -172,18 +175,28 @@ export function Simulator() {
         }
       }}
     >
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <div className="min-w-0 space-y-4">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="min-w-0">
           <section
-            className="min-w-0 overflow-hidden rounded-xl border border-border bg-surface"
+            className="sheet min-w-0 overflow-hidden"
             aria-label={t("diagram")}
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2">
-              <h2 className="font-medium">{t("diagram")}</h2>
+              <h2 className="font-semibold">{t("diagram")}</h2>
+              <div className="hidden xl:block">
+                <Legend />
+              </div>
+              <a
+                href="#machine"
+                className="text-sm font-medium text-accent lg:hidden"
+              >
+                {t("editMachine")}
+              </a>
               <div className="flex gap-1.5">
                 <Button
                   type="button"
-                  className="min-h-8 px-2"
+                  variant="ghost"
+                  size="icon"
                   disabled={!canUndo}
                   onClick={undo}
                   aria-label={t("undo")}
@@ -192,7 +205,8 @@ export function Simulator() {
                 </Button>
                 <Button
                   type="button"
-                  className="min-h-8 px-2"
+                  variant="ghost"
+                  size="icon"
                   disabled={!canRedo}
                   onClick={redo}
                   aria-label={t("redo")}
@@ -208,10 +222,14 @@ export function Simulator() {
               traversed={traversed}
               onMove={move}
             />
-            <div className="border-t border-border px-4 py-3 sm:px-5">
+            <div className="border-t border-border bg-muted px-4 py-3 sm:px-5">
               <p
                 role="status"
-                className="text-sm font-semibold"
+                className={
+                  atEnd && result?.status !== "accepted"
+                    ? "text-sm font-medium text-danger"
+                    : "text-sm font-medium text-accent"
+                }
                 aria-live="polite"
               >
                 {announcement}
@@ -228,7 +246,7 @@ export function Simulator() {
                 </p>
               )}
               {step && (
-                <div className="mt-3 grid min-w-0 gap-3 sm:grid-cols-2">
+                <div className="mt-2 grid min-w-0 grid-cols-2 gap-3">
                   <div>
                     <h3 className="text-xs text-secondary">{t("now")}</h3>
                     <p className="mt-1 text-sm break-words">
@@ -261,7 +279,7 @@ export function Simulator() {
               )}
             </div>
             <section
-              className="min-w-0 border-t border-border p-4 sm:p-5"
+              className="min-w-0 border-t border-border p-4 sm:px-5"
               aria-label={t("controls")}
             >
               <form
@@ -290,7 +308,7 @@ export function Simulator() {
                     {t("tokenMode")}
                   </Label>
                 </div>
-                <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+                <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-2">
                   <Input
                     id={`${id}-input`}
                     value={input}
@@ -302,7 +320,7 @@ export function Simulator() {
                     maxLength={10000}
                     autoComplete="off"
                     spellCheck={false}
-                    className="block w-full min-w-0 rounded-md border border-border bg-background px-3 py-2 font-mono"
+                    className="block h-10 w-full min-w-0 bg-paper font-mono"
                   />
                   <Button
                     type="button"
@@ -314,6 +332,9 @@ export function Simulator() {
                     }}
                   >
                     ε
+                  </Button>
+                  <Button type="submit" variant="default">
+                    {t("run")}
                   </Button>
                 </div>
                 <p className="mt-2 text-sm break-words text-secondary">
@@ -329,12 +350,10 @@ export function Simulator() {
                     )}
                   </p>
                 )}
-                <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <Button type="submit" variant="default">
-                    {t("run")}
-                  </Button>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
                   <Button
                     type="button"
+                    size="icon-lg"
                     disabled={!step || position === 0}
                     onClick={() => showStep(position - 1)}
                     aria-label={t("previous")}
@@ -343,6 +362,7 @@ export function Simulator() {
                   </Button>
                   <Button
                     type="button"
+                    size="icon-lg"
                     disabled={!step || atEnd}
                     onClick={() => setPlaying(!playing)}
                     aria-label={playing && !atEnd ? t("pause") : t("play")}
@@ -355,6 +375,7 @@ export function Simulator() {
                   </Button>
                   <Button
                     type="button"
+                    size="icon-lg"
                     disabled={!step || atEnd}
                     onClick={() => showStep(position + 1)}
                     aria-label={t("next")}
@@ -363,6 +384,7 @@ export function Simulator() {
                   </Button>
                   <Button
                     type="button"
+                    size="icon-lg"
                     disabled={!result}
                     onClick={() => showStep(0)}
                     aria-label={t("restart")}
@@ -373,7 +395,10 @@ export function Simulator() {
                     value={String(speed)}
                     onValueChange={(value) => setSpeed(Number(value))}
                   >
-                    <SelectTrigger aria-label={t("speed")}>
+                    <SelectTrigger
+                      aria-label={t("speed")}
+                      className="data-[size=default]:h-10"
+                    >
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -387,6 +412,7 @@ export function Simulator() {
                   <Button
                     type="button"
                     disabled={!step || atEnd}
+                    className="max-sm:grow"
                     onClick={() => result && showStep(result.steps.length - 1)}
                   >
                     {t("finish")}
@@ -425,109 +451,114 @@ export function Simulator() {
               )}
             </section>
           </section>
-          <Batch valid={report.isValid} tokenMode={tokenMode} />
-          <details className="rounded-xl border border-border bg-surface">
-            <summary className="cursor-pointer px-4 py-3 font-medium">
-              {t("table")}
-            </summary>
-            <TransitionTable active={traversed} />
-          </details>
-          <details
-            className="rounded-xl border border-border bg-surface"
-            open={report.errors.length > 0 || undefined}
-          >
-            <summary className="cursor-pointer px-4 py-3 font-medium">
-              {t("diagnostics", { count: issues.length })}
-            </summary>
-            <div className="border-t border-border px-4 py-3 text-sm">
-              {issues.length ? (
-                <ul className="max-h-72 space-y-2 overflow-auto">
-                  {issues.slice(0, 80).map((issue) => (
-                    <li
-                      key={issue.id}
-                      className="flex flex-wrap items-center gap-2"
-                    >
-                      <span
-                        className={
-                          issue.severity === "error"
-                            ? "font-mono text-danger"
-                            : "font-mono text-secondary"
-                        }
+          <div className="sheet mt-5 divide-y divide-border overflow-hidden">
+            <Batch valid={report.isValid} tokenMode={tokenMode} />
+            <details>
+              <summary className="cursor-pointer px-4 py-3 font-medium">
+                {t("table")}
+              </summary>
+              <TransitionTable active={traversed} />
+            </details>
+            <details open={report.errors.length > 0 || undefined}>
+              <summary className="cursor-pointer px-4 py-3 font-medium">
+                {t("diagnostics", { count: issues.length })}
+              </summary>
+              <div className="border-t border-border px-4 py-3 text-sm">
+                {issues.length ? (
+                  <ul className="max-h-72 space-y-2 overflow-auto">
+                    {issues.slice(0, 80).map((issue) => (
+                      <li
+                        key={issue.id}
+                        className="flex flex-wrap items-center gap-2"
                       >
-                        {issue.code}
-                      </span>
-                      <span>
-                        {diagnostic(issue.messageKey, issue.params ?? {})}
-                      </span>
-                      {[
-                        "TR004",
-                        "TR003",
-                        "TR006",
-                        "TR007",
-                        "TR009",
-                        "ST003",
-                        "ST009",
-                        "ST013",
-                      ].includes(issue.code) && (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            const result = previewRepair(machine, issue)
-                            setRepair(
-                              result ? { source: machine, result } : null,
-                            )
-                          }}
+                        <span
+                          className={
+                            issue.severity === "error"
+                              ? "font-mono text-danger"
+                              : "font-mono text-secondary"
+                          }
                         >
-                          {t("previewFix")}
-                        </Button>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-secondary">{t("noDiagnostics")}</p>
-              )}
-              {repairReady && (
-                <div className="mt-3 rounded-lg border border-border p-3">
-                  <p>
-                    {t("repairSummary", {
-                      states: repairReady.states.length,
-                      transitions: repairReady.transitions.length,
-                    })}
-                  </p>
-                  <p className="mt-1 text-secondary">{t("repairReview")}</p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <Button
-                      type="button"
-                      variant="default"
-                      onClick={() => {
-                        edit(() => repairReady)
-                        setRepair(null)
-                      }}
-                    >
-                      {t("applyFix")}
-                    </Button>
-                    <Button type="button" onClick={() => setRepair(null)}>
-                      {t("cancelFix")}
-                    </Button>
+                          {issue.code}
+                        </span>
+                        <span>
+                          {diagnostic(issue.messageKey, issue.params ?? {})}
+                        </span>
+                        {[
+                          "TR004",
+                          "TR003",
+                          "TR006",
+                          "TR007",
+                          "TR009",
+                          "ST003",
+                          "ST009",
+                          "ST013",
+                        ].includes(issue.code) && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              const result = previewRepair(machine, issue)
+                              setRepair(
+                                result ? { source: machine, result } : null,
+                              )
+                            }}
+                          >
+                            {t("previewFix")}
+                          </Button>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-secondary">{t("noDiagnostics")}</p>
+                )}
+                {repairReady && (
+                  <div className="mt-3 rounded-lg border border-border p-3">
+                    <p>
+                      {t("repairSummary", {
+                        states: repairReady.states.length,
+                        transitions: repairReady.transitions.length,
+                      })}
+                    </p>
+                    <p className="mt-1 text-secondary">{t("repairReview")}</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Button
+                        type="button"
+                        variant="default"
+                        onClick={() => {
+                          edit(() => repairReady)
+                          setRepair(null)
+                        }}
+                      >
+                        {t("applyFix")}
+                      </Button>
+                      <Button type="button" onClick={() => setRepair(null)}>
+                        {t("cancelFix")}
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
-          </details>
+                )}
+              </div>
+            </details>
+          </div>
         </div>
-        <Collapsible className="min-w-0 self-start border-t border-border lg:border-t-0 lg:border-l">
+        <Collapsible
+          defaultOpen
+          id="machine"
+          className="sheet min-w-0 scroll-mt-4"
+        >
           <CollapsibleTrigger asChild>
             <Button
               variant="ghost"
-              className="w-full justify-start font-medium"
+              className="group h-13 w-full justify-start rounded-xl text-base font-semibold has-[>svg]:px-4"
             >
+              <Settings2 />
               {t("editMachine")}
+              <ChevronDown className="ms-auto group-data-[state=open]:rotate-180" />
             </Button>
           </CollapsibleTrigger>
-          <CollapsibleContent>
+          <CollapsibleContent className="border-t border-border lg:max-h-[max(34rem,calc(100dvh-16rem))] lg:overflow-y-auto">
             <Editor />
           </CollapsibleContent>
         </Collapsible>

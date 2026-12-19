@@ -11,13 +11,13 @@ export default async function Page({
   setRequestLocale(locale)
   const t = await getTranslations("simulator")
   return (
-    <main className="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-8">
-      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+    <main className="page-width pt-6 pb-12">
+      <h1 className="font-book text-3xl font-medium tracking-tight sm:text-4xl">
         {t("title")}
       </h1>
-      <p className="mt-2 max-w-xl text-secondary">{t("description")}</p>
+      <p className="mt-1 text-sm text-secondary">{t("description")}</p>
       <Simulator />
-      <section className="mt-7 border-t border-border pt-4">
+      <section className="mt-6 flex flex-wrap items-center gap-x-6 border-t border-border pt-4 text-secondary">
         <h2 className="font-medium">{t("formal")}</h2>
         <MathExpression source={String.raw`M = (Q, \Sigma, \delta, q_0, F)`} />
       </section>

@@ -2,13 +2,33 @@
   "header": {
     "settings": "Display settings",
     "switchLanguage": "Switch to Bangla",
-    "switchTheme": "Switch theme"
+    "switchTheme": "Switch theme",
+    "navigation": "Navigation",
+    "learn": "Learn"
   },
   "home": {
-    "title": "Build an automaton. Follow every step.",
-    "description": "Draw a DFA, NFA, or ε-NFA and see exactly why it accepts or rejects a string.",
-    "action": "Try the simulator",
-    "socialImageAlt": "Finit, a DFA, NFA, and epsilon-NFA simulator with step-by-step state diagrams."
+    "title": "Finite automata, step by step",
+    "description": "Build a DFA, NFA or ε-NFA and see why it accepts or rejects a string.",
+    "action": "Open simulator",
+    "socialImageAlt": "Finit, a DFA, NFA, and epsilon-NFA simulator with step-by-step state diagrams.",
+    "guide": "Reading the diagram",
+    "arrows": "Where does the machine start?",
+    "arrowsAnswer": "The arrow coming from outside the diagram points to q₀. Start there and read the input from left to right. For each symbol, follow the arrow with that label.",
+    "loop": "What does a loop mean?",
+    "loopAnswer": "A loop reads one symbol and returns to the same state. At q₁, reading another 1 keeps the machine in q₁.",
+    "double": "Why does q₁ have two circles?",
+    "doubleAnswer": "The inner circle marks an accepting state. The machine accepts 101 because it finishes in q₁. Try 10 instead. Its last 0 takes the machine back to q₀, so it rejects the string.",
+    "start": "Start",
+    "accept": "Accepting",
+    "active": "Active",
+    "play": "Play",
+    "pause": "Pause",
+    "replay": "Replay",
+    "current": "Active state {state}",
+    "transition": "Reading {symbol} moved the machine from {from} to {to}. Next, read {next}.",
+    "begin": "Start at q₀ before reading the first symbol.",
+    "yes": "The string ends in 1, so the machine finishes in q₁.",
+    "no": "The last 0 takes the machine back to q₀."
   },
   "simulator": {
     "title": "Simulator",
@@ -22,7 +42,7 @@
     "run": "Run",
     "previous": "Previous step",
     "next": "Next step",
-    "ready": "Run the example to start.",
+    "ready": "Select Run to step through the input.",
     "progress": "Symbols consumed: {position}",
     "active": "Active states: {states}",
     "accepted": "Accepted",

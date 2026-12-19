@@ -2,37 +2,67 @@
 
 import { Button } from "@/components/ui/button"
 import { Link, usePathname } from "@/i18n/navigation"
-import { Moon, Sun } from "lucide-react"
+import { Languages, Moon, Sun } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { useTheme } from "next-themes"
 import Image from "next/image"
 
 export function Header() {
   const t = useTranslations("header")
-  const locale = useLocale()
+  const simulator = useTranslations("simulator")
+  const target = useLocale() === "en" ? "bn" : "en"
   const pathname = usePathname()
   const { setTheme } = useTheme()
-  const target = locale === "en" ? "bn" : "en"
   return (
-    <header className="border-b border-border">
-      <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:px-8">
-        <Link href="/" className="inline-flex items-center gap-2 font-semibold">
-          <Image src="/logo.svg" width={28} height={28} alt="" unoptimized />
+    <header className="border-b border-border bg-surface">
+      <div className="page-width flex flex-wrap items-center gap-x-3 sm:gap-x-8">
+        <Link
+          href="/"
+          className="inline-flex h-16 items-center gap-1 text-xl font-semibold tracking-tight sm:gap-2 sm:text-2xl"
+        >
+          <Image
+            src="/logo.svg"
+            width={32}
+            height={32}
+            alt=""
+            loading="eager"
+            unoptimized
+          />
           Finit
         </Link>
-        <nav aria-label={t("settings")} className="flex items-center gap-2">
-          <Button asChild>
+        <nav aria-label={t("navigation")} className="flex gap-6">
+          {(["/", "/simulator"] as const).map((href) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={pathname === href ? "page" : undefined}
+              className="flex h-16 items-center border-b-2 border-transparent text-sm font-medium text-secondary hover:text-foreground aria-[current=page]:border-accent aria-[current=page]:text-accent max-sm:aria-[current=page]:hidden"
+            >
+              {href === "/" ? t("learn") : simulator("title")}
+            </Link>
+          ))}
+        </nav>
+        <div
+          role="group"
+          aria-label={t("settings")}
+          className="ms-auto flex items-center sm:gap-2"
+        >
+          <Button asChild variant="ghost" className="max-sm:has-[>svg]:px-1">
             <Link
               href={pathname}
               locale={target}
               lang={target}
               aria-label={t("switchLanguage")}
             >
+              <Languages className="hidden sm:block" aria-hidden="true" />
               {target === "bn" ? "বাংলা" : "English"}
             </Link>
           </Button>
+          <span className="hidden h-5 w-px bg-border sm:block" />
           <Button
             type="button"
+            variant="ghost"
+            size="icon-lg"
             onClick={() =>
               setTheme(
                 document.documentElement.classList.contains("dark")
@@ -41,12 +71,11 @@ export function Header() {
               )
             }
             aria-label={t("switchTheme")}
-            className="min-w-10 px-2"
           >
-            <Sun aria-hidden="true" size={17} className="hidden dark:block" />
-            <Moon aria-hidden="true" size={17} className="dark:hidden" />
+            <Sun aria-hidden="true" className="hidden dark:block" />
+            <Moon aria-hidden="true" className="dark:hidden" />
           </Button>
-        </nav>
+        </div>
       </div>
     </header>
   )

@@ -1,6 +1,7 @@
 import "@xyflow/react/dist/style.css"
 import "katex/dist/katex.min.css"
 import "@fontsource-variable/geist"
+import "@fontsource-variable/source-serif-4"
 import "@fontsource-variable/geist-mono"
 import "@fontsource-variable/noto-sans-bengali"
 import "@/styles/globals.css"

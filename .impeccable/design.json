@@ -1,0 +1,525 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-19T04:41:08Z",
+  "title": "Design System: Finit",
+  "extensions": {
+    "colorMeta": {
+      "background": {
+        "role": "neutral",
+        "displayName": "Page",
+        "tonalRamp": [
+          "oklch(15% 0.001 258)",
+          "oklch(26% 0.002 258)",
+          "oklch(38% 0.003 258)",
+          "oklch(49% 0.005 258)",
+          "oklch(61% 0.004 258)",
+          "oklch(72% 0.003 258)",
+          "oklch(84% 0.002 258)",
+          "oklch(95% 0.001 258)"
+        ]
+      },
+      "foreground": {
+        "role": "neutral",
+        "displayName": "Text",
+        "tonalRamp": [
+          "oklch(15% 0.014 259)",
+          "oklch(26% 0.029 259)",
+          "oklch(38% 0.043 259)",
+          "oklch(49% 0.058 259)",
+          "oklch(61% 0.055 259)",
+          "oklch(72% 0.043 259)",
+          "oklch(84% 0.024 259)",
+          "oklch(95% 0.008 259)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Sheet",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(26% 0.000 0)",
+          "oklch(38% 0.000 0)",
+          "oklch(49% 0.000 0)",
+          "oklch(61% 0.000 0)",
+          "oklch(72% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Graph paper",
+        "tonalRamp": [
+          "oklch(15% 0.001 248)",
+          "oklch(26% 0.002 248)",
+          "oklch(38% 0.003 248)",
+          "oklch(49% 0.003 248)",
+          "oklch(61% 0.003 248)",
+          "oklch(72% 0.003 248)",
+          "oklch(84% 0.001 248)",
+          "oklch(95% 0.000 248)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted fill",
+        "tonalRamp": [
+          "oklch(15% 0.002 253)",
+          "oklch(26% 0.005 253)",
+          "oklch(38% 0.007 253)",
+          "oklch(49% 0.010 253)",
+          "oklch(61% 0.009 253)",
+          "oklch(72% 0.007 253)",
+          "oklch(84% 0.004 253)",
+          "oklch(95% 0.001 253)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Divider",
+        "tonalRamp": [
+          "oklch(15% 0.005 255)",
+          "oklch(26% 0.010 255)",
+          "oklch(38% 0.016 255)",
+          "oklch(49% 0.021 255)",
+          "oklch(61% 0.020 255)",
+          "oklch(72% 0.015 255)",
+          "oklch(84% 0.009 255)",
+          "oklch(95% 0.003 255)"
+        ]
+      },
+      "input": {
+        "role": "neutral",
+        "displayName": "Field stroke",
+        "tonalRamp": [
+          "oklch(15% 0.009 254)",
+          "oklch(26% 0.019 254)",
+          "oklch(38% 0.028 254)",
+          "oklch(49% 0.038 254)",
+          "oklch(61% 0.036 254)",
+          "oklch(72% 0.028 254)",
+          "oklch(84% 0.016 254)",
+          "oklch(95% 0.005 254)"
+        ]
+      },
+      "secondary": {
+        "role": "neutral",
+        "displayName": "Secondary text",
+        "tonalRamp": [
+          "oklch(15% 0.012 255)",
+          "oklch(26% 0.023 255)",
+          "oklch(38% 0.035 255)",
+          "oklch(49% 0.046 255)",
+          "oklch(61% 0.045 255)",
+          "oklch(72% 0.034 255)",
+          "oklch(84% 0.020 255)",
+          "oklch(95% 0.007 255)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Playback blue",
+        "tonalRamp": [
+          "oklch(15% 0.048 264)",
+          "oklch(26% 0.095 264)",
+          "oklch(38% 0.143 264)",
+          "oklch(49% 0.190 264)",
+          "oklch(61% 0.182 264)",
+          "oklch(72% 0.141 264)",
+          "oklch(84% 0.080 264)",
+          "oklch(95% 0.027 264)"
+        ]
+      },
+      "highlight": {
+        "role": "primary",
+        "displayName": "Symbol highlight",
+        "tonalRamp": [
+          "oklch(15% 0.007 262)",
+          "oklch(26% 0.013 262)",
+          "oklch(38% 0.020 262)",
+          "oklch(49% 0.027 262)",
+          "oklch(61% 0.026 262)",
+          "oklch(72% 0.020 262)",
+          "oklch(84% 0.011 262)",
+          "oklch(95% 0.004 262)"
+        ]
+      },
+      "grid": {
+        "role": "neutral",
+        "displayName": "Grid",
+        "tonalRamp": [
+          "oklch(15% 0.005 256)",
+          "oklch(26% 0.009 256)",
+          "oklch(38% 0.014 256)",
+          "oklch(49% 0.019 256)",
+          "oklch(61% 0.018 256)",
+          "oklch(72% 0.014 256)",
+          "oklch(84% 0.008 256)",
+          "oklch(95% 0.003 256)"
+        ]
+      },
+      "danger": {
+        "role": "secondary",
+        "displayName": "Rejection and error",
+        "tonalRamp": [
+          "oklch(15% 0.044 18)",
+          "oklch(26% 0.088 18)",
+          "oklch(38% 0.133 18)",
+          "oklch(49% 0.177 18)",
+          "oklch(61% 0.170 18)",
+          "oklch(72% 0.131 18)",
+          "oklch(84% 0.074 18)",
+          "oklch(95% 0.025 18)"
+        ]
+      },
+      "background-dark": {
+        "role": "neutral",
+        "displayName": "Page (dark)",
+        "tonalRamp": [
+          "oklch(15% 0.006 256)",
+          "oklch(26% 0.013 256)",
+          "oklch(38% 0.019 256)",
+          "oklch(49% 0.025 256)",
+          "oklch(61% 0.024 256)",
+          "oklch(72% 0.019 256)",
+          "oklch(84% 0.011 256)",
+          "oklch(95% 0.004 256)"
+        ]
+      },
+      "foreground-dark": {
+        "role": "neutral",
+        "displayName": "Text (dark)",
+        "tonalRamp": [
+          "oklch(15% 0.004 261)",
+          "oklch(26% 0.009 261)",
+          "oklch(38% 0.013 261)",
+          "oklch(49% 0.018 261)",
+          "oklch(61% 0.017 261)",
+          "oklch(72% 0.013 261)",
+          "oklch(84% 0.007 261)",
+          "oklch(95% 0.002 261)"
+        ]
+      },
+      "surface-dark": {
+        "role": "neutral",
+        "displayName": "Sheet (dark)",
+        "tonalRamp": [
+          "oklch(15% 0.009 258)",
+          "oklch(26% 0.017 258)",
+          "oklch(38% 0.026 258)",
+          "oklch(49% 0.034 258)",
+          "oklch(61% 0.033 258)",
+          "oklch(72% 0.025 258)",
+          "oklch(84% 0.014 258)",
+          "oklch(95% 0.005 258)"
+        ]
+      },
+      "paper-dark": {
+        "role": "neutral",
+        "displayName": "Graph paper (dark)",
+        "tonalRamp": [
+          "oklch(15% 0.009 256)",
+          "oklch(26% 0.018 256)",
+          "oklch(38% 0.027 256)",
+          "oklch(49% 0.036 256)",
+          "oklch(61% 0.034 256)",
+          "oklch(72% 0.026 256)",
+          "oklch(84% 0.015 256)",
+          "oklch(95% 0.005 256)"
+        ]
+      },
+      "muted-dark": {
+        "role": "neutral",
+        "displayName": "Muted fill (dark)",
+        "tonalRamp": [
+          "oklch(15% 0.010 256)",
+          "oklch(26% 0.021 256)",
+          "oklch(38% 0.031 256)",
+          "oklch(49% 0.041 256)",
+          "oklch(61% 0.039 256)",
+          "oklch(72% 0.030 256)",
+          "oklch(84% 0.017 256)",
+          "oklch(95% 0.006 256)"
+        ]
+      },
+      "border-dark": {
+        "role": "neutral",
+        "displayName": "Divider (dark)",
+        "tonalRamp": [
+          "oklch(15% 0.012 257)",
+          "oklch(26% 0.024 257)",
+          "oklch(38% 0.036 257)",
+          "oklch(49% 0.049 257)",
+          "oklch(61% 0.047 257)",
+          "oklch(72% 0.036 257)",
+          "oklch(84% 0.020 257)",
+          "oklch(95% 0.007 257)"
+        ]
+      },
+      "input-dark": {
+        "role": "neutral",
+        "displayName": "Field stroke (dark)",
+        "tonalRamp": [
+          "oklch(15% 0.011 258)",
+          "oklch(26% 0.022 258)",
+          "oklch(38% 0.034 258)",
+          "oklch(49% 0.045 258)",
+          "oklch(61% 0.043 258)",
+          "oklch(72% 0.033 258)",
+          "oklch(84% 0.019 258)",
+          "oklch(95% 0.006 258)"
+        ]
+      },
+      "secondary-dark": {
+        "role": "neutral",
+        "displayName": "Secondary text (dark)",
+        "tonalRamp": [
+          "oklch(15% 0.010 257)",
+          "oklch(26% 0.020 257)",
+          "oklch(38% 0.030 257)",
+          "oklch(49% 0.041 257)",
+          "oklch(61% 0.039 257)",
+          "oklch(72% 0.030 257)",
+          "oklch(84% 0.017 257)",
+          "oklch(95% 0.006 257)"
+        ]
+      },
+      "accent-dark": {
+        "role": "primary",
+        "displayName": "Playback blue (dark)",
+        "tonalRamp": [
+          "oklch(15% 0.027 261)",
+          "oklch(26% 0.055 261)",
+          "oklch(38% 0.082 261)",
+          "oklch(49% 0.110 261)",
+          "oklch(61% 0.106 261)",
+          "oklch(72% 0.081 261)",
+          "oklch(84% 0.046 261)",
+          "oklch(95% 0.015 261)"
+        ]
+      },
+      "highlight-dark": {
+        "role": "primary",
+        "displayName": "Symbol highlight (dark)",
+        "tonalRamp": [
+          "oklch(15% 0.022 259)",
+          "oklch(26% 0.044 259)",
+          "oklch(38% 0.065 259)",
+          "oklch(49% 0.087 259)",
+          "oklch(61% 0.084 259)",
+          "oklch(72% 0.064 259)",
+          "oklch(84% 0.037 259)",
+          "oklch(95% 0.012 259)"
+        ]
+      },
+      "grid-dark": {
+        "role": "neutral",
+        "displayName": "Grid (dark)",
+        "tonalRamp": [
+          "oklch(15% 0.012 258)",
+          "oklch(26% 0.024 258)",
+          "oklch(38% 0.036 258)",
+          "oklch(49% 0.049 258)",
+          "oklch(61% 0.047 258)",
+          "oklch(72% 0.036 258)",
+          "oklch(84% 0.020 258)",
+          "oklch(95% 0.007 258)"
+        ]
+      },
+      "danger-dark": {
+        "role": "secondary",
+        "displayName": "Rejection and error (dark)",
+        "tonalRamp": [
+          "oklch(15% 0.031 8)",
+          "oklch(26% 0.062 8)",
+          "oklch(38% 0.093 8)",
+          "oklch(49% 0.123 8)",
+          "oklch(61% 0.119 8)",
+          "oklch(72% 0.091 8)",
+          "oklch(84% 0.052 8)",
+          "oklch(95% 0.017 8)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Lesson title."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Simulator heading from 640px."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Diagram and editor headers."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Lesson explanations."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Action and navigation labels."
+      },
+      "symbol": {
+        "displayName": "Symbol",
+        "purpose": "Input tiles from 640px."
+      },
+      "display-bn": {
+        "displayName": "Bangla display",
+        "purpose": "Bangla lesson heading."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sheet",
+        "value": "0 4px 12px rgb(0 0 0 / 4%)",
+        "purpose": "Separate the worksheet from the page."
+      },
+      {
+        "name": "example",
+        "value": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+        "purpose": "Lift the selected string."
+      },
+      {
+        "name": "field",
+        "value": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+        "purpose": "Define the field edge."
+      }
+    ],
+    "motion": [
+      {
+        "name": "trace",
+        "value": "320ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Draw the current arrow when reduced motion is off."
+      },
+      {
+        "name": "controls",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Transition control colors."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Run a simulation.",
+      "html": "<button type=\"button\" class=\"ds-primary\">Run</button>",
+      "css": ".ds-primary{background:var(--accent,#184fd6);color:var(--background,#f7f9fc);border:0;height:2.5rem;border-radius:.375rem;font:500 .875rem/1.25rem \"Geist Variable\",\"Noto Sans Bengali Variable\",sans-serif;padding:0 1rem;cursor:pointer;transition:background-color 150ms cubic-bezier(.4,0,.2,1),border-color 150ms cubic-bezier(.4,0,.2,1)}.ds-primary:enabled:hover{background:color-mix(in oklab,var(--accent,#184fd6) 90%,transparent)}.ds-primary:focus-visible{outline:2px solid var(--accent,#184fd6);outline-offset:3px;box-shadow:0 0 0 3px color-mix(in oklab,var(--accent,#184fd6) 50%,transparent);border-color:var(--accent,#184fd6)}.ds-primary:disabled{opacity:.5;pointer-events:none}"
+    },
+    {
+      "name": "Outline button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Offer a supporting action.",
+      "html": "<button type=\"button\" class=\"ds-outline\">Load example</button>",
+      "css": ".ds-outline{background:var(--surface,#ffffff);color:var(--foreground,#142642);border:1px solid var(--border,#d2dce9);height:2.5rem;border-radius:.375rem;font:500 .875rem/1.25rem \"Geist Variable\",\"Noto Sans Bengali Variable\",sans-serif;padding:0 1rem;cursor:pointer;transition:background-color 150ms cubic-bezier(.4,0,.2,1),border-color 150ms cubic-bezier(.4,0,.2,1)}.ds-outline:enabled:hover{background:var(--muted,#edf2f8);border-color:var(--input,#94a6bc)}.ds-outline:focus-visible{outline:2px solid var(--accent,#184fd6);outline-offset:3px;box-shadow:0 0 0 3px color-mix(in oklab,var(--accent,#184fd6) 50%,transparent);border-color:var(--accent,#184fd6)}.ds-outline:disabled{opacity:.5;pointer-events:none}"
+    },
+    {
+      "name": "Ghost button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Switch languages.",
+      "html": "<button type=\"button\" class=\"ds-ghost\" lang=\"bn\">বাংলা</button>",
+      "css": ".ds-ghost{background:transparent;color:var(--foreground,#142642);border:0;height:2.5rem;border-radius:.375rem;font:500 .875rem/1.25rem \"Geist Variable\",\"Noto Sans Bengali Variable\",sans-serif;padding:0 1rem;cursor:pointer;transition:background-color 150ms cubic-bezier(.4,0,.2,1),border-color 150ms cubic-bezier(.4,0,.2,1)}.ds-ghost:enabled:hover{background:var(--muted,#edf2f8)}.ds-ghost:focus-visible{outline:2px solid var(--accent,#184fd6);outline-offset:3px;box-shadow:0 0 0 3px color-mix(in oklab,var(--accent,#184fd6) 50%,transparent);border-color:var(--accent,#184fd6)}.ds-ghost:disabled{opacity:.5;pointer-events:none}"
+    },
+    {
+      "name": "Input string",
+      "kind": "input",
+      "refersTo": "input-string",
+      "description": "Enter the symbols to run.",
+      "html": "<input class=\"ds-input\" aria-label=\"Input string\" value=\"101\" spellcheck=\"false\">",
+      "css": ".ds-input{height:2.5rem;max-width:100%;padding:.25rem .75rem;border:1px solid var(--input,#94a6bc);border-radius:.375rem;box-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);font:1rem/1.5rem \"Geist Mono Variable\",\"Noto Sans Bengali Variable\",monospace;background:var(--paper,#fbfdff);color:var(--foreground,#142642);caret-color:var(--accent,#184fd6);transition:box-shadow 150ms cubic-bezier(.4,0,.2,1)}@media(min-width:768px){.ds-input{font-size:.875rem;line-height:1.25rem}}.ds-input:focus-visible{outline:2px solid var(--accent,#184fd6);outline-offset:3px;box-shadow:0 0 0 3px color-mix(in oklab,var(--accent,#184fd6) 50%,transparent);border-color:var(--accent,#184fd6)}.ds-input[aria-invalid=true]{border-color:var(--danger,#b6283e)}.ds-input:disabled{opacity:.5}"
+    },
+    {
+      "name": "Page navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Underline the current page.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Navigation\"><a href=\"/\" aria-current=\"page\">Learn</a><a href=\"/simulator\">Simulator</a></nav>",
+      "css": ".ds-nav{display:flex;gap:1.5rem;background:var(--surface,#ffffff);border-bottom:1px solid var(--border,#d2dce9)}.ds-nav a{display:flex;align-items:center;height:4rem;font:500 .875rem/1.25rem \"Geist Variable\",\"Noto Sans Bengali Variable\",sans-serif;text-decoration:none;color:var(--secondary,#50637c);border-bottom:2px solid transparent}.ds-nav a:hover{color:var(--foreground,#142642)}.ds-nav a:focus-visible{outline:2px solid var(--accent,#184fd6);outline-offset:3px}.ds-nav a[aria-current=page]{color:var(--accent,#184fd6);border-color:var(--accent,#184fd6)}@media(width<640px){.ds-nav a[aria-current=page]{display:none}}"
+    },
+    {
+      "name": "Example selector",
+      "kind": "chip",
+      "refersTo": "example-selected",
+      "description": "Compare two input strings.",
+      "html": "<div class=\"ds-examples\" role=\"group\" aria-label=\"Input string\"><button type=\"button\" aria-pressed=\"true\">101</button><button type=\"button\" aria-pressed=\"false\">10</button></div>",
+      "css": ".ds-examples{display:inline-flex;background:var(--muted,#edf2f8);padding:.25rem;border-radius:.5rem}.ds-examples button{background:transparent;color:var(--foreground,#142642);border:0;border-radius:.375rem;font:500 .875rem/1.25rem \"Geist Mono Variable\",\"Noto Sans Bengali Variable\",monospace;height:2.25rem;padding:0 .75rem;cursor:pointer}.ds-examples button:hover{background:var(--muted,#edf2f8)}.ds-examples button[aria-pressed=true]{color:var(--accent,#184fd6);background:var(--surface,#ffffff);box-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)}.ds-examples button:focus-visible{outline:2px solid var(--accent,#184fd6);outline-offset:3px;box-shadow:0 0 0 3px color-mix(in oklab,var(--accent,#184fd6) 50%,transparent)}"
+    },
+    {
+      "name": "Worked example sheet",
+      "kind": "card",
+      "refersTo": "sheet",
+      "description": "Frame the graph with its title and machine type.",
+      "html": "<section class=\"ds-sheet\"><header>Binary strings ending in 1 <span>DFA</span></header><div class=\"ds-grid\"><svg width=\"120\" height=\"96\" viewBox=\"0 0 120 96\" role=\"img\" aria-label=\"Start state q zero\"><path d=\"M10 48h26m-6-5 6 5-6 5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"66\" cy=\"48\" r=\"28\" fill=\"var(--surface,#ffffff)\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"66\" y=\"54\" text-anchor=\"middle\">q₀</text></svg></div></section>",
+      "css": ".ds-sheet{border:1px solid var(--border,#d2dce9);border-radius:12px;overflow:hidden;background:var(--surface,#ffffff);color:var(--foreground,#142642);box-shadow:0 4px 12px rgb(0 0 0 / 4%)}.ds-sheet header{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.75rem 1rem;border-bottom:1px solid var(--border,#d2dce9);font:600 1rem/1.5rem \"Geist Variable\",\"Noto Sans Bengali Variable\",sans-serif}.ds-sheet span{font:400 .875rem/1.25rem \"Geist Mono Variable\",\"Noto Sans Bengali Variable\",monospace;color:var(--secondary,#50637c)}.ds-grid{display:grid;place-items:center;color:var(--secondary,#50637c);background:linear-gradient(var(--grid,#e1eaf6) 1px,transparent 1px),linear-gradient(90deg,var(--grid,#e1eaf6) 1px,transparent 1px),var(--paper,#fbfdff);background-size:24px 24px;background-position:center}.ds-grid text{font:1.125rem \"Source Serif 4 Variable\",\"Noto Sans Bengali Variable\",serif;fill:var(--foreground,#142642)}@media(min-width:640px){.ds-sheet header{padding:1rem 1.5rem;font-size:1.125rem;line-height:1.75rem}}"
+    },
+    {
+      "name": "Symbol sequence",
+      "kind": "custom",
+      "refersTo": "symbol-current",
+      "description": "Show the last symbol read.",
+      "html": "<ol class=\"ds-string\" aria-label=\"Input string\"><li>1</li><li aria-current=\"step\">0</li><li>1</li></ol>",
+      "css": ".ds-string{display:flex;gap:.5rem;padding:0;margin:0;list-style:none;font:1.25rem/1.75rem \"Geist Mono Variable\",\"Noto Sans Bengali Variable\",monospace;color:var(--foreground,#142642)}.ds-string li{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:.375rem;border:1px solid var(--border,#d2dce9)}.ds-string li:first-child{background:var(--muted,#edf2f8);color:var(--secondary,#50637c)}.ds-string li[aria-current=step]{background:var(--highlight,#e3edff);color:var(--accent,#184fd6);border-color:var(--accent,#184fd6);font-weight:600}@media(min-width:640px){.ds-string li{width:3rem;height:3rem;font-size:1.5rem;line-height:2rem}}"
+    },
+    {
+      "name": "Active accepting state",
+      "kind": "custom",
+      "refersTo": "state-active",
+      "description": "Retain the inner circle while the state is active.",
+      "html": "<div class=\"ds-state\" role=\"img\" aria-label=\"Active accepting state q one\">q₁</div>",
+      "css": ".ds-state{position:relative;display:grid;place-items:center;width:3.5rem;height:3.5rem;border-radius:50%;border:2px solid var(--accent,#184fd6);background:var(--accent,#184fd6);color:var(--background,#f7f9fc);font:1.125rem/1.75rem \"Source Serif 4 Variable\",\"Noto Sans Bengali Variable\",serif;box-shadow:0 0 0 4px color-mix(in oklab,var(--accent,#184fd6) 20%,transparent)}.ds-state:before{content:\"\";position:absolute;inset:.25rem;border-radius:50%;border:1px solid currentColor}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Graph Paper Worksheet",
+    "overview": "Finit reads like a worked exercise. A serif heading introduces the problem. The graph sits on squared paper, with the explanation and controls close enough to follow a single step.\n\nStudents can move between English and Bangla or switch themes without relearning the diagram. The same arrow, circle and double circle carry meaning throughout.",
+    "keyCharacteristics": [
+      "Graph paper confined to diagrams",
+      "One blue accent connecting each step",
+      "Short explanations alongside mathematical notation"
+    ],
+    "rules": [
+      {
+        "name": "The Playback Rule",
+        "body": "Update the symbol, traversed arrow and active state together. Keep the accepting ring visible inside the blue fill.",
+        "section": "colors"
+      },
+      {
+        "name": "The Bangla Rule",
+        "body": "Put Noto Sans Bengali first for Bangla body text. Give page headings normal tracking and a line height of 1.35.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do explain the result in words and preserve the state markings.",
+      "Do give keyboard focus a visible blue outline."
+    ],
+    "donts": [
+      "Don't use the accepting ring to indicate the current state.",
+      "Don't loop diagram motion while playback is idle."
+    ]
+  }
+}

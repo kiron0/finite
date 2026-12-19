@@ -60,7 +60,7 @@ export function Batch({
     setAnswers({ revision, tokenMode, rows })
   }
   return (
-    <details className="rounded-xl border border-border bg-surface">
+    <details>
       <summary className="cursor-pointer px-4 py-3 font-medium">
         {t("title")}
       </summary>

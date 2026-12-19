@@ -9,7 +9,7 @@ import { Handle, Position, useConnection } from "@xyflow/react"
 import type { Node, NodeProps } from "@xyflow/react"
 import { memo, useState } from "react"
 
-export type StateData = {
+type StateData = {
   label: string
   initial: boolean
   accepting: boolean

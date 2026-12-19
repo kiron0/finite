@@ -1,9 +1,5 @@
 import "@xyflow/react/dist/style.css"
 import "katex/dist/katex.min.css"
-import "@fontsource-variable/mona-sans"
-import "@fontsource-variable/hubot-sans"
-import "@fontsource-variable/jetbrains-mono"
-import "@fontsource-variable/noto-sans-bengali"
 import "@/styles/globals.css"
 import { Config } from "@/config"
 import { pageMetadata } from "@/config/metadata"
@@ -12,8 +8,23 @@ import { Providers } from "@/providers"
 import type { Metadata } from "next"
 import { hasLocale, NextIntlClientProvider } from "next-intl"
 import { getTranslations, setRequestLocale } from "next-intl/server"
+import { Geist_Mono, Noto_Sans_Bengali, Onest } from "next/font/google"
 import { notFound } from "next/navigation"
 import type { ReactNode } from "react"
+
+const onest = Onest({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-onest",
+})
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+})
+const bengali = Noto_Sans_Bengali({
+  subsets: ["bengali"],
+  variable: "--font-bengali",
+  preload: false,
+})
 
 type Props = { params: Promise<{ locale: string }> }
 
@@ -56,7 +67,11 @@ export default async function LocaleLayout({
   if (!hasLocale(routing.locales, locale)) notFound()
   setRequestLocale(locale)
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html
+      lang={locale}
+      suppressHydrationWarning
+      className={`${onest.variable} ${geistMono.variable} ${bengali.variable}`}
+    >
       <body>
         <NextIntlClientProvider>
           <Providers>{children}</Providers>

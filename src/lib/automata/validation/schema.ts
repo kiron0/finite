@@ -5,13 +5,13 @@ const position = z.strictObject({
   x: z.number().finite(),
   y: z.number().finite(),
 })
-export const stateSchema = z.strictObject({
+const stateSchema = z.strictObject({
   id,
   label: z.string().max(1024),
   position,
   isAccepting: z.boolean(),
 })
-export const transitionSchema = z.strictObject({
+const transitionSchema = z.strictObject({
   id,
   from: id,
   to: id,
@@ -26,7 +26,7 @@ export const automatonSchema = z.strictObject({
   transitions: z.array(transitionSchema).max(5000),
   initialStateId: id.nullable(),
 })
-export const automatonProjectSchema = z.strictObject({
+const automatonProjectSchema = z.strictObject({
   schemaVersion: z.literal(1),
   machine: automatonSchema,
   createdAt: z.iso.datetime({ offset: true }),

@@ -17,7 +17,7 @@ export function subscript(value: number) {
     .join("")
 }
 
-export function nextLabel(machine: Automaton) {
+function nextLabel(machine: Automaton) {
   const used = new Set(machine.states.map((state) => state.label.trim()))
   for (let index = 0; ; index++) {
     const label = `q${subscript(index)}`

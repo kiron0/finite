@@ -3,13 +3,9 @@
 
 @theme inline {
   --font-sans:
-    "Mona Sans Variable", "Noto Sans Bengali Variable", system-ui, "Segoe UI",
-    sans-serif;
-  --font-display:
-    "Hubot Sans Variable", "Noto Sans Bengali Variable", system-ui, "Segoe UI",
-    sans-serif;
+    var(--font-onest), var(--font-bengali), system-ui, "Segoe UI", sans-serif;
   --font-mono:
-    "JetBrains Mono Variable", "Noto Sans Bengali Variable", monospace;
+    var(--font-geist-mono), var(--font-bengali), ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);

@@ -207,5 +207,3 @@ export function useCommands() {
     },
   }
 }
-
-export type Commands = ReturnType<typeof useCommands>

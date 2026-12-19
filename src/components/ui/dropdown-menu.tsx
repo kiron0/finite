@@ -1,14 +1,12 @@
 "use client"
 
-import { Check, ChevronRight } from "@/components/icons"
+import { Check } from "@/components/icons"
 import { cn } from "@/lib/utils"
 import { DropdownMenu as Menu } from "radix-ui"
 import * as React from "react"
 
 const DropdownMenu = Menu.Root
 const DropdownMenuTrigger = Menu.Trigger
-const DropdownMenuGroup = Menu.Group
-const DropdownMenuSub = Menu.Sub
 
 const panel =
   "z-50 min-w-44 overflow-hidden rounded-lg border bg-surface p-1 text-sm text-foreground shadow-lg"
@@ -104,44 +102,13 @@ function DropdownMenuShortcut({
   )
 }
 
-function DropdownMenuSubTrigger({
-  className,
-  children,
-  ...props
-}: React.ComponentProps<typeof Menu.SubTrigger>) {
-  return (
-    <Menu.SubTrigger
-      className={cn(item, "data-[state=open]:bg-muted", className)}
-      {...props}
-    >
-      {children}
-      <ChevronRight className="ms-auto" />
-    </Menu.SubTrigger>
-  )
-}
-
-function DropdownMenuSubContent({
-  className,
-  ...props
-}: React.ComponentProps<typeof Menu.SubContent>) {
-  return (
-    <Menu.Portal>
-      <Menu.SubContent className={cn(panel, className)} {...props} />
-    </Menu.Portal>
-  )
-}
-
 export {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 }

@@ -36,7 +36,3 @@ export function shortestAccepted(machine: Automaton): string[] | null {
   }
   return null
 }
-
-export function isEmptyLanguage(machine: Automaton) {
-  return shortestAccepted(machine) === null
-}

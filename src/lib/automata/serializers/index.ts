@@ -76,7 +76,7 @@ export function csvCell(value: string) {
   return /[",\n\r]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe
 }
 
-export function toCsv(rows: string[][]) {
+function toCsv(rows: string[][]) {
   return rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n"
 }
 
@@ -92,7 +92,7 @@ export function tableCsv(machine: Automaton) {
   ])
 }
 
-export function markdownCell(value: string) {
+function markdownCell(value: string) {
   return value
     .replaceAll("\\", "\\\\")
     .replaceAll("|", "\\|")
@@ -115,7 +115,7 @@ export function tableMarkdown(machine: Automaton) {
   ].join("\n")
 }
 
-export function latexEscape(value: string) {
+function latexEscape(value: string) {
   return value.replace(/[\\{}$&#^_%~]/g, (character) =>
     character === "\\"
       ? "\\textbackslash{}"
@@ -257,7 +257,7 @@ export function toDot(machine: Automaton) {
   ].join("\n")
 }
 
-export function xmlEscape(value: string) {
+function xmlEscape(value: string) {
   return value
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")

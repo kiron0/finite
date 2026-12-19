@@ -1,7 +1,7 @@
 export type MachineType = "dfa" | "nfa" | "epsilon-nfa"
-export type StateId = string
-export type TransitionId = string
-export type InputSymbol = string
+type StateId = string
+type TransitionId = string
+type InputSymbol = string
 export interface Position {
   x: number
   y: number

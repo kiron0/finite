@@ -27,7 +27,7 @@ export function Home() {
       <main>
         <section className="home-width grid items-center gap-10 pt-10 pb-16 sm:py-20 lg:min-h-[min(90svh,46rem)] lg:grid-cols-[5fr_7fr] lg:gap-14">
           <div>
-            <h1 className="font-display text-[clamp(2.5rem,4.25vw,3.625rem)] leading-[1.06] font-medium tracking-[-0.015em]">
+            <h1 className="text-[clamp(2.5rem,4.25vw,3.625rem)] leading-[1.06] font-medium tracking-[-0.015em]">
               {t("title")}
               <br />
               <span className="inline-block text-balance text-accent">
@@ -57,7 +57,7 @@ export function Home() {
         </section>
         <section id="guide" className="border-y bg-surface">
           <div className="home-width py-14 sm:py-20">
-            <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
               {t("guide")}
             </h2>
             <ol className="mt-8 grid gap-8 md:grid-cols-3 md:gap-12">

@@ -26,7 +26,7 @@ class FinitDatabase extends Dexie {
 
 let instance: FinitDatabase | null = null
 
-export function database() {
+function database() {
   if (typeof indexedDB === "undefined") throw new Error("storage-unavailable")
   instance ??= new FinitDatabase()
   return instance

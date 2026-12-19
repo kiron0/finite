@@ -14,7 +14,7 @@ import {
   sortedIds,
 } from "./shared"
 
-export interface SubsetRow {
+interface SubsetRow {
   id: string
   label: string
   states: string[]
@@ -22,7 +22,7 @@ export interface SubsetRow {
   accepting: boolean
 }
 
-export interface SubsetStep {
+interface SubsetStep {
   from: string
   symbol: string
   to: string

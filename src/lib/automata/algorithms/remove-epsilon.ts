@@ -18,7 +18,7 @@ export interface ClosureRow {
   accepting: boolean
 }
 
-export function epsilonClosureTable(source: Automaton): ClosureRow[] {
+function epsilonClosureTable(source: Automaton): ClosureRow[] {
   const index = indexOf(source)
   const accept = acceptingSet(source)
   const labels = labelMap(source)

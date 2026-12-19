@@ -3,7 +3,7 @@ import { graphIndex, reachable } from "../validation/reachability"
 import { acceptingSet, validTransitions } from "./shared"
 import { shortestAccepted } from "./shortest-word"
 
-export function stronglyConnected(
+function stronglyConnected(
   nodes: readonly string[],
   graph: ReadonlyMap<string, readonly string[]>,
 ) {

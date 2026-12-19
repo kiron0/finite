@@ -26,38 +26,38 @@ colors:
   danger-dark: "#ff929b"
 typography:
   display:
-    fontFamily: '"Hubot Sans Variable", "Noto Sans Bengali Variable", sans-serif'
+    fontFamily: '"Onest Variable", "Noto Sans Bengali Variable", sans-serif'
     fontSize: "clamp(2.5rem, 4.25vw, 3.625rem)"
     fontWeight: 500
     lineHeight: 1.06
     letterSpacing: "-0.015em"
   headline:
-    fontFamily: '"Hubot Sans Variable", "Noto Sans Bengali Variable", sans-serif'
+    fontFamily: '"Onest Variable", "Noto Sans Bengali Variable", sans-serif'
     fontSize: "2.25rem"
     fontWeight: 500
     lineHeight: 1.1111111111
     letterSpacing: "-0.025em"
   title:
-    fontFamily: '"Mona Sans Variable", "Noto Sans Bengali Variable", sans-serif'
+    fontFamily: '"Onest Variable", "Noto Sans Bengali Variable", sans-serif'
     fontSize: "1rem"
     fontWeight: 600
     lineHeight: 1.5
   body:
-    fontFamily: '"Mona Sans Variable", "Noto Sans Bengali Variable", sans-serif'
+    fontFamily: '"Onest Variable", "Noto Sans Bengali Variable", sans-serif'
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.625
   label:
-    fontFamily: '"Mona Sans Variable", "Noto Sans Bengali Variable", sans-serif'
+    fontFamily: '"Onest Variable", "Noto Sans Bengali Variable", sans-serif'
     fontSize: "0.875rem"
     fontWeight: 500
     lineHeight: 1.4285714286
   symbol:
-    fontFamily: '"JetBrains Mono Variable", "Noto Sans Bengali Variable", monospace'
+    fontFamily: '"Geist Mono Variable", "Noto Sans Bengali Variable", monospace'
     fontSize: "0.875rem"
     lineHeight: 1.3333333333
   display-bn:
-    fontFamily: '"Hubot Sans Variable", "Noto Sans Bengali Variable", sans-serif'
+    fontFamily: '"Onest Variable", "Noto Sans Bengali Variable", sans-serif'
     fontSize: "clamp(2.5rem, 4.25vw, 3.625rem)"
     fontWeight: 500
     lineHeight: 1.32
@@ -142,7 +142,7 @@ Teal identifies the current step and primary actions. Reserve red for a rejectio
 
 ## Typography
 
-Use Hubot Sans for display text, Mona Sans for interface copy, JetBrains Mono for symbols and Noto Sans Bengali for Bangla. Bengali headings use normal tracking and a line height of 1.32.
+Use Onest for display text and interface copy, Geist Mono for symbols and Noto Sans Bengali for Bangla. These match the portfolio site. Bengali headings use normal tracking and a line height of 1.32.
 
 ## Layout
 

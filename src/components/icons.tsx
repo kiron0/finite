@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils"
 import type { ReactNode, SVGProps } from "react"
 
-export type IconProps = SVGProps<SVGSVGElement> & {
+type IconProps = SVGProps<SVGSVGElement> & {
   size?: number | string
 }
 

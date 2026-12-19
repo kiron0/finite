@@ -21,5 +21,3 @@ export const shortcuts = [
   { keys: ["Enter"], action: "rename" },
   { keys: ["?"], action: "help" },
 ] as const
-
-export type ShortcutAction = (typeof shortcuts)[number]["action"]

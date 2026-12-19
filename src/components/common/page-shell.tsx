@@ -19,7 +19,7 @@ export function PageShell({
       <main className="home-width w-full pt-8 pb-20 sm:pt-12">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
               {title}
             </h1>
             {description && (

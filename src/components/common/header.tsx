@@ -17,7 +17,7 @@ export function Brand() {
   return (
     <Link
       href="/"
-      className="inline-flex h-9 items-center gap-2 font-display text-lg font-semibold tracking-tight"
+      className="inline-flex h-9 items-center gap-2 text-lg font-semibold tracking-tight"
     >
       <svg viewBox="0 0 512 512" className="size-7" aria-hidden="true">
         <rect width="512" height="512" rx="116" className="fill-accent" />

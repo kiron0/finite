@@ -3,7 +3,7 @@ import { normalizeSymbol } from "../engine/tokenize"
 import { withLayout } from "../layout"
 import { alphabetOf, DeterminismError, labelMap, setLabel } from "./shared"
 
-export interface SplitStep {
+interface SplitStep {
   splitter: string
   symbol: string
   block: string

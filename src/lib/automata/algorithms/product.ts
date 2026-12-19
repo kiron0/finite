@@ -20,7 +20,7 @@ type Dfa = {
   labels: Map<string, string>
 }
 
-export function tables(machine: Automaton): Dfa {
+function tables(machine: Automaton): Dfa {
   const delta = new Map<string, Map<string, string>>()
   for (const state of machine.states) delta.set(state.id, new Map())
   for (const edge of machine.transitions)

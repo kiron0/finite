@@ -4,7 +4,7 @@ import type { Fragment } from "@/lib/automata/edit"
 import type { Position } from "@/types/automata"
 import { create } from "zustand"
 
-export type CanvasView = {
+type CanvasView = {
   fit: () => void
   reset: () => void
   center: () => Position
@@ -16,7 +16,7 @@ export type SymbolTarget = {
   point: Position
 }
 
-export type CanvasMenu = {
+type CanvasMenu = {
   kind: "node" | "edge" | "pane"
   id?: string
   from?: string

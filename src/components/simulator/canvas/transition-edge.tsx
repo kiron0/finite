@@ -11,7 +11,7 @@ import {
 import { BaseEdge, useInternalNode, useInternalNodes } from "@xyflow/react"
 import type { Edge, EdgeProps, InternalNode } from "@xyflow/react"
 
-export type EdgeData = {
+type EdgeData = {
   curved: boolean
   active: boolean
   initial: boolean
@@ -24,7 +24,7 @@ export type GraphEdge = Edge<EdgeData, "finit">
 const size = 56
 const none: string[] = []
 
-export function centerOf(node: InternalNode | undefined): Point | null {
+function centerOf(node: InternalNode | undefined): Point | null {
   if (!node) return null
   const { x, y } = node.internals.positionAbsolute
   return {

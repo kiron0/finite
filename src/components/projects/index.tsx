@@ -27,12 +27,13 @@ import { cn } from "@/lib/utils"
 import { useMachineStore } from "@/stores/machine-store"
 import { downloadText } from "@/utils/download"
 import { Copy, Download, FolderOpen, Plus, Star, Trash2 } from "lucide-react"
-import { useFormatter, useTranslations } from "next-intl"
+import { useFormatter, useNow, useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
 
 export function Projects() {
   const t = useTranslations("projects")
   const format = useFormatter()
+  const now = useNow({ updateInterval: 60_000 })
   const router = useRouter()
   const load = useMachineStore((state) => state.load)
   const currentId = useMachineStore((state) => state.projectId)
@@ -254,15 +255,11 @@ export function Projects() {
                 })}
                 {" · "}
                 {t("updated", {
-                  time: format.relativeTime(new Date(record.updatedAt)),
+                  time: format.relativeTime(new Date(record.updatedAt), now),
                 })}
               </p>
               <div className="mt-auto flex flex-wrap gap-1.5">
-                <Button
-                  size="sm"
-                  variant="default"
-                  onClick={() => open(record)}
-                >
+                <Button size="sm" onClick={() => open(record)}>
                   <FolderOpen />
                   {t("open")}
                 </Button>

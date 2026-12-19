@@ -1,5 +1,6 @@
-import { Brand, Header } from "@/components/common/header"
+import { Header } from "@/components/common/header"
 import { JsonLd } from "@/components/common/json-ld"
+import { SiteFooter } from "@/components/common/site-footer"
 import { Button } from "@/components/ui/button"
 import { Config } from "@/config"
 import { Link } from "@/i18n/navigation"
@@ -77,16 +78,7 @@ export function Home() {
           </div>
         </section>
       </main>
-      <footer className="home-width flex items-center justify-between py-8">
-        <Brand />
-        <Link
-          href="/simulator"
-          className="inline-flex items-center gap-2 text-sm font-medium text-accent"
-        >
-          {t("action")}
-          <ArrowRight size={16} />
-        </Link>
-      </footer>
+      <SiteFooter />
     </>
   )
 }

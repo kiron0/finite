@@ -19,22 +19,26 @@ export function Brand() {
       href="/"
       className="inline-flex h-9 items-center gap-2 font-display text-lg font-semibold tracking-tight"
     >
-      <svg
-        viewBox="0 0 28 28"
-        className="size-6"
-        aria-hidden="true"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      >
-        <circle cx="6" cy="20" r="4" />
-        <path
-          d="M10 20Q19 20 20 13m-4 2 4-3 3 4"
+      <svg viewBox="0 0 512 512" className="size-7" aria-hidden="true">
+        <rect width="512" height="512" rx="116" className="fill-accent" />
+        <g
+          transform="translate(-7 8)"
+          fill="none"
           strokeLinecap="round"
           strokeLinejoin="round"
-        />
-        <circle cx="21" cy="6.5" r="5" className="stroke-accent" />
-        <circle cx="21" cy="6.5" r="2" className="fill-accent stroke-none" />
+          strokeWidth="30"
+          className="stroke-background"
+        >
+          <circle cx="164" cy="348" r="48" />
+          <path d="M212 348C280 348 326 316 340 266M304 286 340 262 358 302" />
+          <circle cx="352" cy="154" r="64" />
+          <circle
+            cx="352"
+            cy="154"
+            r="24"
+            className="fill-background stroke-none"
+          />
+        </g>
       </svg>
       Finit
     </Link>

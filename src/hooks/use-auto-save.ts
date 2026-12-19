@@ -23,12 +23,19 @@ export function useAutoSave(delay = 800) {
   const known = useRef<string | null>(null)
   const ready = useRef(false)
 
+  const creating = useRef<Promise<unknown> | null>(null)
+
   const persist = useCallback(async (force = false) => {
+    if (creating.current) await creating.current.catch(() => undefined)
     const state = useMachineStore.getState()
     try {
       setStatus("saving")
       if (!state.projectId) {
-        const record = await createProject(state.machine)
+        const pending = createProject(state.machine)
+        creating.current = pending
+        const record = await pending.finally(() => {
+          creating.current = null
+        })
         known.current = record.updatedAt
         useMachineStore.getState().setProject(record.id)
       } else {
@@ -67,6 +74,7 @@ export function useAutoSave(delay = 800) {
           if (record)
             await updateProject(id, { openedAt: new Date().toISOString() })
         }
+        if (cancelled) return
         ready.current = true
         if (!id) await persist()
       } catch {

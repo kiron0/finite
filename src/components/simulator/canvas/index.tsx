@@ -48,6 +48,7 @@ const fitOptions = {
   minZoom: 0.05,
   maxZoom: 1.25,
 } as const
+const previewPadding = { x: "20px", y: "20px" } as const
 const nodeTypes = { finit: StateShape }
 const edgeTypes = { finit: TransitionShape }
 const noItems: string[] = []
@@ -91,7 +92,7 @@ function FitDiagram({
       height,
       fitOptions.minZoom,
       fitOptions.maxZoom,
-      fitOptions.padding,
+      preview ? previewPadding : fitOptions.padding,
     )
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     void setViewport(viewport, { duration: smooth && !reduce ? 240 : 0 })
@@ -125,10 +126,9 @@ function FitDiagram({
   }, [register, width, height])
   return preview ? null : (
     <Controls
-      fitViewOptions={fitOptions}
       orientation="horizontal"
       showInteractive={false}
-      onFitView={() => center(true)}
+      showFitView={false}
     />
   )
 }
@@ -322,7 +322,9 @@ function CanvasInner({
         minZoom={fitOptions.minZoom}
         maxZoom={2}
         fitView
-        fitViewOptions={fitOptions}
+        fitViewOptions={
+          preview ? { ...fitOptions, padding: previewPadding } : fitOptions
+        }
         onSelectionChange={
           editable
             ? ({ nodes: picked }) => select(picked.map((node) => node.id))

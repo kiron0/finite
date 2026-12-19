@@ -433,7 +433,9 @@ export function Converter() {
             current={current}
           />
         )}
-        <p className="text-xs text-secondary">{t("alphabetNote")}</p>
+        {binary.has(operation) && (
+          <p className="text-xs text-secondary">{t("alphabetNote")}</p>
+        )}
         {state.status === "running" ? (
           <Button className="w-full" onClick={stop}>
             <Square />

@@ -460,7 +460,7 @@ export function Editor() {
             <Plus />
             {t("addTransition")}
           </Button>
-          {duplicate && (
+          {duplicate && (from || to || reading !== null) && (
             <p className="text-xs text-secondary">{t("duplicate")}</p>
           )}
         </form>

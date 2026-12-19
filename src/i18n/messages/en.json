@@ -56,7 +56,15 @@
     "noDiagnostics": "No diagnostics for this machine.",
     "editMachine": "Edit machine",
     "limit-exceeded": "Simulation stopped at its work limit.",
-    "result": "Result"
+    "result": "Result",
+    "previewFix": "Preview fix",
+    "repairSummary": "After the fix: {states, number} states, {transitions, number} transitions.",
+    "repairReview": "This changes the machine. Apply it only if it matches your intended language.",
+    "applyFix": "Apply fix",
+    "cancelFix": "Cancel",
+    "reasonAccepted": "An accepting state is active after all input was read.",
+    "reasonRejected": "No accepting state is active after all input was read.",
+    "reasonDeadEnd": "No matching transition can read the rest of this input."
   },
   "editor": {
     "type": "Machine type",
@@ -149,5 +157,27 @@
     "references": "The file contains duplicate IDs or missing state references.",
     "loaded": "Machine opened.",
     "saved": "JSON download requested."
+  },
+  "trace": {
+    "tape": "Input tape",
+    "readOf": "Read {count, number} of {total, number}",
+    "empty": "Empty input",
+    "readToken": "Read: {symbol}",
+    "nextToken": "Next: {symbol}",
+    "waitingToken": "Remaining: {symbol}",
+    "history": "Execution history",
+    "step": "Step",
+    "symbol": "Read",
+    "states": "Active states",
+    "goTo": "Step {number, number}",
+    "partialTrace": "Use the step slider to see earlier or later rows.",
+    "tree": "NFA computation paths",
+    "treeAbout": "Repeated state and input positions are merged.",
+    "truncated": "The path preview reached its limit. This does not change acceptance.",
+    "treePreview": "Only the first 160 rows are shown.",
+    "open": "Branch",
+    "accepting": "Accepting",
+    "dead-end": "No further paths",
+    "merged": "Already visited"
   }
 }

@@ -19,7 +19,9 @@ import {
 import { Slider } from "@/components/ui/slider"
 import { simulate } from "@/lib/automata/engine/simulate"
 import { validateInput, validateMachine } from "@/lib/automata/validation"
+import { previewRepair } from "@/lib/automata/validation/repair"
 import { useMachineStore } from "@/stores/machine-store"
+import type { Automaton } from "@/types/automata"
 import type { SimulationResult } from "@/types/simulation"
 import {
   ArrowLeft,
@@ -36,6 +38,7 @@ import { Canvas } from "./canvas"
 import { Editor } from "./editor"
 import { TransitionTable } from "./editor/transition-table"
 import { Batch } from "./simulation/batch"
+import { TracePanel } from "./simulation/trace-panel"
 
 const empty: string[] = []
 
@@ -44,6 +47,11 @@ export function Simulator() {
   const diagnostic = useTranslations("validation")
   const id = useId()
   const machine = useMachineStore((state) => state.machine)
+  const edit = useMachineStore((state) => state.edit)
+  const [repair, setRepair] = useState<{
+    source: Automaton
+    result: Automaton
+  } | null>(null)
   const input = useMachineStore((state) => state.input)
   const setInput = useMachineStore((state) => state.setInput)
   const strict = useMachineStore((state) => state.strict)
@@ -81,6 +89,7 @@ export function Simulator() {
     [machine, strict, tokenMode],
   )
   const issues = [...report.errors, ...report.warnings, ...report.information]
+  const repairReady = repair?.source === machine ? repair.result : null
   const mode = tokenMode ? "token" : "character"
   const inputReport =
     result?.status === "invalid"
@@ -135,6 +144,9 @@ export function Simulator() {
   return (
     <div
       className="mt-7"
+      tabIndex={0}
+      role="region"
+      aria-label={t("title")}
       onKeyDown={(event) => {
         if (
           event.nativeEvent.isComposing ||
@@ -204,6 +216,17 @@ export function Simulator() {
               >
                 {announcement}
               </p>
+              {atEnd && result?.accepted !== null && step && (
+                <p className="mt-1 text-sm text-secondary">
+                  {t(
+                    result?.accepted
+                      ? "reasonAccepted"
+                      : step.explanationKey === "deadEnd"
+                        ? "reasonDeadEnd"
+                        : "reasonRejected",
+                  )}
+                </p>
+              )}
               {step && (
                 <div className="mt-3 grid min-w-0 gap-3 sm:grid-cols-2">
                   <div>
@@ -390,6 +413,16 @@ export function Simulator() {
                   </div>
                 )}
               </div>
+              {result && (
+                <TracePanel
+                  machine={machine}
+                  input={input}
+                  tokenMode={tokenMode}
+                  result={result}
+                  position={position}
+                  onSeek={showStep}
+                />
+              )}
             </section>
           </section>
           <Batch valid={report.isValid} tokenMode={tokenMode} />
@@ -410,7 +443,10 @@ export function Simulator() {
               {issues.length ? (
                 <ul className="max-h-72 space-y-2 overflow-auto">
                   {issues.slice(0, 80).map((issue) => (
-                    <li key={issue.id} className="flex items-start gap-2">
+                    <li
+                      key={issue.id}
+                      className="flex flex-wrap items-center gap-2"
+                    >
                       <span
                         className={
                           issue.severity === "error"
@@ -423,11 +459,61 @@ export function Simulator() {
                       <span>
                         {diagnostic(issue.messageKey, issue.params ?? {})}
                       </span>
+                      {[
+                        "TR004",
+                        "TR003",
+                        "TR006",
+                        "TR007",
+                        "TR009",
+                        "ST003",
+                        "ST009",
+                        "ST013",
+                      ].includes(issue.code) && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            const result = previewRepair(machine, issue)
+                            setRepair(
+                              result ? { source: machine, result } : null,
+                            )
+                          }}
+                        >
+                          {t("previewFix")}
+                        </Button>
+                      )}
                     </li>
                   ))}
                 </ul>
               ) : (
                 <p className="text-secondary">{t("noDiagnostics")}</p>
+              )}
+              {repairReady && (
+                <div className="mt-3 rounded-lg border border-border p-3">
+                  <p>
+                    {t("repairSummary", {
+                      states: repairReady.states.length,
+                      transitions: repairReady.transitions.length,
+                    })}
+                  </p>
+                  <p className="mt-1 text-secondary">{t("repairReview")}</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      variant="default"
+                      onClick={() => {
+                        edit(() => repairReady)
+                        setRepair(null)
+                      }}
+                    >
+                      {t("applyFix")}
+                    </Button>
+                    <Button type="button" onClick={() => setRepair(null)}>
+                      {t("cancelFix")}
+                    </Button>
+                  </div>
+                </div>
               )}
             </div>
           </details>

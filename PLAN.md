@@ -2280,15 +2280,15 @@ Deliverable: A tested simulation engine independent of the UI.
 ### Phase 3 — Advanced Validation
 
 - [x] Implement validation registry.
-- [ ] Implement structural validation.
-- [ ] Implement alphabet validation.
-- [ ] Implement transition validation.
+- [x] Implement structural validation.
+- [x] Implement alphabet validation.
+- [x] Implement transition validation.
 - [x] Implement determinism validation.
 - [x] Implement completeness validation.
 - [ ] Implement reachability analysis.
 - [ ] Implement input validation.
-- [ ] Implement repair actions.
-- [ ] Translate every diagnostic.
+- [x] Implement repair actions.
+- [x] Translate every diagnostic.
 - [x] Add validation test fixtures.
 
 Deliverable: A bilingual validation engine with actionable diagnostics.
@@ -2312,15 +2312,15 @@ Deliverable: A functional visual automata editor.
 
 ### Phase 5 — Simulation Experience
 
-- [ ] Build the input tape.
-- [ ] Build playback controls.
+- [x] Build the input tape.
+- [x] Build playback controls.
 - [x] Implement state highlighting.
 - [x] Implement transition highlighting.
 - [x] Implement previous and next steps.
 - [x] Implement playback speed.
-- [ ] Implement execution history.
-- [ ] Implement result explanations.
-- [ ] Implement batch testing.
+- [x] Implement execution history.
+- [x] Implement result explanations.
+- [x] Implement batch testing.
 - [ ] Implement NFA computation tree.
 
 Deliverable: Complete interactive DFA, NFA, and ε-NFA simulation.
@@ -2332,7 +2332,7 @@ Deliverable: Complete interactive DFA, NFA, and ε-NFA simulation.
 - [ ] Implement IndexedDB persistence.
 - [ ] Implement auto-save.
 - [ ] Implement project management.
-- [ ] Implement JSON import and export.
+- [x] Implement JSON import and export.
 - [ ] Implement image export.
 - [ ] Implement CSV and Markdown export.
 - [ ] Implement shareable snapshots.
@@ -2355,7 +2355,7 @@ Deliverable: Advanced automata analysis and conversion tools.
 
 ### Phase 8 — Educational Platform
 
-- [ ] Build the homepage.
+- [x] Build the homepage.
 - [ ] Create bilingual examples.
 - [ ] Create interactive lessons.
 - [ ] Build the practice playground.

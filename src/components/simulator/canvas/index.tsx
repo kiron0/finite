@@ -1,5 +1,6 @@
 "use client"
 
+import { Minus, Plus } from "@/components/icons"
 import { useEditorStore } from "@/stores/editor-store"
 import { useMachineStore } from "@/stores/machine-store"
 import { usePreferences } from "@/stores/preferences-store"
@@ -7,6 +8,7 @@ import type { Automaton, Position } from "@/types/automata"
 import {
   Background,
   BackgroundVariant,
+  ControlButton,
   Controls,
   getViewportForBounds,
   MarkerType,
@@ -51,7 +53,7 @@ const fitOptions = {
 const previewFit = {
   padding: { x: "24px", top: "40px", bottom: "16px" },
   minZoom: 0.05,
-  maxZoom: 0.85,
+  maxZoom: 1,
 } as const
 const nodeTypes = { finit: StateShape }
 const edgeTypes = { finit: TransitionShape }
@@ -80,7 +82,10 @@ function FitDiagram({
     setViewport,
     viewportInitialized,
     getViewport,
+    zoomIn,
+    zoomOut,
   } = useReactFlow()
+  const t = useTranslations("simulator")
   const width = useViewportStore((s) => s.width)
   const height = useViewportStore((s) => s.height)
   const fitted = useRef(false)
@@ -132,9 +137,25 @@ function FitDiagram({
   return preview ? null : (
     <Controls
       orientation="horizontal"
+      showZoom={false}
       showInteractive={false}
       showFitView={false}
-    />
+    >
+      <ControlButton
+        onClick={() => void zoomIn({ duration: 160 })}
+        aria-label={t("zoomIn")}
+        title={t("zoomIn")}
+      >
+        <Plus />
+      </ControlButton>
+      <ControlButton
+        onClick={() => void zoomOut({ duration: 160 })}
+        aria-label={t("zoomOut")}
+        title={t("zoomOut")}
+      >
+        <Minus />
+      </ControlButton>
+    </Controls>
   )
 }
 
@@ -415,6 +436,7 @@ function CanvasInner({
             zoomable
             position="top-right"
             className="finit-minimap"
+            style={{ width: 160, height: 104 }}
             nodeColor="var(--muted)"
             nodeStrokeColor="var(--foreground)"
             maskColor="color-mix(in oklch, var(--background) 70%, transparent)"

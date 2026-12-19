@@ -1,5 +1,6 @@
 "use client"
 
+import { Pause, Play, RotateCcw } from "@/components/icons"
 import { RuntimeCanvas } from "@/components/simulator/canvas/runtime"
 import { usePlayback } from "@/components/simulator/simulation/use-playback"
 import { Button } from "@/components/ui/button"
@@ -7,7 +8,6 @@ import { Input } from "@/components/ui/input"
 import { Slider } from "@/components/ui/slider"
 import { findExample } from "@/data/examples/library"
 import { simulate } from "@/lib/automata/engine/simulate"
-import { Pause, Play, RotateCcw } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useId, useMemo, useState } from "react"
 

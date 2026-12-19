@@ -1,5 +1,6 @@
 "use client"
 
+import { ClipboardCopy, Download, Plus, X } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
@@ -19,7 +20,6 @@ import {
 import { transitionTable, type TableCell } from "@/lib/automata/serializers"
 import { cn } from "@/lib/utils"
 import { useMachineStore } from "@/stores/machine-store"
-import { ClipboardCopy, Download, Plus, X } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { useCommands } from "../commands"
@@ -254,7 +254,12 @@ export function TransitionTable({ active }: { active: string[] }) {
                           .filter(Boolean)
                           .join(", ")}
                       </span>
-                      <span className="break-all">{row.label}</span>
+                      <span
+                        className="block max-w-32 truncate"
+                        title={row.label}
+                      >
+                        {row.label}
+                      </span>
                     </span>
                   </th>
                   {row.cells.map((cell, c) => (

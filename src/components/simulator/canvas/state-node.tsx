@@ -1,12 +1,12 @@
 "use client"
 
+import { AlertTriangle, ArrowRight } from "@/components/icons"
 import { renameState } from "@/lib/automata/edit"
 import { cn } from "@/lib/utils"
 import { useEditorStore } from "@/stores/editor-store"
 import { useMachineStore } from "@/stores/machine-store"
 import { Handle, Position, useConnection } from "@xyflow/react"
 import type { Node, NodeProps } from "@xyflow/react"
-import { AlertTriangle, ArrowRight } from "lucide-react"
 import { memo, useState } from "react"
 
 export type StateData = {

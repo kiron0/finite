@@ -1,11 +1,11 @@
 "use client"
 
+import { ArrowRight } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { useRouter } from "@/i18n/navigation"
 import { useEditorStore } from "@/stores/editor-store"
 import { useMachineStore } from "@/stores/machine-store"
 import type { Automaton } from "@/types/automata"
-import { ArrowRight } from "lucide-react"
 import { nanoid } from "nanoid"
 import type { ComponentProps, ReactNode } from "react"
 

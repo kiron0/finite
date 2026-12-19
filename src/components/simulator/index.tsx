@@ -5,6 +5,26 @@ import { Brand, Settings } from "@/components/common/header"
 import { Legend } from "@/components/common/legend"
 import { ShortcutsDialog } from "@/components/common/shortcuts-dialog"
 import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  CircleAlert,
+  Command as CommandIcon,
+  Keyboard,
+  LinkIcon,
+  Loader,
+  PanelLeft,
+  PanelRight,
+  Pause,
+  Play,
+  Redo,
+  RotateCcw,
+  SkipForward,
+  Sliders,
+  Undo,
+  X,
+} from "@/components/icons"
+import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -34,25 +54,6 @@ import { cn } from "@/lib/utils"
 import { useEditorStore } from "@/stores/editor-store"
 import { useMachineStore } from "@/stores/machine-store"
 import type { Automaton } from "@/types/automata"
-import {
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  CircleAlert,
-  Command as CommandIcon,
-  Keyboard,
-  Link2,
-  Loader2,
-  PanelLeft,
-  PanelRight,
-  Pause,
-  Play,
-  Redo2,
-  RotateCcw,
-  Settings2,
-  SkipForward,
-  Undo2,
-} from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useEffectEvent, useId, useMemo, useState } from "react"
 import { Canvas, type CanvasProblems } from "./canvas"
@@ -339,7 +340,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
       aria-label={t("title")}
     >
       <header className="flex shrink-0 flex-wrap items-center gap-2 border-b bg-background px-3 py-2 lg:h-14 lg:flex-nowrap lg:py-0">
-        <div className="flex min-w-0 flex-1 items-center gap-1">
+        <div className="flex min-w-0 shrink-0 items-center gap-1 lg:flex-1 lg:shrink">
           <h1 className="sr-only">{t("title")}</h1>
           <Brand />
           <Divider />
@@ -357,12 +358,12 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
           <Button
             size="sm"
             variant="ghost"
-            className="lg:hidden"
+            className="aria-expanded:bg-muted aria-expanded:text-foreground lg:hidden"
             aria-expanded={mobileEdit}
             onClick={() => setMobileEdit(!mobileEdit)}
           >
-            <Settings2 />
-            {t("edit")}
+            <Sliders />
+            <span className="max-sm:sr-only">{t("edit")}</span>
           </Button>
           <input
             value={machine.name}
@@ -376,7 +377,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
             className="hidden shrink-0 items-center gap-1 text-xs text-secondary md:inline-flex"
           >
             {save.status === "saving" && (
-              <Loader2 className="size-3.5 animate-spin" />
+              <Loader className="size-3.5 animate-spin" />
             )}
             {save.status === "saved" && <Check className="size-3.5" />}
             {(save.status === "failed" ||
@@ -407,7 +408,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
             {t("path")}
           </button>
         </div>
-        <div className="flex flex-1 items-center justify-end gap-1">
+        <div className="ms-auto flex items-center justify-end gap-1 lg:flex-1">
           <Button
             variant="ghost"
             size="icon-sm"
@@ -416,7 +417,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
             disabled={!canUndo}
             onClick={undo}
           >
-            <Undo2 />
+            <Undo />
           </Button>
           <Button
             variant="ghost"
@@ -426,7 +427,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
             disabled={!canRedo}
             onClick={redo}
           >
-            <Redo2 />
+            <Redo />
           </Button>
           <Button
             variant="ghost"
@@ -435,7 +436,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
             title={t("share")}
             onClick={() => void share()}
           >
-            <Link2 />
+            <LinkIcon />
           </Button>
           <Button
             variant="ghost"
@@ -482,7 +483,21 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
           )}
           aria-label={t("editMachine")}
         >
-          <PanelHeader title={t("editMachine")} />
+          <PanelHeader
+            title={t("editMachine")}
+            meta={
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                className="-me-2 lg:hidden"
+                aria-label={t("closeEditor")}
+                title={t("closeEditor")}
+                onClick={() => setMobileEdit(false)}
+              >
+                <X />
+              </Button>
+            }
+          />
           <div className="min-h-0 flex-1 overflow-y-auto">
             <Editor />
           </div>

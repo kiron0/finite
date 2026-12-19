@@ -1,5 +1,6 @@
 "use client"
 
+import { Check, X } from "@/components/icons"
 import type { verifySolution } from "@/lib/automata/verify"
 import { cn } from "@/lib/utils"
 import { useTranslations } from "next-intl"
@@ -32,17 +33,32 @@ export function CheckResult({
           })}
         </p>
       )}
-      <ul className="space-y-0.5 text-xs text-secondary">
-        {result.samples.map((sample, i) => (
-          <li
-            key={i}
-            className={sample.actual === sample.expected ? "" : "text-danger"}
-          >
-            <span className="font-mono">{sample.input.join("") || "ε"}</span> —{" "}
-            {t(sample.expected ? "shouldAccept" : "shouldReject")}
-            {sample.actual !== sample.expected && ` · ${t("failed")}`}
-          </li>
-        ))}
+      <ul className="space-y-1 text-xs">
+        {result.samples.map((sample, i) => {
+          const passed = sample.actual === sample.expected
+          return (
+            <li
+              key={i}
+              className={cn(
+                "flex items-center gap-2",
+                passed ? "text-secondary" : "text-danger",
+              )}
+            >
+              {passed ? (
+                <Check aria-hidden="true" className="size-3.5 text-accent" />
+              ) : (
+                <X aria-hidden="true" className="size-3.5" />
+              )}
+              <span className="min-w-8 font-mono text-foreground">
+                {sample.input.join("") || "ε"}
+              </span>
+              <span>
+                {t(sample.expected ? "shouldAccept" : "shouldReject")}
+                {!passed && ` · ${t("failed")}`}
+              </span>
+            </li>
+          )
+        })}
       </ul>
       <p className="text-xs text-secondary">
         {t("hidden", { passed: result.hiddenPassed, total: hidden })}

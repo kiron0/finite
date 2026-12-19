@@ -1,5 +1,6 @@
 "use client"
 
+import { Plus, X } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
@@ -12,9 +13,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { useEditorStore } from "@/stores/editor-store"
 import { useMachineStore } from "@/stores/machine-store"
 import type { AutomataState, MachineType } from "@/types/automata"
-import { Plus, X } from "lucide-react"
 import { nanoid } from "nanoid"
 import { useTranslations } from "next-intl"
 import { useId, useState, type FormEvent } from "react"
@@ -99,6 +100,7 @@ export function Editor() {
       ],
     }))
     setStateLabel("")
+    window.setTimeout(() => useEditorStore.getState().view?.fit(), 50)
   }
 
   function addSymbol(event: FormEvent) {

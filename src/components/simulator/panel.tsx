@@ -1,13 +1,13 @@
 "use client"
 
+import { ChevronDown } from "@/components/icons"
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible"
 import { cn } from "@/lib/utils"
-import { ChevronDown } from "lucide-react"
-import type { ReactNode } from "react"
+import { useRef, type ReactNode } from "react"
 
 export function PanelHeader({
   title,
@@ -70,12 +70,27 @@ export function PanelSection({
   children: ReactNode
   className?: string
 }) {
+  const root = useRef<HTMLDivElement>(null)
+  function change(next: boolean) {
+    onOpenChange?.(next)
+    if (!next) return
+    window.setTimeout(() => {
+      const reduce = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches
+      root.current?.scrollIntoView({
+        block: "nearest",
+        behavior: reduce ? "auto" : "smooth",
+      })
+    }, 220)
+  }
   return (
     <Collapsible
+      ref={root}
       open={open}
       defaultOpen={defaultOpen}
-      onOpenChange={onOpenChange}
-      className="group/section border-b"
+      onOpenChange={change}
+      className="group/section scroll-mt-11 border-b"
     >
       <CollapsibleTrigger className="flex h-11 w-full items-center gap-2 px-4 text-left text-sm font-medium transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted/60">
         <span className="min-w-0 flex-1 truncate">{title}</span>

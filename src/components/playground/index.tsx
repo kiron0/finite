@@ -1,6 +1,7 @@
 "use client"
 
 import { OpenMachine } from "@/components/common/open-machine"
+import { CheckCircle, Circle } from "@/components/icons"
 import { Canvas } from "@/components/simulator/canvas"
 import { Button } from "@/components/ui/button"
 import { problems } from "@/data/problems"
@@ -10,7 +11,6 @@ import { cn } from "@/lib/utils"
 import { useEditorStore } from "@/stores/editor-store"
 import { useMachineStore } from "@/stores/machine-store"
 import { usePreferences } from "@/stores/preferences-store"
-import { CheckCircle2, Circle } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { CheckResult } from "./check-result"
@@ -78,7 +78,7 @@ export function Playground() {
                 )}
               >
                 {progress[entry.id] ? (
-                  <CheckCircle2
+                  <CheckCircle
                     className="size-4 shrink-0 text-accent"
                     aria-label={t("solved")}
                   />

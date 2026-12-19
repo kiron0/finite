@@ -1,5 +1,6 @@
 "use client"
 
+import { GraduationCap, X } from "@/components/icons"
 import { CheckResult } from "@/components/playground/check-result"
 import { Button } from "@/components/ui/button"
 import { findProblem } from "@/data/problems"
@@ -8,7 +9,6 @@ import { verifySolution } from "@/lib/automata/verify"
 import { useEditorStore } from "@/stores/editor-store"
 import { useMachineStore } from "@/stores/machine-store"
 import { usePreferences } from "@/stores/preferences-store"
-import { GraduationCap, X } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 

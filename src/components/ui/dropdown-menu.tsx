@@ -1,7 +1,7 @@
 "use client"
 
+import { Check, ChevronRight } from "@/components/icons"
 import { cn } from "@/lib/utils"
-import { CheckIcon, ChevronRightIcon } from "lucide-react"
 import { DropdownMenu as Menu } from "radix-ui"
 import * as React from "react"
 
@@ -57,7 +57,7 @@ function DropdownMenuCheckboxItem({
     <Menu.CheckboxItem className={cn(item, "ps-8", className)} {...props}>
       <span className="absolute left-2 grid size-4 place-items-center">
         <Menu.ItemIndicator>
-          <CheckIcon />
+          <Check />
         </Menu.ItemIndicator>
       </span>
       {children}
@@ -115,7 +115,7 @@ function DropdownMenuSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ms-auto" />
+      <ChevronRight className="ms-auto" />
     </Menu.SubTrigger>
   )
 }

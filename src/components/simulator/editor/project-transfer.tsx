@@ -1,11 +1,11 @@
 "use client"
 
+import { Download, Upload } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { parseProject } from "@/lib/automata/validation/schema"
 import { useMachineStore } from "@/stores/machine-store"
 import type { AutomatonProject } from "@/types/automata"
-import { Download, Upload } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useRef, useState } from "react"
 import { FieldGroup } from "../panel"

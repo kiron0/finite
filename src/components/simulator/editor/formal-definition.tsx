@@ -1,6 +1,7 @@
 "use client"
 
 import { MathExpression } from "@/components/common/math"
+import { Download } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import {
   formalDefinition,
@@ -12,7 +13,6 @@ import { cn } from "@/lib/utils"
 import { useMachineStore } from "@/stores/machine-store"
 import { copyText } from "@/utils/clipboard"
 import { downloadText, fileName } from "@/utils/download"
-import { Download } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useMemo, useState } from "react"
 

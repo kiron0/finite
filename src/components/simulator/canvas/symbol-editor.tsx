@@ -1,5 +1,6 @@
 "use client"
 
+import { Plus } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
@@ -9,7 +10,6 @@ import { setTransitionSymbols, symbolsBetween } from "@/lib/automata/edit"
 import { normalizeSymbol } from "@/lib/automata/engine/tokenize"
 import type { SymbolTarget } from "@/stores/editor-store"
 import { useMachineStore } from "@/stores/machine-store"
-import { Plus } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useId, useState } from "react"
 
@@ -66,9 +66,13 @@ export function SymbolEditor({
         className="pointer-events-none absolute size-px"
         style={{ left: target.point.x, top: target.point.y }}
       />
-      <PopoverContent className="w-64" align="start">
+      <PopoverContent
+        className="w-80 max-w-[calc(100vw-2rem)]"
+        align="start"
+        collisionPadding={16}
+      >
         <form
-          className="grid gap-3"
+          className="grid min-w-0 grid-cols-1 gap-3"
           onSubmit={(event) => {
             event.preventDefault()
             edit((current) =>
@@ -79,7 +83,7 @@ export function SymbolEditor({
         >
           <div>
             <p className="text-sm font-medium">{t("symbolsTitle")}</p>
-            <p className="font-mono text-xs text-secondary">
+            <p className="mt-0.5 truncate font-mono text-xs text-secondary">
               {labels.get(target.from)} → {labels.get(target.to)}
             </p>
           </div>
@@ -101,7 +105,7 @@ export function SymbolEditor({
           ) : (
             <p className="text-xs text-secondary">{t("noSymbols")}</p>
           )}
-          <div className="flex gap-2">
+          <div className="flex min-w-0 gap-2">
             <Input
               id={`${id}-extra`}
               aria-label={t("newSymbol")}
@@ -115,7 +119,7 @@ export function SymbolEditor({
                   addExtra()
                 }
               }}
-              className="h-8 font-mono placeholder:font-sans"
+              className="h-8 flex-1 font-mono placeholder:font-sans"
             />
             <Button
               type="button"
@@ -128,13 +132,13 @@ export function SymbolEditor({
               <Plus />
             </Button>
           </div>
-          <div className="flex justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2 border-t pt-3">
             {existing.length > 0 ? (
               <Button
                 type="button"
                 size="sm"
                 variant="ghost"
-                className="text-danger"
+                className="-ms-2 text-danger"
                 onClick={() => {
                   edit((current) =>
                     setTransitionSymbols(current, target.from, target.to, []),
@@ -144,10 +148,8 @@ export function SymbolEditor({
               >
                 {t("deleteTransition")}
               </Button>
-            ) : (
-              <span />
-            )}
-            <div className="flex gap-2">
+            ) : null}
+            <div className="ms-auto flex gap-2">
               <Button type="button" size="sm" onClick={onClose}>
                 {t("cancel")}
               </Button>

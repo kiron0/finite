@@ -1,10 +1,10 @@
 import { Header } from "@/components/common/header"
 import { JsonLd } from "@/components/common/json-ld"
 import { SiteFooter } from "@/components/common/site-footer"
+import { ArrowRight } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Config } from "@/config"
 import { Link } from "@/i18n/navigation"
-import { ArrowRight } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { DfaPreview } from "./dfa-preview"
 

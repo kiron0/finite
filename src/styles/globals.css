@@ -183,6 +183,7 @@
   opacity: 1;
 }
 .finit-minimap {
+  margin-top: 60px !important;
   border: 1px solid var(--border);
   border-radius: 8px;
   overflow: hidden;
@@ -228,7 +229,9 @@
   background: var(--muted);
 }
 .react-flow__controls-button svg {
-  fill: currentColor;
+  max-width: 16px;
+  max-height: 16px;
+  fill: none;
 }
 .react-flow__controls-button:focus-visible {
   outline-offset: -3px;

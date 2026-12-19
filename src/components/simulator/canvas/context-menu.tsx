@@ -1,6 +1,18 @@
 "use client"
 
 import {
+  ArrowRightToLine,
+  CircleDot,
+  ClipboardPaste,
+  Copy,
+  Crosshair,
+  LayoutGrid,
+  Pencil,
+  Plus,
+  Spline,
+  Trash,
+} from "@/components/icons"
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -11,18 +23,6 @@ import {
 import { setTransitionSymbols } from "@/lib/automata/edit"
 import { useEditorStore } from "@/stores/editor-store"
 import { useMachineStore } from "@/stores/machine-store"
-import {
-  ArrowRightToLine,
-  CircleDot,
-  ClipboardPaste,
-  Copy,
-  Crosshair,
-  LayoutGrid,
-  Pencil,
-  Plus,
-  Spline,
-  Trash2,
-} from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useCommands } from "../commands"
 
@@ -103,7 +103,7 @@ export function CanvasMenu() {
               destructive
               onSelect={() => commands.deleteSelection(targets)}
             >
-              <Trash2 />
+              <Trash />
               {t("delete")}
               <DropdownMenuShortcut>⌫</DropdownMenuShortcut>
             </DropdownMenuItem>
@@ -131,7 +131,7 @@ export function CanvasMenu() {
                 )
               }
             >
-              <Trash2 />
+              <Trash />
               {t("deleteTransition")}
             </DropdownMenuItem>
           </>

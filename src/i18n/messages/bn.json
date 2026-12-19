@@ -78,7 +78,7 @@
     "noNext": "আর কোনো ধাপ নেই।",
     "trace": "ধাপ {position, number}/{total, number}",
     "table": "স্থানান্তর সারণি",
-    "diagnostics": "যাচাই ({count, number})",
+    "diagnostics": "{count, plural, =0 {যাচাই} other {যাচাই (#)}}",
     "noDiagnostics": "এই মেশিনে কোনো সমস্যা পাওয়া যায়নি।",
     "editMachine": "মেশিন সম্পাদনা",
     "limit-exceeded": "কাজের সীমায় পৌঁছে সিমুলেশন থেমে গেছে।",
@@ -127,7 +127,8 @@
     "save-saved": "সংরক্ষিত",
     "save-failed": "সংরক্ষণ ব্যর্থ",
     "save-conflict": "অন্যত্র বদলেছে",
-    "save-unavailable": "সংরক্ষণের জায়গা নেই"
+    "save-unavailable": "সংরক্ষণের জায়গা নেই",
+    "closeEditor": "এডিটর বন্ধ করুন"
   },
   "editor": {
     "type": "মেশিনের ধরন",
@@ -206,7 +207,8 @@
     "accepted": "গৃহীত",
     "rejected": "বর্জিত",
     "invalid": "অবৈধ",
-    "limit-exceeded": "কাজের সীমায় পৌঁছেছে"
+    "limit-exceeded": "কাজের সীমায় পৌঁছেছে",
+    "needsValid": "ব্যাচ চালাতে আগে যাচাইয়ের ত্রুটিগুলো ঠিক করুন।"
   },
   "project": {
     "files": "প্রকল্পের ফাইল",
@@ -1066,5 +1068,11 @@
     ],
     "author": "তৈরি করেছেন {name}।",
     "source": "সোর্স কোড"
+  },
+  "notFound": {
+    "title": "পৃষ্ঠাটি পাওয়া যায়নি",
+    "description": "এই পৃষ্ঠাটি নেই। এটি সরানো হয়ে থাকতে পারে, বা লিংকটি ভুল হতে পারে।",
+    "home": "হোমে যান",
+    "simulator": "সিমুলেটর খুলুন"
   }
 }

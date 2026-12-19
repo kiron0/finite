@@ -1,4 +1,4 @@
-import { ArrowRight, Circle } from "lucide-react"
+import { ArrowRight, Circle } from "@/components/icons"
 import { useTranslations } from "next-intl"
 
 export function Legend() {

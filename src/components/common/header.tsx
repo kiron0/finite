@@ -1,5 +1,6 @@
 "use client"
 
+import { Menu, Moon, Sun } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -9,7 +10,6 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Link, usePathname } from "@/i18n/navigation"
 import { rememberLocale } from "@/utils/locale"
-import { Menu, Moon, Sun } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { useTheme } from "next-themes"
 

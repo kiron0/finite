@@ -1,7 +1,7 @@
 "use client"
 
+import { X } from "@/components/icons"
 import { cn } from "@/lib/utils"
-import { XIcon } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
 import * as React from "react"
 
@@ -46,7 +46,7 @@ function DialogContent({
             aria-label={closeLabel}
             className="absolute top-3 right-3 grid size-8 place-items-center rounded-md text-secondary transition-colors hover:bg-muted hover:text-foreground"
           >
-            <XIcon className="size-4" />
+            <X className="size-4" />
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>

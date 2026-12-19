@@ -1,17 +1,5 @@
 "use client"
 
-import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { useEditorStore } from "@/stores/editor-store"
-import { usePreferences } from "@/stores/preferences-store"
 import {
   AlignCenterHorizontal,
   AlignCenterVertical,
@@ -28,9 +16,21 @@ import {
   LockOpen,
   Plus,
   RotateCcw,
-  Settings2,
   Shrink,
-} from "lucide-react"
+  Sliders,
+} from "@/components/icons"
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { useEditorStore } from "@/stores/editor-store"
+import { usePreferences } from "@/stores/preferences-store"
 import { useTranslations } from "next-intl"
 import { useEffect, useState, type RefObject } from "react"
 import { useCommands } from "../commands"
@@ -154,7 +154,7 @@ export function CanvasToolbar({
             aria-label={t("view")}
             title={t("view")}
           >
-            <Settings2 />
+            <Sliders />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="center">

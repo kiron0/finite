@@ -82,6 +82,7 @@ export function Batch({
           }}
         />
         {!withinLimits && <p className="text-sm text-danger">{t("limit")}</p>}
+        {!valid && <p className="text-xs text-secondary">{t("needsValid")}</p>}
         <Button
           type="button"
           size="sm"

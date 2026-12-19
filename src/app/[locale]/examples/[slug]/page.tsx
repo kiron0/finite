@@ -1,11 +1,11 @@
 import { JsonLd } from "@/components/common/json-ld"
 import { PageShell } from "@/components/common/page-shell"
 import { ExampleDetail } from "@/components/examples/example-detail"
+import { ArrowLeft } from "@/components/icons"
 import { pageMetadata } from "@/config/metadata"
 import { findExample, library } from "@/data/examples/library"
 import { Link } from "@/i18n/navigation"
 import { routing } from "@/i18n/routing"
-import { ArrowLeft } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { notFound } from "next/navigation"
 

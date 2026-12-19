@@ -78,7 +78,7 @@
     "noNext": "No more steps.",
     "trace": "Step {position, number} of {total, number}",
     "table": "Transition table",
-    "diagnostics": "Validation ({count, number})",
+    "diagnostics": "{count, plural, =0 {Validation} other {Validation (#)}}",
     "noDiagnostics": "No diagnostics for this machine.",
     "editMachine": "Edit machine",
     "limit-exceeded": "Simulation stopped at its work limit.",
@@ -127,7 +127,8 @@
     "save-saved": "Saved",
     "save-failed": "Save failed",
     "save-conflict": "Changed elsewhere",
-    "save-unavailable": "Storage unavailable"
+    "save-unavailable": "Storage unavailable",
+    "closeEditor": "Close editor"
   },
   "editor": {
     "type": "Machine type",
@@ -206,7 +207,8 @@
     "accepted": "Accepted",
     "rejected": "Rejected",
     "invalid": "Invalid",
-    "limit-exceeded": "Work limit reached"
+    "limit-exceeded": "Work limit reached",
+    "needsValid": "Fix the validation errors to run a batch."
   },
   "project": {
     "files": "Project files",
@@ -1066,5 +1068,11 @@
     ],
     "author": "Made by {name}.",
     "source": "Source code"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "This page does not exist. It may have moved, or the link may be wrong.",
+    "home": "Go to home",
+    "simulator": "Open simulator"
   }
 }

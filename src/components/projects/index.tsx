@@ -1,6 +1,14 @@
 "use client"
 
 import {
+  Copy,
+  Download,
+  FolderOpen,
+  Plus,
+  Star,
+  Trash,
+} from "@/components/icons"
+import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -26,7 +34,6 @@ import {
 import { cn } from "@/lib/utils"
 import { useMachineStore } from "@/stores/machine-store"
 import { downloadText } from "@/utils/download"
-import { Copy, Download, FolderOpen, Plus, Star, Trash2 } from "lucide-react"
 import { useFormatter, useNow, useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
 
@@ -147,7 +154,7 @@ export function Projects() {
                 disabled={!records?.length}
                 className="text-danger"
               >
-                <Trash2 />
+                <Trash />
                 {t("deleteAll")}
               </Button>
             </AlertDialogTrigger>
@@ -281,7 +288,7 @@ export function Projects() {
                       aria-label={t("delete")}
                       title={t("delete")}
                     >
-                      <Trash2 />
+                      <Trash />
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>

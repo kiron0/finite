@@ -1,6 +1,13 @@
 "use client"
 
 import { OpenMachine } from "@/components/common/open-machine"
+import {
+  ChevronLeft,
+  ChevronRight,
+  Loader,
+  Play,
+  Square,
+} from "@/components/icons"
 import { Canvas } from "@/components/simulator/canvas"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -23,7 +30,6 @@ import type { AlgorithmRequest } from "@/lib/automata/run"
 import { cn } from "@/lib/utils"
 import { useMachineStore } from "@/stores/machine-store"
 import type { Automaton } from "@/types/automata"
-import { ChevronLeft, ChevronRight, Loader2, Play, Square } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useId, useState, type ReactNode } from "react"
 
@@ -463,7 +469,7 @@ export function Converter() {
         )}
         {state.status === "running" && (
           <div className="flex items-center gap-2 rounded-xl border p-6 text-sm text-secondary">
-            <Loader2 className="size-4 animate-spin" />
+            <Loader className="size-4 animate-spin" />
             {t("running")}
           </div>
         )}

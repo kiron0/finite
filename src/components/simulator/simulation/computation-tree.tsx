@@ -1,8 +1,8 @@
 "use client"
 
+import { ChevronRight } from "@/components/icons"
 import type { ComputationNode } from "@/lib/automata/engine/computation-tree"
 import { cn } from "@/lib/utils"
-import { ChevronRight } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useMemo, useState } from "react"
 

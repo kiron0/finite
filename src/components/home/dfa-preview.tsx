@@ -1,11 +1,17 @@
 "use client"
 
+import {
+  ArrowLeft,
+  ArrowRight,
+  Pause,
+  Play,
+  RotateCcw,
+} from "@/components/icons"
 import { RuntimeCanvas } from "@/components/simulator/canvas/runtime"
 import { usePlayback } from "@/components/simulator/simulation/use-playback"
 import { Button } from "@/components/ui/button"
 import { endsInOne } from "@/data/examples/dfa"
 import { simulate } from "@/lib/automata/engine/simulate"
-import { ArrowLeft, ArrowRight, Pause, Play, RotateCcw } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useMemo, useState } from "react"
 

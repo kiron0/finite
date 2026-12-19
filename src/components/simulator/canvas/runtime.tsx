@@ -1,6 +1,5 @@
 "use client"
 
-import { Button } from "@/components/ui/button"
 import { runtimeGraph } from "@/lib/automata/engine/runtime-graph"
 import type { Automaton } from "@/types/automata"
 import type { SimulationResult } from "@/types/simulation"
@@ -22,16 +21,18 @@ export function RuntimeCanvas({
   const container = useRef<HTMLDivElement>(null)
   const [compact, setCompact] = useState(false)
   useEffect(() => {
+    const element = container.current
+    if (!element) return
     const observer = new ResizeObserver(([entry]) =>
       setCompact(entry.contentRect.width < 520),
     )
-    observer.observe(container.current!)
+    observer.observe(element)
     return () => observer.disconnect()
   }, [])
   const [overview, setOverview] = useState(false)
   const longPath = position > (compact ? 3 : 5)
-  // Bound the overview by the number of visits, including parallel branches.
   const canExpand =
+    !preview &&
     longPath &&
     position < 120 &&
     result.steps
@@ -50,23 +51,39 @@ export function RuntimeCanvas({
         active={active}
         traversed={traversed}
         preview={preview}
+        animate
       />
-      <div className="absolute inset-x-4 top-2 flex items-center justify-between gap-2">
-        {start > 0 && (
-          <p className="text-xs text-secondary">
-            {t("window", { start, end: position })}
-          </p>
-        )}
-        {canExpand && (
-          <Button
-            className="ms-auto text-xs"
-            size="sm"
-            onClick={() => setOverview(!expanded)}
-          >
-            {t(expanded ? "recent" : "overview")}
-          </Button>
-        )}
-      </div>
+      {(start > 0 || canExpand) && (
+        <div className="pointer-events-none absolute top-3 right-3 flex items-center gap-2">
+          {start > 0 && (
+            <span className="rounded-md bg-surface/90 px-2 py-1 font-mono text-xs text-secondary tabular-nums backdrop-blur-sm">
+              {t("window", { start, end: position })}
+            </span>
+          )}
+          {canExpand && (
+            <div
+              role="group"
+              aria-label={t("traceView")}
+              className="segment pointer-events-auto"
+            >
+              <button
+                type="button"
+                aria-pressed={!expanded}
+                onClick={() => setOverview(false)}
+              >
+                {t("recent")}
+              </button>
+              <button
+                type="button"
+                aria-pressed={expanded}
+                onClick={() => setOverview(true)}
+              >
+                {t("overview")}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )
 }

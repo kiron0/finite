@@ -2,9 +2,12 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans: "Mona Sans Variable", "Noto Sans Bengali Variable", sans-serif;
+  --font-sans:
+    "Mona Sans Variable", "Noto Sans Bengali Variable", system-ui, "Segoe UI",
+    sans-serif;
   --font-display:
-    "Hubot Sans Variable", "Noto Sans Bengali Variable", sans-serif;
+    "Hubot Sans Variable", "Noto Sans Bengali Variable", system-ui, "Segoe UI",
+    sans-serif;
   --font-mono:
     "JetBrains Mono Variable", "Noto Sans Bengali Variable", monospace;
   --color-background: var(--background);
@@ -41,6 +44,7 @@
   --highlight: #e3f4f6;
   --inverse: white;
   --danger: #bb3038;
+  --grid-dot: rgb(23 23 23 / 0.16);
 }
 .dark {
   color-scheme: dark;
@@ -55,6 +59,7 @@
   --highlight: #193339;
   --inverse: #0c1a1d;
   --danger: #ff929b;
+  --grid-dot: rgb(237 237 237 / 0.12);
 }
 @layer base {
   * {
@@ -69,8 +74,7 @@
     text-wrap: balance;
   }
   button:not(:disabled),
-  [role="button"]:not(:disabled),
-  summary {
+  [role="button"]:not(:disabled) {
     cursor: pointer;
   }
   :focus-visible {
@@ -127,8 +131,31 @@
 .react-flow {
   --xy-background-color: var(--surface);
 }
+.finit-handle {
+  top: 50% !important;
+  left: 50% !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  opacity: 0;
+  pointer-events: none;
+}
+.finit-canvas .react-flow__node.draggable {
+  cursor: grab;
+}
+.finit-canvas .react-flow__node.dragging {
+  cursor: grabbing;
+}
+.finit-canvas .react-flow__pane {
+  cursor: default;
+}
+.finit-canvas .react-flow__pane.dragging {
+  cursor: grabbing;
+}
 .react-flow__controls {
-  margin: 16px;
+  margin: 12px;
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -158,12 +185,6 @@
   :is(input:not([type="checkbox"]), [data-slot="select-trigger"], textarea) {
   background: var(--surface);
   box-shadow: none;
-}
-.workspace summary {
-  font-size: 14px;
-}
-.workspace summary:hover {
-  color: var(--accent);
 }
 .workspace aside {
   scrollbar-width: thin;

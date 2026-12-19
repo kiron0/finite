@@ -1,6 +1,5 @@
 "use client"
 
-import { Button } from "@/components/ui/button"
 import { computationTree } from "@/lib/automata/engine/computation-tree"
 import { tokenize } from "@/lib/automata/engine/tokenize"
 import { cn } from "@/lib/utils"
@@ -8,34 +7,122 @@ import type { Automaton } from "@/types/automata"
 import type { SimulationResult } from "@/types/simulation"
 import { useTranslations } from "next-intl"
 import { useMemo } from "react"
+import { PanelSection } from "../panel"
 
-export function TracePanel({
-  machine,
-  input,
-  tokenMode,
-  result,
-  position,
-  onSeek,
-}: {
+type Props = {
   machine: Automaton
   input: string
   tokenMode: boolean
   result: SimulationResult
   position: number
   onSeek: (position: number) => void
-}) {
-  const t = useTranslations("trace")
-  const tokens = useMemo(
+}
+
+function useTokens(input: string, tokenMode: boolean) {
+  return useMemo(
     () => tokenize(input, tokenMode ? "token" : "character"),
     [input, tokenMode],
   )
-  const labels = useMemo(
+}
+
+function useLabels(machine: Automaton) {
+  return useMemo(
     () => new Map(machine.states.map((state) => [state.id, state.label])),
     [machine.states],
   )
+}
+
+export function TraceTape({
+  input,
+  tokenMode,
+  result,
+  position,
+  onSeek,
+}: Omit<Props, "machine">) {
+  const t = useTranslations("trace")
+  const tokens = useTokens(input, tokenMode)
   const step = result.steps[position]
-  const positionStart = Math.max(0, (step?.inputPosition ?? 0) - 10)
+  if (!step) return null
+  const positionStart = Math.max(0, step.inputPosition - 10)
   const positionEnd = Math.min(tokens.length, positionStart + 28)
+  const seekTo = (index: number) => {
+    const target = result.steps.findIndex(
+      (entry) => entry.inputPosition === index + 1,
+    )
+    if (target >= 0) onSeek(target)
+  }
+  return (
+    <section aria-label={t("tape")} className="space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-xs font-medium text-secondary">{t("tape")}</h3>
+        <p className="text-xs text-secondary tabular-nums">
+          {t("readOf", { count: step.inputPosition, total: tokens.length })}
+        </p>
+      </div>
+      <ol className="flex flex-wrap items-center gap-1 font-mono">
+        {positionStart > 0 && (
+          <li aria-hidden="true" className="px-1 text-secondary">
+            …
+          </li>
+        )}
+        {!tokens.length && (
+          <li
+            className="grid h-7 min-w-7 place-items-center rounded-md border bg-surface px-2 text-sm text-secondary"
+            aria-label={t("empty")}
+          >
+            ε
+          </li>
+        )}
+        {tokens.slice(positionStart, positionEnd).map((symbol, index) => {
+          const pos = positionStart + index
+          const next = pos === step.inputPosition
+          const read = pos < step.inputPosition
+          return (
+            <li
+              key={pos}
+              aria-current={next ? "step" : undefined}
+              className="max-w-full"
+            >
+              <button
+                type="button"
+                onClick={() => seekTo(pos)}
+                aria-label={t(
+                  next ? "nextToken" : read ? "readToken" : "waitingToken",
+                  { symbol },
+                )}
+                className={cn(
+                  "grid h-7 min-w-7 place-items-center rounded-md border bg-surface px-2 text-sm break-all transition-colors hover:border-input",
+                  next &&
+                    "border-accent bg-highlight font-semibold text-accent hover:border-accent",
+                  read && "bg-muted text-secondary",
+                )}
+              >
+                {symbol}
+              </button>
+            </li>
+          )
+        })}
+        {positionEnd < tokens.length && (
+          <li aria-hidden="true" className="px-1 text-secondary">
+            …
+          </li>
+        )}
+      </ol>
+    </section>
+  )
+}
+
+export function TraceSections({
+  machine,
+  input,
+  tokenMode,
+  result,
+  position,
+  onSeek,
+}: Props) {
+  const t = useTranslations("trace")
+  const tokens = useTokens(input, tokenMode)
+  const labels = useLabels(machine)
   const rowStart = Math.max(
     0,
     Math.min(position - 10, result.steps.length - 22),
@@ -51,124 +138,80 @@ export function TracePanel({
   const names = (ids: string[]) =>
     ids.map((id) => labels.get(id) ?? id).join(", ") || "∅"
 
-  if (!step) return null
+  if (!result.steps[position]) return null
   return (
-    <div className="mt-4 space-y-3">
-      <section aria-label={t("tape")} className="border-t border-border pt-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-medium">{t("tape")}</h3>
-          <p className="text-xs text-secondary">
-            {t("readOf", { count: step.inputPosition, total: tokens.length })}
-          </p>
-        </div>
-        <ol className="mt-2 flex flex-wrap items-center gap-1.5 font-mono">
-          {positionStart > 0 && <li aria-hidden="true">…</li>}
-          {!tokens.length && (
-            <li
-              className="rounded-md border border-border px-2"
-              aria-label={t("empty")}
-            >
-              ε
-            </li>
-          )}
-          {tokens.slice(positionStart, positionEnd).map((symbol, index) => {
-            const pos = positionStart + index
-            const next = pos === step.inputPosition
-            return (
-              <li
-                key={pos}
-                aria-current={next ? "step" : undefined}
-                aria-label={t(
-                  next
-                    ? "nextToken"
-                    : pos < step.inputPosition
-                      ? "readToken"
-                      : "waitingToken",
-                  { symbol },
-                )}
-                className={cn(
-                  "max-w-full rounded-md border border-border px-2 py-1 text-sm break-all",
-                  next && "border-accent font-semibold text-accent",
-                  pos < step.inputPosition && "bg-muted text-secondary",
-                )}
-              >
-                {symbol}
-              </li>
-            )
-          })}
-          {positionEnd < tokens.length && <li aria-hidden="true">…</li>}
-        </ol>
-      </section>
-      <details className="border-t border-border">
-        <summary className="cursor-pointer py-3 text-sm font-medium">
-          {t("history")}
-        </summary>
-        <div className="overflow-auto">
+    <>
+      <PanelSection title={t("history")}>
+        <div className="overflow-hidden rounded-lg border bg-surface">
           <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-border text-secondary">
-                <th className="py-2 pr-3">{t("step")}</th>
-                <th className="py-2 pr-3">{t("symbol")}</th>
-                <th className="py-2">{t("states")}</th>
+            <thead className="text-xs">
+              <tr className="border-b">
+                <th className="px-3 py-2">{t("step")}</th>
+                <th className="px-3 py-2">{t("symbol")}</th>
+                <th className="px-3 py-2">{t("states")}</th>
               </tr>
             </thead>
             <tbody>
-              {visibleRows.map((entry) => (
-                <tr
-                  key={entry.index}
-                  className={cn(
-                    "border-b border-border",
-                    entry.index === position && "bg-muted",
-                  )}
-                >
-                  <td className="py-1 pr-3">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => onSeek(entry.index)}
-                      aria-current={
-                        entry.index === position ? "step" : undefined
-                      }
-                    >
-                      {t("goTo", { number: entry.index })}
-                    </Button>
-                  </td>
-                  <td className="py-1 pr-3 font-mono break-all">
-                    {entry.symbol ?? "—"}
-                  </td>
-                  <td className="py-1 break-all">
-                    {names(entry.currentStates)}
-                  </td>
-                </tr>
-              ))}
+              {visibleRows.map((entry) => {
+                const current = entry.index === position
+                return (
+                  <tr
+                    key={entry.index}
+                    onClick={() => onSeek(entry.index)}
+                    className={cn(
+                      "cursor-pointer border-b transition-colors last:border-b-0 hover:bg-muted/60",
+                      current && "bg-highlight text-accent hover:bg-highlight",
+                    )}
+                  >
+                    <td className="px-3 py-1.5">
+                      <button
+                        type="button"
+                        className="tabular-nums outline-none focus-visible:underline"
+                        onClick={(event) => {
+                          event.stopPropagation()
+                          onSeek(entry.index)
+                        }}
+                        aria-current={current ? "step" : undefined}
+                        aria-label={t("goTo", { number: entry.index })}
+                      >
+                        {entry.index}
+                      </button>
+                    </td>
+                    <td className="px-3 py-1.5 font-mono break-all">
+                      {entry.symbol ?? "—"}
+                    </td>
+                    <td className="px-3 py-1.5 font-mono break-all">
+                      {names(entry.currentStates)}
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>
         {result.steps.length > visibleRows.length && (
           <p className="mt-2 text-xs text-secondary">{t("partialTrace")}</p>
         )}
-      </details>
+      </PanelSection>
       {tree && (
-        <details className="border-t border-border">
-          <summary className="cursor-pointer py-3 text-sm font-medium">
-            {t("tree")}
-          </summary>
+        <PanelSection title={t("tree")}>
           <p className="pb-2 text-xs text-secondary">
             {t(tree.truncated ? "truncated" : "treeAbout")}
           </p>
-          <ol className="max-h-56 space-y-1 overflow-auto text-sm">
+          <ol className="max-h-56 overflow-auto rounded-lg border bg-surface text-sm">
             {tree.nodes.slice(0, 160).map((node, index) => (
               <li
                 key={index}
-                className="flex flex-wrap gap-x-2 gap-y-1 border-b border-border py-1"
-                style={{ paddingInlineStart: Math.min(node.depth, 6) * 12 }}
+                className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-b py-1.5 pe-3 last:border-b-0"
+                style={{
+                  paddingInlineStart: 12 + Math.min(node.depth, 6) * 12,
+                }}
               >
-                <span className="font-mono text-xs text-secondary">
+                <span className="font-mono text-xs text-secondary tabular-nums">
                   {index + 1}
                   {node.parent !== null ? ` ← ${node.parent + 1}` : ""}
                 </span>
-                <span className="break-all">
+                <span className="font-mono break-all">
                   {labels.get(node.state) ?? node.state}
                 </span>
                 {node.parent !== null && (
@@ -176,15 +219,24 @@ export function TracePanel({
                     {node.symbol ?? "ε"}
                   </span>
                 )}
-                <span className="text-secondary">{t(node.status)}</span>
+                <span
+                  className={cn(
+                    "ms-auto text-xs",
+                    node.status === "accepting"
+                      ? "text-accent"
+                      : "text-secondary",
+                  )}
+                >
+                  {t(node.status)}
+                </span>
               </li>
             ))}
           </ol>
           {tree.nodes.length > 160 && (
             <p className="mt-2 text-xs text-secondary">{t("treePreview")}</p>
           )}
-        </details>
+        </PanelSection>
       )}
-    </div>
+    </>
   )
 }

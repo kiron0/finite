@@ -13,20 +13,36 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { useMachineStore } from "@/stores/machine-store"
-import type { MachineType } from "@/types/automata"
-import { X } from "lucide-react"
+import type { AutomataState, MachineType } from "@/types/automata"
+import { Plus, X } from "lucide-react"
 import { nanoid } from "nanoid"
 import { useTranslations } from "next-intl"
 import { useId, useState, type FormEvent } from "react"
+import { FieldGroup } from "../panel"
 import { ProjectTransfer } from "./project-transfer"
 
-const field =
-  "min-h-9 w-full min-w-0 rounded-md border border-input bg-paper px-2 py-1.5 text-sm"
 const types = [
   ["dfa", "DFA"],
   ["nfa", "NFA"],
   ["epsilon-nfa", "ε-NFA"],
 ] as const
+
+function freeSpot(states: AutomataState[]) {
+  for (let index = 0; ; index++) {
+    const spot = {
+      x: (index % 5) * 150,
+      y: Math.floor(index / 5) * 130,
+    }
+    if (
+      states.every(
+        (state) =>
+          Math.hypot(state.position.x - spot.x, state.position.y - spot.y) >=
+          100,
+      )
+    )
+      return spot
+  }
+}
 
 export function Editor() {
   const t = useTranslations("editor")
@@ -41,7 +57,7 @@ export function Editor() {
   const [symbolInput, setSymbolInput] = useState("")
   const [from, setFrom] = useState("")
   const [to, setTo] = useState("")
-  const [reading, setReading] = useState("")
+  const [reading, setReading] = useState<string | null>(null)
   const source =
     machine.states.find((state) => state.id === from)?.id ??
     machine.states[0]?.id ??
@@ -50,11 +66,19 @@ export function Editor() {
     machine.states.find((state) => state.id === to)?.id ??
     machine.states[0]?.id ??
     ""
-  const read =
-    reading && machine.alphabet.includes(reading)
-      ? reading
-      : machine.alphabet[0]
-  const symbol = machine.type === "epsilon-nfa" && reading === "" ? null : read
+  const symbol =
+    machine.type === "epsilon-nfa" && reading === ""
+      ? null
+      : reading && machine.alphabet.includes(reading)
+        ? reading
+        : (machine.alphabet[0] ??
+          (machine.type === "epsilon-nfa" ? null : undefined))
+  const duplicate = machine.transitions.some(
+    (edge) =>
+      edge.from === source && edge.to === destination && edge.symbol === symbol,
+  )
+  const newSymbol = symbolInput.normalize("NFC")
+  const symbolTaken = machine.alphabet.includes(newSymbol)
 
   function addState(event: FormEvent) {
     event.preventDefault()
@@ -70,10 +94,7 @@ export function Editor() {
           id,
           label,
           isAccepting: false,
-          position: {
-            x: (previous.states.length % 5) * 150,
-            y: 65 + Math.floor(previous.states.length / 5) * 120,
-          },
+          position: freeSpot(previous.states),
         },
       ],
     }))
@@ -82,16 +103,11 @@ export function Editor() {
 
   function addSymbol(event: FormEvent) {
     event.preventDefault()
-    const symbol = symbolInput.normalize("NFC")
-    if (
-      !symbol.trim() ||
-      machine.alphabet.length >= 256 ||
-      machine.alphabet.includes(symbol)
-    )
+    if (!newSymbol.trim() || machine.alphabet.length >= 256 || symbolTaken)
       return
     edit((previous) => ({
       ...previous,
-      alphabet: [...previous.alphabet, symbol],
+      alphabet: [...previous.alphabet, newSymbol],
     }))
     setSymbolInput("")
   }
@@ -102,30 +118,31 @@ export function Editor() {
       !source ||
       !destination ||
       symbol === undefined ||
+      duplicate ||
       machine.transitions.length >= 5000
     )
       return
-    const id = nanoid()
     edit((previous) => ({
       ...previous,
       transitions: [
         ...previous.transitions,
-        { id, from: source, to: destination, symbol },
+        { id: nanoid(), from: source, to: destination, symbol },
       ],
     }))
   }
 
   return (
-    <div className="divide-y divide-border px-4 text-sm [&_button[data-size=lg]]:h-9 [&>*]:py-4">
-      <div className="grid gap-2">
-        <Label htmlFor={`${id}-type`} className="text-sm font-medium">
-          {t("type")}
-        </Label>
+    <div className="flex flex-col gap-6 p-4">
+      <FieldGroup label={t("type")}>
         <Select
           value={machine.type}
           onValueChange={(value) => setType(value as MachineType)}
         >
-          <SelectTrigger id={`${id}-type`} className="w-full">
+          <SelectTrigger
+            id={`${id}-type`}
+            aria-label={t("type")}
+            className="w-full"
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -139,7 +156,7 @@ export function Editor() {
         {machine.type === "dfa" && (
           <Label
             htmlFor={`${id}-strict`}
-            className="flex items-center gap-2 text-sm text-secondary"
+            className="flex items-center gap-2 py-0.5 text-sm font-normal text-secondary"
           >
             <Checkbox
               id={`${id}-strict`}
@@ -149,37 +166,50 @@ export function Editor() {
             {t("strict")}
           </Label>
         )}
-        <Button type="button" onClick={() => loadExample(machine.type)}>
+        <Button
+          type="button"
+          size="sm"
+          className="w-full"
+          onClick={() => loadExample(machine.type)}
+        >
           {t("loadExample")}
         </Button>
-      </div>
-      <section className="space-y-2">
-        <h3 className="font-medium">{t("alphabet")}</h3>
-        <div className="flex flex-wrap gap-1.5">
-          {machine.alphabet.map((token) => (
-            <Button
-              key={token}
-              type="button"
-              className="h-9 max-w-full px-3 font-mono"
-              aria-label={t("removeSymbol", { symbol: token })}
-              onClick={() =>
-                edit((previous) => ({
-                  ...previous,
-                  alphabet: previous.alphabet.filter((item) => item !== token),
-                }))
-              }
-            >
-              <span className="truncate">{token}</span>
-              <X aria-hidden="true" />
-            </Button>
-          ))}
-        </div>
-        <form
-          className="grid grid-cols-[minmax(0,1fr)_auto] gap-2"
-          onSubmit={addSymbol}
-        >
+      </FieldGroup>
+
+      <FieldGroup label={t("alphabet")}>
+        {machine.alphabet.length > 0 && (
+          <ul className="flex flex-wrap gap-1.5">
+            {machine.alphabet.map((token) => (
+              <li key={token} className="max-w-full">
+                <button
+                  type="button"
+                  className="group inline-flex h-7 max-w-full items-center gap-1 rounded-md border bg-surface ps-2.5 pe-1.5 font-mono text-sm transition-colors hover:border-danger/40 hover:text-danger"
+                  aria-label={t("removeSymbol", { symbol: token })}
+                  onClick={() =>
+                    edit((previous) => ({
+                      ...previous,
+                      alphabet: previous.alphabet.filter(
+                        (item) => item !== token,
+                      ),
+                      transitions: previous.transitions.filter(
+                        (item) => item.symbol !== token,
+                      ),
+                    }))
+                  }
+                >
+                  <span className="truncate">{token}</span>
+                  <X
+                    aria-hidden="true"
+                    className="size-3.5 text-secondary group-hover:text-danger"
+                  />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <form className="flex gap-2" onSubmit={addSymbol}>
           <Input
-            className={field}
+            className="h-8 font-mono placeholder:font-sans"
             value={symbolInput}
             onChange={(event) => setSymbolInput(event.target.value)}
             maxLength={256}
@@ -188,188 +218,254 @@ export function Editor() {
           />
           <Button
             type="submit"
-            disabled={
-              !symbolInput.trim() ||
-              machine.alphabet.includes(symbolInput.normalize("NFC"))
-            }
+            size="icon-sm"
+            aria-label={t("add")}
+            title={t("add")}
+            disabled={!symbolInput.trim() || symbolTaken}
           >
-            {t("add")}
+            <Plus />
           </Button>
         </form>
-      </section>
-      <section className="space-y-2">
-        <h3 className="font-medium">{t("states")}</h3>
-        <form
-          className="grid grid-cols-[minmax(0,1fr)_auto] gap-2"
-          onSubmit={addState}
-        >
+      </FieldGroup>
+
+      <FieldGroup label={t("states")}>
+        <form className="flex gap-2" onSubmit={addState}>
           <Input
-            className={field}
+            className="h-8 font-mono placeholder:font-sans"
             value={stateLabel}
             onChange={(event) => setStateLabel(event.target.value)}
             maxLength={160}
             aria-label={t("newState")}
             placeholder={t("newState")}
           />
-          <Button type="submit" disabled={!stateLabel.trim()}>
-            {t("add")}
+          <Button
+            type="submit"
+            size="icon-sm"
+            aria-label={t("add")}
+            title={t("add")}
+            disabled={!stateLabel.trim()}
+          >
+            <Plus />
           </Button>
         </form>
-        <RadioGroup
-          value={machine.initialStateId ?? ""}
-          aria-label={t("start")}
-          onValueChange={(value) =>
-            edit((previous) => ({ ...previous, initialStateId: value }))
-          }
-        >
-          <ul className="divide-y divide-border" aria-label={t("states")}>
-            {machine.states.map((state) => (
-              <li
-                key={state.id}
-                className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-1 py-2"
-              >
-                <Input
-                  className={field}
-                  value={state.label}
-                  maxLength={160}
-                  aria-label={t("renameState", { state: state.id })}
-                  onChange={(event) => {
-                    const label = event.target.value
-                    edit((previous) => ({
-                      ...previous,
-                      states: previous.states.map((item) =>
-                        item.id === state.id ? { ...item, label } : item,
-                      ),
-                    }))
-                  }}
-                />
-                <Button
-                  type="button"
-                  className="h-9 px-2"
-                  aria-label={t("removeState", { state: state.label })}
-                  onClick={() =>
-                    edit((previous) => ({
-                      ...previous,
-                      initialStateId:
-                        previous.initialStateId === state.id
-                          ? null
-                          : previous.initialStateId,
-                      states: previous.states.filter(
-                        (item) => item.id !== state.id,
-                      ),
-                      transitions: previous.transitions.filter(
-                        (item) =>
-                          item.from !== state.id && item.to !== state.id,
-                      ),
-                    }))
-                  }
-                >
-                  <X aria-hidden="true" />
-                </Button>
-                <div className="col-span-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-secondary">
-                  <Label className="flex items-center gap-1">
-                    <RadioGroupItem
-                      value={state.id}
-                      aria-label={t("startFor", { state: state.label })}
+        {machine.states.length ? (
+          <RadioGroup
+            value={machine.initialStateId ?? ""}
+            aria-label={t("start")}
+            onValueChange={(value) =>
+              edit((previous) => ({ ...previous, initialStateId: value }))
+            }
+            className="gap-0"
+          >
+            <ul
+              className="divide-y overflow-hidden rounded-lg border bg-surface"
+              aria-label={t("states")}
+            >
+              {machine.states.map((state) => (
+                <li key={state.id} className="grid gap-1.5 p-2">
+                  <div className="flex items-center gap-1">
+                    <Input
+                      className="h-8 border-transparent font-mono shadow-none hover:border-input focus-visible:border-ring"
+                      value={state.label}
+                      maxLength={160}
+                      aria-label={t("renameState", { state: state.label })}
+                      onChange={(event) => {
+                        const label = event.target.value
+                        edit(
+                          (previous) => ({
+                            ...previous,
+                            states: previous.states.map((item) =>
+                              item.id === state.id ? { ...item, label } : item,
+                            ),
+                          }),
+                          true,
+                          `rename:${state.id}`,
+                        )
+                      }}
                     />
-                    {t("start")}
-                  </Label>
-                  <Label className="flex items-center gap-1">
-                    <Checkbox
-                      checked={state.isAccepting}
-                      onCheckedChange={(checked) =>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      className="text-secondary hover:text-danger"
+                      aria-label={t("removeState", { state: state.label })}
+                      title={t("removeState", { state: state.label })}
+                      onClick={() =>
                         edit((previous) => ({
                           ...previous,
-                          states: previous.states.map((item) =>
-                            item.id === state.id
-                              ? { ...item, isAccepting: checked === true }
-                              : item,
+                          initialStateId:
+                            previous.initialStateId === state.id
+                              ? null
+                              : previous.initialStateId,
+                          states: previous.states.filter(
+                            (item) => item.id !== state.id,
+                          ),
+                          transitions: previous.transitions.filter(
+                            (item) =>
+                              item.from !== state.id && item.to !== state.id,
                           ),
                         }))
                       }
-                      aria-label={t("acceptingFor", { state: state.label })}
-                    />
-                    {t("accepting")}
-                  </Label>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </RadioGroup>
-      </section>
-      <section className="space-y-2">
-        <h3 className="font-medium">{t("transitions")}</h3>
-        <form
-          onSubmit={addTransition}
-          className="grid grid-cols-3 gap-2 [&>button]:col-span-full [&>div]:min-w-0"
-        >
-          <div className="grid gap-1.5">
-            <Label htmlFor={`${id}-from`}>{t("source")}</Label>
-            <Select value={source} onValueChange={setFrom}>
-              <SelectTrigger id={`${id}-from`} className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {machine.states.map((state) => (
-                  <SelectItem key={state.id} value={state.id}>
-                    {state.label || "∅"}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor={`${id}-symbol`}>{t("symbol")}</Label>
-            <Select
-              value={
-                symbol === null
-                  ? "epsilon"
-                  : symbol === undefined
-                    ? ""
-                    : `symbol:${symbol}`
-              }
-              onValueChange={(value) =>
-                setReading(value === "epsilon" ? "" : value.slice(7))
-              }
-            >
-              <SelectTrigger id={`${id}-symbol`} className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {machine.type === "epsilon-nfa" && (
-                  <SelectItem value="epsilon">ε</SelectItem>
-                )}
-                {machine.alphabet.map((token) => (
-                  <SelectItem key={token} value={`symbol:${token}`}>
-                    {token || "∅"}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor={`${id}-to`}>{t("destination")}</Label>
-            <Select value={destination} onValueChange={setTo}>
-              <SelectTrigger id={`${id}-to`} className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {machine.states.map((state) => (
-                  <SelectItem key={state.id} value={state.id}>
-                    {state.label || "∅"}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+                    >
+                      <X />
+                    </Button>
+                  </div>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 px-1 text-xs text-secondary">
+                    <Label className="flex items-center gap-1.5 font-normal">
+                      <RadioGroupItem
+                        value={state.id}
+                        aria-label={t("startFor", { state: state.label })}
+                      />
+                      {t("start")}
+                    </Label>
+                    <Label className="flex items-center gap-1.5 font-normal">
+                      <Checkbox
+                        checked={state.isAccepting}
+                        onCheckedChange={(checked) =>
+                          edit((previous) => ({
+                            ...previous,
+                            states: previous.states.map((item) =>
+                              item.id === state.id
+                                ? { ...item, isAccepting: checked === true }
+                                : item,
+                            ),
+                          }))
+                        }
+                        aria-label={t("acceptingFor", { state: state.label })}
+                      />
+                      {t("accepting")}
+                    </Label>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </RadioGroup>
+        ) : (
+          <p className="text-sm text-secondary">{t("empty")}</p>
+        )}
+      </FieldGroup>
+
+      <FieldGroup label={t("transitions")}>
+        <form onSubmit={addTransition} className="grid gap-2">
+          <div className="grid grid-cols-3 gap-2 *:min-w-0">
+            <div className="grid gap-1">
+              <Label
+                htmlFor={`${id}-from`}
+                className="text-xs font-normal text-secondary"
+              >
+                {t("source")}
+              </Label>
+              <Select value={source} onValueChange={setFrom}>
+                <SelectTrigger
+                  id={`${id}-from`}
+                  size="sm"
+                  className="w-full px-2 font-mono"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {machine.states.map((state) => (
+                    <SelectItem
+                      key={state.id}
+                      value={state.id}
+                      className="font-mono"
+                    >
+                      {state.label || "∅"}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid gap-1">
+              <Label
+                htmlFor={`${id}-symbol`}
+                className="text-xs font-normal text-secondary"
+              >
+                {t("symbol")}
+              </Label>
+              <Select
+                value={
+                  symbol === null
+                    ? "epsilon"
+                    : symbol === undefined
+                      ? ""
+                      : `symbol:${symbol}`
+                }
+                onValueChange={(value) =>
+                  setReading(value === "epsilon" ? "" : value.slice(7))
+                }
+              >
+                <SelectTrigger
+                  id={`${id}-symbol`}
+                  size="sm"
+                  className="w-full px-2 font-mono"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {machine.type === "epsilon-nfa" && (
+                    <SelectItem value="epsilon" className="font-mono">
+                      ε
+                    </SelectItem>
+                  )}
+                  {machine.alphabet.map((token) => (
+                    <SelectItem
+                      key={token}
+                      value={`symbol:${token}`}
+                      className="font-mono"
+                    >
+                      {token}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid gap-1">
+              <Label
+                htmlFor={`${id}-to`}
+                className="text-xs font-normal text-secondary"
+              >
+                {t("destination")}
+              </Label>
+              <Select value={destination} onValueChange={setTo}>
+                <SelectTrigger
+                  id={`${id}-to`}
+                  size="sm"
+                  className="w-full px-2 font-mono"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {machine.states.map((state) => (
+                    <SelectItem
+                      key={state.id}
+                      value={state.id}
+                      className="font-mono"
+                    >
+                      {state.label || "∅"}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
           <Button
             type="submit"
-            disabled={!source || !destination || symbol === undefined}
+            size="sm"
+            className="w-full"
+            disabled={
+              !source || !destination || symbol === undefined || duplicate
+            }
           >
+            <Plus />
             {t("addTransition")}
           </Button>
+          {duplicate && (
+            <p className="text-xs text-secondary">{t("duplicate")}</p>
+          )}
         </form>
-      </section>
+      </FieldGroup>
+
       <ProjectTransfer />
     </div>
   )

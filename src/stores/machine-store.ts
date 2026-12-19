@@ -13,7 +13,12 @@ type Store = {
   revision: number
   past: Entry[]
   future: Entry[]
-  edit: (update: (machine: Automaton) => Automaton, semantic?: boolean) => void
+  group: string | null
+  edit: (
+    update: (machine: Automaton) => Automaton,
+    semantic?: boolean,
+    group?: string,
+  ) => void
   setType: (type: MachineType) => void
   setInput: (input: string) => void
   setStrict: (strict: boolean) => void
@@ -32,17 +37,22 @@ export const useMachineStore = create<Store>()(
       revision: 0,
       past: [],
       future: [],
-      edit: (update, semantic = true) =>
+      group: null,
+      edit: (update, semantic = true, group) =>
         set((state) => {
           const machine = update(state.machine)
           if (state.machine === machine) return state
+          const merge = group != null && group === state.group
           return {
             machine,
             revision: state.revision + Number(semantic),
-            past: [...state.past, { machine: state.machine, semantic }].slice(
-              -100,
-            ),
+            past: merge
+              ? state.past
+              : [...state.past, { machine: state.machine, semantic }].slice(
+                  -100,
+                ),
             future: [],
+            group: group ?? null,
           }
         }),
       setType: (type) => get().edit((machine) => ({ ...machine, type })),
@@ -67,6 +77,7 @@ export const useMachineStore = create<Store>()(
           return {
             machine: entry.machine,
             revision: state.revision + Number(entry.semantic),
+            group: null,
             past: state.past.slice(0, -1),
             future: [
               { machine: state.machine, semantic: entry.semantic },
@@ -81,6 +92,7 @@ export const useMachineStore = create<Store>()(
           return {
             machine: entry.machine,
             revision: state.revision + Number(entry.semantic),
+            group: null,
             past: [
               ...state.past,
               { machine: state.machine, semantic: entry.semantic },

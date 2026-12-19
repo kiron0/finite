@@ -5,8 +5,10 @@ import { Input } from "@/components/ui/input"
 import { parseProject } from "@/lib/automata/validation/schema"
 import { useMachineStore } from "@/stores/machine-store"
 import type { AutomatonProject } from "@/types/automata"
+import { Download, Upload } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useRef, useState } from "react"
+import { FieldGroup } from "../panel"
 
 export function ProjectTransfer() {
   const t = useTranslations("project")
@@ -65,9 +67,8 @@ export function ProjectTransfer() {
   }
 
   return (
-    <section className="grid gap-2" aria-label={t("files")}>
-      <h3 className="font-medium">{t("files")}</h3>
-      <div className="flex flex-wrap gap-2">
+    <FieldGroup label={t("files")}>
+      <div className="grid grid-cols-2 gap-2">
         <Input
           ref={picker}
           type="file"
@@ -81,26 +82,31 @@ export function ProjectTransfer() {
         />
         <Button
           type="button"
+          size="sm"
           onClick={() => picker.current?.click()}
           disabled={state === "reading"}
         >
+          <Upload />
           {t("import")}
         </Button>
-        <Button type="button" onClick={download}>
+        <Button type="button" size="sm" onClick={download}>
+          <Download />
           {t("export")}
         </Button>
       </div>
       {draft && (
-        <div className="rounded-lg border border-border p-3">
+        <div className="rounded-lg border bg-surface p-3">
           <p className="text-sm break-words">
             {t("preview", {
               name: draft.machine.name,
               count: draft.machine.states.length,
             })}
           </p>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap gap-2">
             <Button
               type="button"
+              size="sm"
+              variant="default"
               onClick={() => {
                 edit(() => draft.machine)
                 setDraft(null)
@@ -109,17 +115,17 @@ export function ProjectTransfer() {
             >
               {t("open")}
             </Button>
-            <Button type="button" onClick={() => setDraft(null)}>
+            <Button type="button" size="sm" onClick={() => setDraft(null)}>
               {t("cancel")}
             </Button>
           </div>
         </div>
       )}
       {state && (
-        <p className="text-sm text-secondary" aria-live="polite">
+        <p className="text-xs text-secondary" aria-live="polite">
           {t(state)}
         </p>
       )}
-    </section>
+    </FieldGroup>
   )
 }

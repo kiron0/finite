@@ -89,14 +89,16 @@
     "machine": "Machine",
     "overview": "Full path",
     "recent": "Recent steps",
-    "window": "Showing steps {start}–{end}",
+    "window": "Steps {start, number}–{end, number}",
     "inspector": "Simulation",
     "left": "Toggle machine editor",
     "right": "Toggle simulation panel",
     "editHint": "Drag a state to move it.",
     "pathHint": "Each node is one visit to a state.",
     "traceView": "Diagram view",
-    "edit": "Edit"
+    "edit": "Edit",
+    "status": "Status",
+    "tools": "Testing and checks"
   },
   "editor": {
     "type": "Machine type",
@@ -120,7 +122,9 @@
     "addTransition": "Add transition",
     "noTransitions": "Add a transition to populate the table.",
     "actions": "Actions",
-    "removeTransition": "Remove {source} to {destination} on {symbol}"
+    "removeTransition": "Remove {source} to {destination} on {symbol}",
+    "duplicate": "This transition already exists.",
+    "empty": "No states yet."
   },
   "validation": {
     "ST001": "Add at least one state.",

@@ -3,9 +3,11 @@
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { simulate } from "@/lib/automata/engine/simulate"
+import { cn } from "@/lib/utils"
 import { useMachineStore } from "@/stores/machine-store"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
+import { PanelSection } from "../panel"
 
 type Row = {
   word: string
@@ -60,11 +62,8 @@ export function Batch({
     setAnswers({ revision, tokenMode, rows })
   }
   return (
-    <details>
-      <summary className="cursor-pointer px-4 py-3 font-medium">
-        {t("title")}
-      </summary>
-      <div className="space-y-3 border-t border-border p-4">
+    <PanelSection title={t("title")}>
+      <div className="space-y-3">
         <label
           className="block text-sm text-secondary"
           htmlFor="finit-batch-words"
@@ -73,7 +72,7 @@ export function Batch({
         </label>
         <Textarea
           id="finit-batch-words"
-          className="block w-full rounded-md border border-border bg-background px-3 py-2 font-mono text-sm"
+          className="block w-full font-mono text-sm"
           rows={4}
           value={input}
           maxLength={20001}
@@ -83,26 +82,40 @@ export function Batch({
           }}
         />
         {!withinLimits && <p className="text-sm text-danger">{t("limit")}</p>}
-        <Button type="button" onClick={run} disabled={!valid || !withinLimits}>
+        <Button
+          type="button"
+          size="sm"
+          onClick={run}
+          disabled={!valid || !withinLimits}
+        >
           {t("run")}
         </Button>
         {rows && (
-          <div className="max-h-64 overflow-auto">
+          <div className="max-h-64 overflow-auto rounded-lg border bg-surface">
             <table className="w-full text-left text-sm">
               <caption className="sr-only">{t("title")}</caption>
-              <thead>
-                <tr className="border-b border-border">
-                  <th className="py-2">{t("word")}</th>
-                  <th className="py-2">{t("result")}</th>
+              <thead className="sticky top-0 bg-surface text-xs">
+                <tr className="border-b">
+                  <th className="px-3 py-2">{t("word")}</th>
+                  <th className="px-3 py-2">{t("result")}</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((row, index) => (
-                  <tr key={index} className="border-b border-border">
-                    <td className="py-2 font-mono break-all whitespace-pre-wrap">
+                  <tr key={index} className="border-b last:border-b-0">
+                    <td className="px-3 py-1.5 font-mono break-all whitespace-pre-wrap">
                       {row.word || "ε"}
                     </td>
-                    <td className="py-2">{t(row.status)}</td>
+                    <td
+                      className={cn(
+                        "px-3 py-1.5",
+                        row.status === "accepted"
+                          ? "text-accent"
+                          : "text-danger",
+                      )}
+                    >
+                      {t(row.status)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -110,6 +123,6 @@ export function Batch({
           </div>
         )}
       </div>
-    </details>
+    </PanelSection>
   )
 }

@@ -1,6 +1,17 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { useMachineStore } from "@/stores/machine-store"
 import type { MachineType } from "@/types/automata"
 import { nanoid } from "nanoid"
@@ -106,31 +117,36 @@ export function Editor() {
   return (
     <div className="space-y-6 p-4">
       <div className="grid gap-2">
-        <label htmlFor={`${id}-type`} className="text-sm font-medium">
+        <Label htmlFor={`${id}-type`} className="text-sm font-medium">
           {t("type")}
-        </label>
-        <select
-          id={`${id}-type`}
-          className={field}
+        </Label>
+        <Select
           value={machine.type}
-          onChange={(event) => setType(event.target.value as MachineType)}
+          onValueChange={(value) => setType(value as MachineType)}
         >
-          {types.map(([key, label]) => (
-            <option key={key} value={key}>
-              {label}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger id={`${id}-type`} className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {types.map(([key, label]) => (
+              <SelectItem key={key} value={key}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         {machine.type === "dfa" && (
-          <label className="flex items-center gap-2 text-sm text-secondary">
-            <input
-              type="checkbox"
+          <Label
+            htmlFor={`${id}-strict`}
+            className="flex items-center gap-2 text-sm text-secondary"
+          >
+            <Checkbox
+              id={`${id}-strict`}
               checked={strict}
-              onChange={(event) => setStrict(event.target.checked)}
-              className="size-4 accent-accent"
+              onCheckedChange={(value) => setStrict(value === true)}
             />
             {t("strict")}
-          </label>
+          </Label>
         )}
         <Button type="button" onClick={() => loadExample(machine.type)}>
           {t("loadExample")}
@@ -160,7 +176,7 @@ export function Editor() {
           className="grid grid-cols-[minmax(0,1fr)_auto] gap-2"
           onSubmit={addSymbol}
         >
-          <input
+          <Input
             className={field}
             value={symbolInput}
             onChange={(event) => setSymbolInput(event.target.value)}
@@ -184,7 +200,7 @@ export function Editor() {
           className="grid grid-cols-[minmax(0,1fr)_auto] gap-2"
           onSubmit={addState}
         >
-          <input
+          <Input
             className={field}
             value={stateLabel}
             onChange={(event) => setStateLabel(event.target.value)}
@@ -195,136 +211,150 @@ export function Editor() {
             {t("add")}
           </Button>
         </form>
-        <ul className="divide-y divide-border" aria-label={t("states")}>
-          {machine.states.map((state) => (
-            <li
-              key={state.id}
-              className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-1 py-2"
-            >
-              <input
-                className={field}
-                value={state.label}
-                maxLength={160}
-                aria-label={t("renameState", { state: state.id })}
-                onChange={(event) => {
-                  const label = event.target.value
-                  edit((previous) => ({
-                    ...previous,
-                    states: previous.states.map((item) =>
-                      item.id === state.id ? { ...item, label } : item,
-                    ),
-                  }))
-                }}
-              />
-              <Button
-                type="button"
-                className="min-h-9 px-2"
-                aria-label={t("removeState", { state: state.label })}
-                onClick={() =>
-                  edit((previous) => ({
-                    ...previous,
-                    initialStateId:
-                      previous.initialStateId === state.id
-                        ? null
-                        : previous.initialStateId,
-                    states: previous.states.filter(
-                      (item) => item.id !== state.id,
-                    ),
-                    transitions: previous.transitions.filter(
-                      (item) => item.from !== state.id && item.to !== state.id,
-                    ),
-                  }))
-                }
+        <RadioGroup
+          value={machine.initialStateId ?? ""}
+          aria-label={t("start")}
+          onValueChange={(value) =>
+            edit((previous) => ({ ...previous, initialStateId: value }))
+          }
+        >
+          <ul className="divide-y divide-border" aria-label={t("states")}>
+            {machine.states.map((state) => (
+              <li
+                key={state.id}
+                className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-1 py-2"
               >
-                ×
-              </Button>
-              <div className="col-span-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-secondary">
-                <label className="flex items-center gap-1">
-                  <input
-                    type="radio"
-                    className="accent-accent"
-                    name={`${id}-start`}
-                    checked={machine.initialStateId === state.id}
-                    onChange={() =>
-                      edit((previous) => ({
-                        ...previous,
-                        initialStateId: state.id,
-                      }))
-                    }
-                    aria-label={t("startFor", { state: state.label })}
-                  />
-                  {t("start")}
-                </label>
-                <label className="flex items-center gap-1">
-                  <input
-                    type="checkbox"
-                    className="accent-accent"
-                    checked={state.isAccepting}
-                    onChange={() =>
-                      edit((previous) => ({
-                        ...previous,
-                        states: previous.states.map((item) =>
-                          item.id === state.id
-                            ? { ...item, isAccepting: !item.isAccepting }
-                            : item,
-                        ),
-                      }))
-                    }
-                    aria-label={t("acceptingFor", { state: state.label })}
-                  />
-                  {t("accepting")}
-                </label>
-              </div>
-            </li>
-          ))}
-        </ul>
+                <Input
+                  className={field}
+                  value={state.label}
+                  maxLength={160}
+                  aria-label={t("renameState", { state: state.id })}
+                  onChange={(event) => {
+                    const label = event.target.value
+                    edit((previous) => ({
+                      ...previous,
+                      states: previous.states.map((item) =>
+                        item.id === state.id ? { ...item, label } : item,
+                      ),
+                    }))
+                  }}
+                />
+                <Button
+                  type="button"
+                  className="min-h-9 px-2"
+                  aria-label={t("removeState", { state: state.label })}
+                  onClick={() =>
+                    edit((previous) => ({
+                      ...previous,
+                      initialStateId:
+                        previous.initialStateId === state.id
+                          ? null
+                          : previous.initialStateId,
+                      states: previous.states.filter(
+                        (item) => item.id !== state.id,
+                      ),
+                      transitions: previous.transitions.filter(
+                        (item) =>
+                          item.from !== state.id && item.to !== state.id,
+                      ),
+                    }))
+                  }
+                >
+                  ×
+                </Button>
+                <div className="col-span-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-secondary">
+                  <Label className="flex items-center gap-1">
+                    <RadioGroupItem
+                      value={state.id}
+                      aria-label={t("startFor", { state: state.label })}
+                    />
+                    {t("start")}
+                  </Label>
+                  <Label className="flex items-center gap-1">
+                    <Checkbox
+                      checked={state.isAccepting}
+                      onCheckedChange={(checked) =>
+                        edit((previous) => ({
+                          ...previous,
+                          states: previous.states.map((item) =>
+                            item.id === state.id
+                              ? { ...item, isAccepting: checked === true }
+                              : item,
+                          ),
+                        }))
+                      }
+                      aria-label={t("acceptingFor", { state: state.label })}
+                    />
+                    {t("accepting")}
+                  </Label>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </RadioGroup>
       </section>
       <section className="space-y-2">
         <h3 className="font-medium">{t("transitions")}</h3>
         <form onSubmit={addTransition} className="grid gap-2">
-          <label className="grid gap-1 text-sm">
-            {t("source")}
-            <select
-              className={field}
-              value={source}
-              onChange={(event) => setFrom(event.target.value)}
+          <div className="grid gap-1.5">
+            <Label htmlFor={`${id}-from`}>{t("source")}</Label>
+            <Select value={source} onValueChange={setFrom}>
+              <SelectTrigger id={`${id}-from`} className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {machine.states.map((state) => (
+                  <SelectItem key={state.id} value={state.id}>
+                    {state.label || "∅"}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor={`${id}-symbol`}>{t("symbol")}</Label>
+            <Select
+              value={
+                symbol === null
+                  ? "epsilon"
+                  : symbol === undefined
+                    ? ""
+                    : `symbol:${symbol}`
+              }
+              onValueChange={(value) =>
+                setReading(value === "epsilon" ? "" : value.slice(7))
+              }
             >
-              {machine.states.map((state) => (
-                <option key={state.id} value={state.id}>
-                  {state.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="grid gap-1 text-sm">
-            {t("symbol")}
-            <select
-              className={field}
-              value={symbol ?? ""}
-              onChange={(event) => setReading(event.target.value)}
-            >
-              {machine.type === "epsilon-nfa" && <option value="">ε</option>}
-              {machine.alphabet.map((token) => (
-                <option key={token} value={token}>
-                  {token}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="grid gap-1 text-sm">
-            {t("destination")}
-            <select
-              className={field}
-              value={destination}
-              onChange={(event) => setTo(event.target.value)}
-            >
-              {machine.states.map((state) => (
-                <option key={state.id} value={state.id}>
-                  {state.label}
-                </option>
-              ))}
-            </select>
-          </label>
+              <SelectTrigger id={`${id}-symbol`} className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {machine.type === "epsilon-nfa" && (
+                  <SelectItem value="epsilon">ε</SelectItem>
+                )}
+                {machine.alphabet.map((token) => (
+                  <SelectItem key={token} value={`symbol:${token}`}>
+                    {token || "∅"}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor={`${id}-to`}>{t("destination")}</Label>
+            <Select value={destination} onValueChange={setTo}>
+              <SelectTrigger id={`${id}-to`} className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {machine.states.map((state) => (
+                  <SelectItem key={state.id} value={state.id}>
+                    {state.label || "∅"}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <Button
             type="submit"
             disabled={!source || !destination || symbol === undefined}

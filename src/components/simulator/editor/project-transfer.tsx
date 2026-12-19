@@ -1,6 +1,7 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { parseProject } from "@/lib/automata/validation/schema"
 import { useMachineStore } from "@/stores/machine-store"
 import type { AutomatonProject } from "@/types/automata"
@@ -67,7 +68,7 @@ export function ProjectTransfer() {
     <section className="grid gap-2" aria-label={t("files")}>
       <h3 className="font-medium">{t("files")}</h3>
       <div className="flex flex-wrap gap-2">
-        <input
+        <Input
           ref={picker}
           type="file"
           accept=".json,application/json"

@@ -1,6 +1,7 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
+import { Textarea } from "@/components/ui/textarea"
 import { simulate } from "@/lib/automata/engine/simulate"
 import { useMachineStore } from "@/stores/machine-store"
 import { useTranslations } from "next-intl"
@@ -70,7 +71,7 @@ export function Batch({
         >
           {t("help")}
         </label>
-        <textarea
+        <Textarea
           id="finit-batch-words"
           className="block w-full rounded-md border border-border bg-background px-3 py-2 font-mono text-sm"
           rows={4}

@@ -2247,9 +2247,9 @@ enabling those scripts.
 - [x] Configure Bun.
 - [x] Configure strict TypeScript.
 - [x] Configure Tailwind CSS.
-- [ ] Initialize shadcn/ui.
+- [x] Initialize shadcn/ui.
 - [x] Match DevKit's styling conventions.
-- [ ] Configure Geist and Geist Mono.
+- [x] Configure Geist and Geist Mono.
 - [x] Configure Noto Sans Bengali.
 - [x] Configure next-themes.
 - [x] Configure next-intl.

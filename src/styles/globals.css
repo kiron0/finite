@@ -10,6 +10,16 @@
   --color-secondary: var(--secondary);
   --color-accent: var(--accent);
   --color-danger: var(--danger);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--background);
+  --color-accent-foreground: var(--background);
+  --color-input: var(--border);
+  --color-ring: var(--accent);
+  --color-muted-foreground: var(--secondary);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--foreground);
+  --color-secondary-foreground: var(--background);
+  --color-destructive: var(--danger);
 }
 
 :root {

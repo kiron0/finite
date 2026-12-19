@@ -5,8 +5,8 @@
     "switchTheme": "Switch theme"
   },
   "home": {
-    "title": "Finite automata, made visible.",
-    "description": "Finit is a bilingual workspace for building and understanding DFA, NFA, and ε-NFA.",
+    "title": "Build an automaton. Follow every step.",
+    "description": "Draw a DFA, NFA, or ε-NFA and see exactly why it accepts or rejects a string.",
     "action": "Try the simulator"
   },
   "simulator": {
@@ -55,7 +55,8 @@
     "diagnostics": "Validation ({count, number})",
     "noDiagnostics": "No diagnostics for this machine.",
     "editMachine": "Edit machine",
-    "limit-exceeded": "Simulation stopped at its work limit."
+    "limit-exceeded": "Simulation stopped at its work limit.",
+    "result": "Result"
   },
   "editor": {
     "type": "Machine type",

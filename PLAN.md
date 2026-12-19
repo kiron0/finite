@@ -2515,4 +2515,4 @@ its mistakes, observe its execution, verify its behavior, and
 learn the underlying mathematical concepts in either English
 or Bangla.
 
-<img width="944" height="788" alt="image" src="https://github.com/user-attachments/assets/258db939-b728-45f0-880a-024159b43072" />
+![alt text](image.png)

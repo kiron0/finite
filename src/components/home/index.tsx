@@ -1,55 +1,79 @@
+import { Brand, Header } from "@/components/common/header"
 import { Button } from "@/components/ui/button"
 import { Link } from "@/i18n/navigation"
-import { ArrowRight, ChevronDown } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { DfaPreview } from "./dfa-preview"
 
 export function Home() {
   const t = useTranslations("home")
   return (
-    <main className="page-width pb-16">
-      <div className="flex flex-col items-start justify-between gap-4 pt-5 pb-5 sm:pt-12 sm:pb-9 lg:flex-row lg:items-center">
-        <div>
-          <h1 className="font-book text-[clamp(2.25rem,4.4vw,3.75rem)] leading-[1.1] font-medium tracking-[-0.035em] text-balance">
-            {t("title")}
-          </h1>
-          <p className="mt-2 max-w-[68ch] leading-relaxed text-pretty text-secondary sm:mt-3 sm:text-lg">
-            {t("description")}
-          </p>
-        </div>
-        <Button
-          asChild
-          variant="default"
-          className="hidden h-12 gap-4 text-base has-[>svg]:px-5 sm:inline-flex"
+    <>
+      <Header />
+      <main>
+        <section className="home-width grid items-center gap-10 pt-10 pb-16 sm:py-20 lg:min-h-[min(90svh,46rem)] lg:grid-cols-[5fr_7fr] lg:gap-14">
+          <div>
+            <h1 className="font-display text-[clamp(2.5rem,4.25vw,3.625rem)] leading-[1.06] font-medium tracking-[-0.015em]">
+              {t("title")}
+              <br />
+              <span className="inline-block text-balance text-accent">
+                {t("line")}
+              </span>
+            </h1>
+            <p className="mt-6 max-w-[42ch] text-base leading-relaxed text-pretty text-secondary sm:text-lg">
+              {t("description")}
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+              <Button
+                asChild
+                variant="default"
+                className="h-11 rounded-lg has-[>svg]:px-4"
+              >
+                <Link href="/simulator">
+                  {t("action")}
+                  <ArrowRight />
+                </Link>
+              </Button>
+              <a className="text-secondary hover:text-foreground" href="#guide">
+                {t("guide")}
+              </a>
+            </div>
+          </div>
+          <DfaPreview />
+        </section>
+        <section id="guide" className="border-y bg-surface">
+          <div className="home-width py-14 sm:py-20">
+            <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+              {t("guide")}
+            </h2>
+            <ol className="mt-8 grid gap-8 md:grid-cols-3 md:gap-12">
+              {(["arrows", "loop", "double"] as const).map((key, index) => (
+                <li key={key}>
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono text-sm text-accent">
+                      0{index + 1}
+                    </span>
+                    <h3 className="font-medium">{t(key)}</h3>
+                  </div>
+                  <p className="mt-3 text-sm leading-6 text-secondary">
+                    {t(`${key}Answer`)}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      </main>
+      <footer className="home-width flex items-center justify-between py-8">
+        <Brand />
+        <Link
+          href="/simulator"
+          className="inline-flex items-center gap-2 text-sm font-medium text-accent"
         >
-          <Link href="/simulator">
-            {t("action")}
-            <ArrowRight aria-hidden="true" className="size-5" />
-          </Link>
-        </Button>
-      </div>
-      <DfaPreview />
-      <section className="mt-10 grid items-start gap-4 md:grid-cols-[1fr_2fr] md:gap-8">
-        <h2 className="font-book text-2xl font-medium sm:text-3xl">
-          {t("guide")}
-        </h2>
-        <div className="divide-y divide-border border-y border-border">
-          {(["arrows", "loop", "double"] as const).map((key) => (
-            <details key={key} className="group">
-              <summary className="flex list-none items-center justify-between gap-4 py-4 font-medium hover:text-accent [&::-webkit-details-marker]:hidden">
-                {t(key)}
-                <ChevronDown
-                  aria-hidden="true"
-                  className="size-4 shrink-0 group-open:rotate-180"
-                />
-              </summary>
-              <p className="max-w-[68ch] pb-5 leading-relaxed text-secondary">
-                {t(`${key}Answer`)}
-              </p>
-            </details>
-          ))}
-        </div>
-      </section>
-    </main>
+          {t("action")}
+          <ArrowRight size={16} />
+        </Link>
+      </footer>
+    </>
   )
 }

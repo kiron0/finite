@@ -1,13 +1,10 @@
 "use client"
 
+import { Brand, Settings } from "@/components/common/header"
 import { Legend } from "@/components/common/legend"
+import { MathExpression } from "@/components/common/math"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -21,27 +18,31 @@ import { Slider } from "@/components/ui/slider"
 import { simulate } from "@/lib/automata/engine/simulate"
 import { validateInput, validateMachine } from "@/lib/automata/validation"
 import { previewRepair } from "@/lib/automata/validation/repair"
+import { cn } from "@/lib/utils"
 import { useMachineStore } from "@/stores/machine-store"
 import type { Automaton } from "@/types/automata"
-import type { SimulationResult } from "@/types/simulation"
 import {
   ArrowLeft,
   ArrowRight,
-  ChevronDown,
+  PanelLeft,
+  PanelRight,
   Pause,
   Play,
   Redo2,
   RotateCcw,
   Settings2,
+  SkipForward,
   Undo2,
 } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { useEffect, useId, useMemo, useState } from "react"
+import { useId, useMemo, useState } from "react"
 import { Canvas } from "./canvas"
+import { RuntimeCanvas } from "./canvas/runtime"
 import { Editor } from "./editor"
 import { TransitionTable } from "./editor/transition-table"
 import { Batch } from "./simulation/batch"
 import { TracePanel } from "./simulation/trace-panel"
+import { usePlayback } from "./simulation/use-playback"
 
 const empty: string[] = []
 
@@ -57,26 +58,43 @@ export function Simulator() {
   } | null>(null)
   const input = useMachineStore((state) => state.input)
   const setInput = useMachineStore((state) => state.setInput)
-  const strict = useMachineStore((state) => state.strict)
   const revision = useMachineStore((state) => state.revision)
+  const strict = useMachineStore((state) => state.strict)
+
   const move = useMachineStore((state) => state.move)
   const undo = useMachineStore((state) => state.undo)
   const redo = useMachineStore((state) => state.redo)
   const canUndo = useMachineStore((state) => state.past.length > 0)
   const canRedo = useMachineStore((state) => state.future.length > 0)
-  const [run, setRun] = useState<{
-    result: SimulationResult
-    revision: number
-    input: string
-  } | null>(null)
-  const [position, setPosition] = useState(0)
-  const [playing, setPlaying] = useState(false)
-  const [speed, setSpeed] = useState(1)
+  const [path, setPath] = useState(true)
+  const [left, setLeft] = useState(true)
+  const [right, setRight] = useState(true)
+  const [mobileEdit, setMobileEdit] = useState(false)
   const [tokenMode, setTokenMode] = useState(false)
-  const result =
-    run?.revision === revision && run.input === input ? run.result : null
+  const mode = tokenMode ? "token" : "character"
+  const report = useMemo(
+    () => validateMachine(machine, { strict, tokenMode }),
+    [machine, strict, tokenMode],
+  )
+  const result = useMemo(
+    () => (report.isValid ? simulate(machine, input, { strict, mode }) : null),
+    [machine, input, strict, mode, report.isValid],
+  )
+  const {
+    position,
+    playing,
+    speed,
+    setSpeed,
+    seek: showStep,
+    run,
+    toggle,
+    last,
+  } = usePlayback(
+    result,
+    JSON.stringify([revision, mode, input, result?.steps.length]),
+  )
   const step = result?.steps[position]
-  const atEnd = Boolean(result && position >= result.steps.length - 1)
+  const atEnd = position === last
   const active = step?.currentStates ?? empty
   const traversed = useMemo(
     () =>
@@ -87,75 +105,41 @@ export function Simulator() {
     () => new Map(machine.states.map((state) => [state.id, state.label])),
     [machine.states],
   )
-  const report = useMemo(
-    () => validateMachine(machine, { strict, tokenMode }),
-    [machine, strict, tokenMode],
-  )
   const issues = [...report.errors, ...report.warnings, ...report.information]
   const repairReady = repair?.source === machine ? repair.result : null
-  const mode = tokenMode ? "token" : "character"
+
   const inputReport =
     result?.status === "invalid"
       ? validateInput(input, machine.alphabet, { mode })
       : null
-  const announcement =
-    atEnd && result
+  const announcement = !step
+    ? t(result?.status === "limit-exceeded" ? "limit-exceeded" : "invalid")
+    : atEnd
       ? t(
-          result.status === "accepted" ||
-            result.status === "rejected" ||
-            result.status === "limit-exceeded"
-            ? result.status
-            : "invalid",
+          result?.status === "limit-exceeded"
+            ? "limit-exceeded"
+            : result?.accepted
+              ? "accepted"
+              : "rejected",
         )
-      : step
-        ? t(step.explanationKey)
-        : t("ready")
-
-  useEffect(() => {
-    if (!playing || !step || atEnd) return
-    const timer = window.setTimeout(
-      () => setPosition((previous) => previous + 1),
-      700 / speed,
-    )
-    return () => window.clearTimeout(timer)
-  }, [playing, step, atEnd, speed])
-
-  function simulateInput() {
-    const result = report.isValid
-      ? simulate(machine, input, { strict, mode })
-      : ({
-          status: "invalid",
-          accepted: null,
-          steps: [],
-          finalStates: [],
-          consumedSymbols: 0,
-          executionTime: 0,
-        } satisfies SimulationResult)
-    setRun({ result, revision, input })
-    setPosition(0)
-    setPlaying(false)
-  }
-  function showStep(next: number) {
-    setPlaying(false)
-    setPosition(next)
-  }
+      : t(step.explanationKey)
   const nameStates = (ids: string[]) =>
     ids.map((id) => labels.get(id) ?? id).join(", ") || "∅"
   const nextSymbol = step?.remainingInput[0]
   const playedSymbol = step?.symbol
 
   return (
-    <div
-      className="mt-5"
+    <main
+      className="workspace flex min-h-dvh flex-col lg:h-dvh lg:min-h-[32rem] lg:overflow-hidden"
       tabIndex={0}
-      role="region"
+
       aria-label={t("title")}
       onKeyDown={(event) => {
         if (
           event.nativeEvent.isComposing ||
           (event.target instanceof HTMLElement &&
             event.target.closest(
-              "input,textarea,select,button,[contenteditable]",
+              "input,textarea,select,button,[role=slider],[role=combobox],[contenteditable]",
             ))
         )
           return
@@ -175,394 +159,443 @@ export function Simulator() {
         }
       }}
     >
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_21rem]">
-        <div className="min-w-0">
-          <section
-            className="sheet min-w-0 overflow-hidden"
-            aria-label={t("diagram")}
+      <header className="flex shrink-0 flex-wrap items-center gap-2 border-b px-3 py-2 lg:h-14 lg:flex-nowrap lg:px-4">
+        <div className="flex flex-1 items-center gap-3">
+          <h1 className="sr-only">{t("title")}</h1>
+          <Brand />
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            className="hidden lg:inline-flex"
+            aria-label={t("left")}
+            aria-expanded={left}
+            title={t("left")}
+            onClick={() => setLeft(!left)}
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2">
-              <h2 className="font-semibold">{t("diagram")}</h2>
-              <div className="hidden xl:block">
-                <Legend />
+            <PanelLeft />
+          </Button>
+        </div>
+        <div className="order-last flex w-full items-center justify-between gap-2 lg:order-none lg:w-auto">
+          <div role="group" aria-label={t("traceView")} className="segment">
+            <button aria-pressed={!path} onClick={() => setPath(false)}>
+              {t("machine")}
+            </button>
+            <button aria-pressed={path} onClick={() => setPath(true)}>
+              {t("path")}
+            </button>
+          </div>
+          <Button
+            size="sm"
+            className="lg:hidden"
+            aria-expanded={mobileEdit}
+            onClick={() => setMobileEdit(!mobileEdit)}
+          >
+            <Settings2 />
+            {t("edit")}
+          </Button>
+        </div>
+        <div className="flex items-center justify-end gap-1 lg:flex-1">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t("undo")}
+            title={t("undo")}
+            disabled={!canUndo}
+            onClick={undo}
+          >
+            <Undo2 />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t("redo")}
+            title={t("redo")}
+            disabled={!canRedo}
+            onClick={redo}
+          >
+            <Redo2 />
+          </Button>
+          <span className="mx-1 h-5 w-px bg-border" />
+          <Settings />
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            className="hidden lg:inline-flex"
+            aria-label={t("right")}
+            aria-expanded={right}
+            title={t("right")}
+            onClick={() => setRight(!right)}
+          >
+            <PanelRight />
+          </Button>
+        </div>
+      </header>
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+        <aside
+          className={cn(
+            "w-full shrink-0 overflow-y-auto border-b lg:w-72 lg:border-r lg:border-b-0 xl:w-76",
+            !mobileEdit && "max-lg:hidden",
+            !left && "lg:hidden",
+          )}
+          aria-label={t("editMachine")}
+        >
+          <h2 className="border-b px-4 py-3 font-medium">{t("editMachine")}</h2>
+          <Editor />
+        </aside>
+        <section
+          className="flex min-w-0 flex-1 flex-col bg-surface"
+          aria-label={t("diagram")}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4 text-xs text-secondary">
+            <span>{path ? t("pathHint") : t("editHint")}</span>
+            {step && (
+              <span className="font-mono tabular-nums">
+                {t("trace", { position, total: last })}
+              </span>
+            )}
+          </div>
+          <div className="h-[clamp(14rem,36dvh,28rem)] min-h-0 lg:h-auto lg:flex-1">
+            {path ? (
+              step && result ? (
+                <RuntimeCanvas
+                  machine={machine}
+                  result={result}
+                  position={position}
+                />
+              ) : (
+                <div className="grid h-full place-items-center p-6 text-center text-secondary">
+                  {announcement}
+                </div>
+              )
+            ) : (
+              <Canvas
+                key={machine.id}
+                machine={machine}
+                active={active}
+                traversed={traversed}
+                onMove={move}
+              />
+            )}
+          </div>
+          <div className="flex justify-center pb-4">
+            <Legend />
+          </div>
+          <section
+            className="shrink-0 border-t bg-background p-4"
+            aria-label={t("controls")}
+          >
+            <form
+              onSubmit={(event) => {
+                event.preventDefault()
+                setPath(true)
+                run()
+              }}
+              className="mx-auto max-w-2xl"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <Label htmlFor={`${id}-input`} className="font-medium">
+                  {t("input")}
+                </Label>
+                <Label
+                  htmlFor={`${id}-tokens`}
+                  className="flex items-center gap-1.5 text-sm text-secondary"
+                >
+                  <Checkbox
+                    id={`${id}-tokens`}
+                    checked={tokenMode}
+                    onCheckedChange={(value) => {
+                      setTokenMode(value === true)
+                      setPath(true)
+                    }}
+                  />
+                  {t("tokenMode")}
+                </Label>
               </div>
-              <a
-                href="#machine"
-                className="text-sm font-medium text-accent lg:hidden"
-              >
-                {t("editMachine")}
-              </a>
-              <div className="flex gap-1.5">
+              <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-2">
+                <Input
+                  id={`${id}-input`}
+                  value={input}
+                  onChange={(event) => {
+                    setInput(event.currentTarget.value)
+                    setPath(true)
+                  }}
+                  maxLength={10000}
+                  autoComplete="off"
+                  spellCheck={false}
+                  className="block h-10 w-full min-w-0 bg-paper font-mono"
+                />
                 <Button
                   type="button"
-                  variant="ghost"
-                  size="icon"
-                  disabled={!canUndo}
-                  onClick={undo}
-                  aria-label={t("undo")}
+                  aria-label={t("emptyInput")}
+                  onClick={() => {
+                    setInput("")
+                    setPath(true)
+                  }}
                 >
-                  <Undo2 size={16} aria-hidden="true" />
+                  ε
                 </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  disabled={!canRedo}
-                  onClick={redo}
-                  aria-label={t("redo")}
-                >
-                  <Redo2 size={16} aria-hidden="true" />
+                <Button type="submit" variant="default" disabled={!step}>
+                  {t("run")}
                 </Button>
               </div>
-            </div>
-            <Canvas
-              key={machine.id}
-              machine={machine}
-              active={active}
-              traversed={traversed}
-              onMove={move}
-            />
-            <div className="border-t border-border bg-muted px-4 py-3 sm:px-5">
-              <p
-                role="status"
-                className={
-                  atEnd && result?.status !== "accepted"
-                    ? "text-sm font-medium text-danger"
-                    : "text-sm font-medium text-accent"
-                }
-                aria-live="polite"
-              >
-                {announcement}
+              <p className="mt-2 text-sm break-words text-secondary">
+                {t("symbols", {
+                  symbols: machine.alphabet.join(", ") || "∅",
+                })}
               </p>
-              {atEnd && result?.accepted !== null && step && (
-                <p className="mt-1 text-sm text-secondary">
-                  {t(
-                    result?.accepted
-                      ? "reasonAccepted"
-                      : step.explanationKey === "deadEnd"
-                        ? "reasonDeadEnd"
-                        : "reasonRejected",
+              {inputReport?.errors[0] && (
+                <p className="mt-2 text-sm text-danger">
+                  {diagnostic(
+                    inputReport.errors[0].messageKey,
+                    inputReport.errors[0].params ?? {},
                   )}
                 </p>
               )}
-              {step && (
-                <div className="mt-2 grid min-w-0 grid-cols-2 gap-3">
-                  <div>
-                    <h3 className="text-xs text-secondary">{t("now")}</h3>
-                    <p className="mt-1 text-sm break-words">
-                      {t("active", { states: nameStates(active) })}
-                    </p>
-                    {playedSymbol !== null && playedSymbol !== undefined && (
-                      <p className="mt-1 text-sm break-words text-secondary">
-                        {t("read", {
-                          symbol: playedSymbol,
-                          from: nameStates(step.previousStates),
-                        })}
-                      </p>
+              <div className="mt-3 flex flex-wrap items-center gap-1 sm:gap-2">
+                <Button
+                  type="button"
+                  size="icon"
+                  disabled={!step || position === 0}
+                  onClick={() => showStep(position - 1)}
+                  aria-label={t("previous")}
+                >
+                  <ArrowLeft size={16} aria-hidden="true" />
+                </Button>
+                <Button
+                  type="button"
+                  size="icon"
+                  disabled={!last}
+                  onClick={() => {
+                    setPath(true)
+                    toggle()
+                  }}
+                  aria-label={playing && !atEnd ? t("pause") : t("play")}
+                >
+                  {playing && !atEnd ? (
+                    <Pause size={16} aria-hidden="true" />
+                  ) : (
+                    <Play size={16} aria-hidden="true" />
+                  )}
+                </Button>
+                <Button
+                  type="button"
+                  size="icon"
+                  disabled={!step || atEnd}
+                  onClick={() => showStep(position + 1)}
+                  aria-label={t("next")}
+                >
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Button>
+                <Button
+                  type="button"
+                  size="icon"
+                  disabled={!step}
+                  onClick={() => showStep(0)}
+                  aria-label={t("restart")}
+                >
+                  <RotateCcw size={16} aria-hidden="true" />
+                </Button>
+                <Select
+                  value={String(speed)}
+                  onValueChange={(value) => setSpeed(Number(value))}
+                >
+                  <SelectTrigger
+                    aria-label={t("speed")}
+                    className="data-[size=default]:h-9"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {[0.25, 0.5, 1, 1.5, 2, 4].map((amount) => (
+                      <SelectItem value={String(amount)} key={amount}>
+                        {amount}×
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Button
+                  type="button"
+                  disabled={!step || atEnd}
+                  aria-label={t("finish")}
+                  title={t("finish")}
+                  className="max-xl:size-9 max-xl:px-0"
+                  onClick={() => result && showStep(result.steps.length - 1)}
+                >
+                  <SkipForward />
+                  <span className="max-xl:hidden">{t("finish")}</span>
+                </Button>
+                <div className="min-w-20 flex-1 max-sm:mt-2 max-sm:basis-full">
+                  {last > 0 && (
+                    <Slider
+                      min={0}
+                      max={last}
+                      value={[position]}
+                      thumbLabel={t("trace", { position, total: last })}
+                      onValueChange={([value]) => showStep(value)}
+                    />
+                  )}
+                </div>
+              </div>
+            </form>
+          </section>
+        </section>
+        <aside
+          className={cn(
+            "min-w-0 shrink-0 divide-y overflow-y-auto border-t lg:w-72 lg:border-t-0 lg:border-l xl:w-80",
+            !right && "lg:hidden",
+          )}
+          aria-label={t("inspector")}
+        >
+          <h2 className="px-4 py-3 font-medium">{t("inspector")}</h2>
+          <div className="p-4">
+            <p
+              role="status"
+              className={cn(
+                "font-semibold",
+                !step || (atEnd && !result?.accepted)
+                  ? "text-danger"
+                  : "text-accent",
+              )}
+            >
+              {announcement}
+            </p>
+            {step && (
+              <div className="mt-2 space-y-1 break-words text-secondary">
+                <p>{t("active", { states: nameStates(active) })}</p>
+                {playedSymbol != null && (
+                  <p>
+                    {t("read", {
+                      symbol: playedSymbol,
+                      from: nameStates(step.previousStates),
+                    })}
+                  </p>
+                )}
+                {!atEnd && nextSymbol !== undefined && (
+                  <p>{t("readNext", { symbol: nextSymbol })}</p>
+                )}
+                {atEnd && result?.accepted != null && (
+                  <p>
+                    {t(
+                      result.accepted
+                        ? "reasonAccepted"
+                        : step.explanationKey === "deadEnd"
+                          ? "reasonDeadEnd"
+                          : "reasonRejected",
                     )}
-                  </div>
-                  <div>
-                    <h3 className="text-xs text-secondary">{t("nextUp")}</h3>
-                    <p className="mt-1 text-sm break-words">
-                      {nextSymbol !== undefined && !atEnd
-                        ? t("readNext", { symbol: nextSymbol })
-                        : t("noNext")}
-                    </p>
-                    {nextSymbol !== undefined && !atEnd && (
-                      <p className="mt-1 font-mono text-xs break-all text-secondary">
-                        {step.remainingInput.slice(0, 30).join(" ")}
-                        {step.remainingInput.length > 30 ? " …" : ""}
-                      </p>
-                    )}
+                  </p>
+                )}
+              </div>
+            )}
+            {result && (
+              <TracePanel
+                machine={machine}
+                input={input}
+                tokenMode={tokenMode}
+                result={result}
+                position={position}
+                onSeek={showStep}
+              />
+            )}
+          </div>
+          <Batch valid={report.isValid} tokenMode={tokenMode} />
+          <details>
+            <summary className="cursor-pointer px-4 py-3 font-medium">
+              {t("table")}
+            </summary>
+            <TransitionTable active={traversed} />
+          </details>
+          <details open={report.errors.length > 0 || undefined}>
+            <summary className="cursor-pointer px-4 py-3 font-medium">
+              {t("diagnostics", { count: issues.length })}
+            </summary>
+            <div className="border-t border-border px-4 py-3 text-sm">
+              {issues.length ? (
+                <ul className="max-h-72 space-y-2 overflow-auto">
+                  {issues.slice(0, 80).map((issue) => (
+                    <li
+                      key={issue.id}
+                      className="flex flex-wrap items-center gap-2"
+                    >
+                      <span
+                        className={
+                          issue.severity === "error"
+                            ? "font-mono text-danger"
+                            : "font-mono text-secondary"
+                        }
+                      >
+                        {issue.code}
+                      </span>
+                      <span>
+                        {diagnostic(issue.messageKey, issue.params ?? {})}
+                      </span>
+                      {[
+                        "TR004",
+                        "TR003",
+                        "TR006",
+                        "TR007",
+                        "TR009",
+                        "ST003",
+                        "ST009",
+                        "ST013",
+                      ].includes(issue.code) && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            const result = previewRepair(machine, issue)
+                            setRepair(
+                              result ? { source: machine, result } : null,
+                            )
+                          }}
+                        >
+                          {t("previewFix")}
+                        </Button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-secondary">{t("noDiagnostics")}</p>
+              )}
+              {repairReady && (
+                <div className="mt-3 rounded-lg border border-border p-3">
+                  <p>
+                    {t("repairSummary", {
+                      states: repairReady.states.length,
+                      transitions: repairReady.transitions.length,
+                    })}
+                  </p>
+                  <p className="mt-1 text-secondary">{t("repairReview")}</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      variant="default"
+                      onClick={() => {
+                        edit(() => repairReady)
+                        setRepair(null)
+                      }}
+                    >
+                      {t("applyFix")}
+                    </Button>
+                    <Button type="button" onClick={() => setRepair(null)}>
+                      {t("cancelFix")}
+                    </Button>
                   </div>
                 </div>
               )}
             </div>
-            <section
-              className="min-w-0 border-t border-border p-4 sm:px-5"
-              aria-label={t("controls")}
-            >
-              <form
-                onSubmit={(event) => {
-                  event.preventDefault()
-                  simulateInput()
-                }}
-              >
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <Label htmlFor={`${id}-input`} className="font-medium">
-                    {t("input")}
-                  </Label>
-                  <Label
-                    htmlFor={`${id}-tokens`}
-                    className="flex items-center gap-1.5 text-sm text-secondary"
-                  >
-                    <Checkbox
-                      id={`${id}-tokens`}
-                      checked={tokenMode}
-                      onCheckedChange={(value) => {
-                        setTokenMode(value === true)
-                        setRun(null)
-                        setPlaying(false)
-                      }}
-                    />
-                    {t("tokenMode")}
-                  </Label>
-                </div>
-                <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-2">
-                  <Input
-                    id={`${id}-input`}
-                    value={input}
-                    onChange={(event) => {
-                      setInput(event.currentTarget.value)
-                      setRun(null)
-                      setPlaying(false)
-                    }}
-                    maxLength={10000}
-                    autoComplete="off"
-                    spellCheck={false}
-                    className="block h-10 w-full min-w-0 bg-paper font-mono"
-                  />
-                  <Button
-                    type="button"
-                    aria-label={t("emptyInput")}
-                    onClick={() => {
-                      setInput("")
-                      setRun(null)
-                      setPlaying(false)
-                    }}
-                  >
-                    ε
-                  </Button>
-                  <Button type="submit" variant="default">
-                    {t("run")}
-                  </Button>
-                </div>
-                <p className="mt-2 text-sm break-words text-secondary">
-                  {t("symbols", {
-                    symbols: machine.alphabet.join(", ") || "∅",
-                  })}
-                </p>
-                {inputReport?.errors[0] && (
-                  <p className="mt-2 text-sm text-danger">
-                    {diagnostic(
-                      inputReport.errors[0].messageKey,
-                      inputReport.errors[0].params ?? {},
-                    )}
-                  </p>
-                )}
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <Button
-                    type="button"
-                    size="icon-lg"
-                    disabled={!step || position === 0}
-                    onClick={() => showStep(position - 1)}
-                    aria-label={t("previous")}
-                  >
-                    <ArrowLeft size={16} aria-hidden="true" />
-                  </Button>
-                  <Button
-                    type="button"
-                    size="icon-lg"
-                    disabled={!step || atEnd}
-                    onClick={() => setPlaying(!playing)}
-                    aria-label={playing && !atEnd ? t("pause") : t("play")}
-                  >
-                    {playing && !atEnd ? (
-                      <Pause size={16} aria-hidden="true" />
-                    ) : (
-                      <Play size={16} aria-hidden="true" />
-                    )}
-                  </Button>
-                  <Button
-                    type="button"
-                    size="icon-lg"
-                    disabled={!step || atEnd}
-                    onClick={() => showStep(position + 1)}
-                    aria-label={t("next")}
-                  >
-                    <ArrowRight size={16} aria-hidden="true" />
-                  </Button>
-                  <Button
-                    type="button"
-                    size="icon-lg"
-                    disabled={!result}
-                    onClick={() => showStep(0)}
-                    aria-label={t("restart")}
-                  >
-                    <RotateCcw size={16} aria-hidden="true" />
-                  </Button>
-                  <Select
-                    value={String(speed)}
-                    onValueChange={(value) => setSpeed(Number(value))}
-                  >
-                    <SelectTrigger
-                      aria-label={t("speed")}
-                      className="data-[size=default]:h-10"
-                    >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {[0.25, 0.5, 1, 1.5, 2, 4].map((amount) => (
-                        <SelectItem value={String(amount)} key={amount}>
-                          {amount}×
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <Button
-                    type="button"
-                    disabled={!step || atEnd}
-                    className="max-sm:grow"
-                    onClick={() => result && showStep(result.steps.length - 1)}
-                  >
-                    {t("finish")}
-                  </Button>
-                </div>
-              </form>
-              <div className="empty:hidden">
-                {result && result.steps.length > 1 && (
-                  <div className="mt-4">
-                    <p className="text-sm text-secondary">
-                      {t("trace", { position, total: result.steps.length - 1 })}
-                    </p>
-                    <Slider
-                      className="mt-3"
-                      min={0}
-                      max={result.steps.length - 1}
-                      value={[position]}
-                      thumbLabel={t("trace", {
-                        position,
-                        total: result.steps.length - 1,
-                      })}
-                      onValueChange={([value]) => showStep(value)}
-                    />
-                  </div>
-                )}
-              </div>
-              {result && (
-                <TracePanel
-                  machine={machine}
-                  input={input}
-                  tokenMode={tokenMode}
-                  result={result}
-                  position={position}
-                  onSeek={showStep}
-                />
-              )}
-            </section>
-          </section>
-          <div className="sheet mt-5 divide-y divide-border overflow-hidden">
-            <Batch valid={report.isValid} tokenMode={tokenMode} />
-            <details>
-              <summary className="cursor-pointer px-4 py-3 font-medium">
-                {t("table")}
-              </summary>
-              <TransitionTable active={traversed} />
-            </details>
-            <details open={report.errors.length > 0 || undefined}>
-              <summary className="cursor-pointer px-4 py-3 font-medium">
-                {t("diagnostics", { count: issues.length })}
-              </summary>
-              <div className="border-t border-border px-4 py-3 text-sm">
-                {issues.length ? (
-                  <ul className="max-h-72 space-y-2 overflow-auto">
-                    {issues.slice(0, 80).map((issue) => (
-                      <li
-                        key={issue.id}
-                        className="flex flex-wrap items-center gap-2"
-                      >
-                        <span
-                          className={
-                            issue.severity === "error"
-                              ? "font-mono text-danger"
-                              : "font-mono text-secondary"
-                          }
-                        >
-                          {issue.code}
-                        </span>
-                        <span>
-                          {diagnostic(issue.messageKey, issue.params ?? {})}
-                        </span>
-                        {[
-                          "TR004",
-                          "TR003",
-                          "TR006",
-                          "TR007",
-                          "TR009",
-                          "ST003",
-                          "ST009",
-                          "ST013",
-                        ].includes(issue.code) && (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              const result = previewRepair(machine, issue)
-                              setRepair(
-                                result ? { source: machine, result } : null,
-                              )
-                            }}
-                          >
-                            {t("previewFix")}
-                          </Button>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-secondary">{t("noDiagnostics")}</p>
-                )}
-                {repairReady && (
-                  <div className="mt-3 rounded-lg border border-border p-3">
-                    <p>
-                      {t("repairSummary", {
-                        states: repairReady.states.length,
-                        transitions: repairReady.transitions.length,
-                      })}
-                    </p>
-                    <p className="mt-1 text-secondary">{t("repairReview")}</p>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <Button
-                        type="button"
-                        variant="default"
-                        onClick={() => {
-                          edit(() => repairReady)
-                          setRepair(null)
-                        }}
-                      >
-                        {t("applyFix")}
-                      </Button>
-                      <Button type="button" onClick={() => setRepair(null)}>
-                        {t("cancelFix")}
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </details>
-          </div>
-        </div>
-        <Collapsible
-          defaultOpen
-          id="machine"
-          className="sheet min-w-0 scroll-mt-4"
-        >
-          <CollapsibleTrigger asChild>
-            <Button
-              variant="ghost"
-              className="group h-13 w-full justify-start rounded-xl text-base font-semibold has-[>svg]:px-4"
-            >
-              <Settings2 />
-              {t("editMachine")}
-              <ChevronDown className="ms-auto group-data-[state=open]:rotate-180" />
-            </Button>
-          </CollapsibleTrigger>
-          <CollapsibleContent className="border-t border-border lg:max-h-[max(34rem,calc(100dvh-16rem))] lg:overflow-y-auto">
-            <Editor />
-          </CollapsibleContent>
-        </Collapsible>
+          </details>
+          <details>
+            <summary className="px-4 py-3 font-medium">{t("formal")}</summary>
+            <div className="px-4 pb-4">
+              <MathExpression
+                source={String.raw`M = (Q, \Sigma, \delta, q_0, F)`}
+              />
+            </div>
+          </details>
+        </aside>
       </div>
-    </div>
+    </main>
   )
 }

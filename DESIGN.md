@@ -1,73 +1,71 @@
 ---
 name: Finit
-description: A bilingual worksheet for tracing finite automata.
+description: A bilingual finite automata simulator with a live input path.
 colors:
-  background: "#f7f9fc"
-  foreground: "#142642"
+  background: "#fafafa"
+  foreground: "#171717"
   surface: "#ffffff"
-  paper: "#fbfdff"
-  muted: "#edf2f8"
-  border: "#d2dce9"
-  input: "#94a6bc"
-  secondary: "#50637c"
-  accent: "#184fd6"
-  highlight: "#e3edff"
-  grid: "#e1eaf6"
-  danger: "#b6283e"
-  background-dark: "#101823"
-  foreground-dark: "#ecf3ff"
-  surface-dark: "#182333"
-  paper-dark: "#121e2e"
-  muted-dark: "#253448"
-  border-dark: "#34465f"
-  input-dark: "#7587a1"
-  secondary-dark: "#afc1da"
-  accent-dark: "#90b9ff"
-  highlight-dark: "#213e6c"
-  grid-dark: "#203048"
-  danger-dark: "#ff99ac"
+  muted: "#f0f0f2"
+  border: "#e4e4e7"
+  input: "#d6d6db"
+  secondary: "#5d5d65"
+  accent: "oklch(0.52 0.09 214)"
+  highlight: "#e3f4f6"
+  inverse: "#ffffff"
+  danger: "#bb3038"
+  background-dark: "#141415"
+  foreground-dark: "#ededed"
+  surface-dark: "#19191b"
+  muted-dark: "#252527"
+  border-dark: "#323235"
+  input-dark: "#414146"
+  secondary-dark: "#afafb6"
+  accent-dark: "oklch(0.78 0.1 205)"
+  highlight-dark: "#193339"
+  inverse-dark: "#0c1a1d"
+  danger-dark: "#ff929b"
 typography:
   display:
-    fontFamily: '"Source Serif 4 Variable", "Noto Sans Bengali Variable", serif'
-    fontSize: "clamp(2.25rem, 4.4vw, 3.75rem)"
+    fontFamily: '"Hubot Sans Variable", "Noto Sans Bengali Variable", sans-serif'
+    fontSize: "clamp(2.5rem, 4.25vw, 3.625rem)"
     fontWeight: 500
-    lineHeight: 1.1
-    letterSpacing: "-0.035em"
+    lineHeight: 1.06
+    letterSpacing: "-0.015em"
   headline:
-    fontFamily: '"Source Serif 4 Variable", "Noto Sans Bengali Variable", serif'
+    fontFamily: '"Hubot Sans Variable", "Noto Sans Bengali Variable", sans-serif'
     fontSize: "2.25rem"
     fontWeight: 500
     lineHeight: 1.1111111111
     letterSpacing: "-0.025em"
   title:
-    fontFamily: '"Geist Variable", "Noto Sans Bengali Variable", sans-serif'
+    fontFamily: '"Mona Sans Variable", "Noto Sans Bengali Variable", sans-serif'
     fontSize: "1rem"
     fontWeight: 600
     lineHeight: 1.5
   body:
-    fontFamily: '"Geist Variable", "Noto Sans Bengali Variable", sans-serif'
+    fontFamily: '"Mona Sans Variable", "Noto Sans Bengali Variable", sans-serif'
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.625
   label:
-    fontFamily: '"Geist Variable", "Noto Sans Bengali Variable", sans-serif'
+    fontFamily: '"Mona Sans Variable", "Noto Sans Bengali Variable", sans-serif'
     fontSize: "0.875rem"
     fontWeight: 500
     lineHeight: 1.4285714286
   symbol:
-    fontFamily: '"Geist Mono Variable", "Noto Sans Bengali Variable", monospace'
-    fontSize: "1.5rem"
+    fontFamily: '"JetBrains Mono Variable", "Noto Sans Bengali Variable", monospace'
+    fontSize: "0.875rem"
     lineHeight: 1.3333333333
   display-bn:
-    fontFamily: '"Source Serif 4 Variable", "Noto Sans Bengali Variable", serif'
-    fontSize: "clamp(2.25rem, 4.4vw, 3.75rem)"
+    fontFamily: '"Hubot Sans Variable", "Noto Sans Bengali Variable", sans-serif'
+    fontSize: "clamp(2.5rem, 4.25vw, 3.625rem)"
     fontWeight: 500
-    lineHeight: 1.35
+    lineHeight: 1.32
     letterSpacing: "normal"
 rounded:
   md: "0.375rem"
   lg: "0.5rem"
-  sheet: "12px"
+  sheet: "16px"
 spacing:
   xs: "0.25rem"
   sm: "0.5rem"
@@ -79,7 +77,7 @@ spacing:
 components:
   button-primary:
     backgroundColor: "{colors.accent}"
-    textColor: "{colors.background}"
+    textColor: "{colors.inverse}"
     typography: "{typography.label}"
     rounded: "{rounded.md}"
     height: "2.5rem"
@@ -101,7 +99,7 @@ components:
   button-ghost-hover:
     backgroundColor: "{colors.muted}"
   input-string:
-    backgroundColor: "{colors.paper}"
+    backgroundColor: "{colors.surface}"
     textColor: "{colors.foreground}"
     rounded: "{rounded.md}"
     height: "2.5rem"
@@ -110,7 +108,7 @@ components:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.secondary}"
     typography: "{typography.label}"
-    height: "4rem"
+    height: "3.5rem"
   example-selected:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.accent}"
@@ -125,78 +123,33 @@ components:
     backgroundColor: "{colors.highlight}"
     textColor: "{colors.accent}"
     rounded: "{rounded.md}"
-    size: "3rem"
+    size: "2rem"
   state-active:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.background}"
+    backgroundColor: "{colors.highlight}"
+    textColor: "{colors.accent}"
     size: "3.5rem"
 ---
 
-# Design System: Finit
+# Finit
 
 ## Overview
 
-**Creative North Star: "The Graph Paper Worksheet"**
-
-Finit reads like a worked exercise. A serif heading introduces the problem. The graph sits on squared paper, with the explanation and controls close enough to follow a single step.
-
-Students can move between English and Bangla or switch themes without relearning the diagram. The same arrow, circle and double circle carry meaning throughout.
-
-**Key Characteristics:**
-
-- Graph paper confined to diagrams
-- One blue accent connecting each step
-- Short explanations alongside mathematical notation
+The homepage pairs a short introduction with a working DFA. The simulator gives the diagram the center of the screen, with machine editing on the left and results on the right. Both use a plain canvas.
 
 ## Colors
 
-### Primary
-
-Cobalt marks the main action, keyboard focus, selected controls and the current step. Use the pale highlight behind the current input symbol. Dark mode uses a lighter blue against deep navy.
-
-**The Playback Rule.** Update the symbol, traversed arrow and active state together. Keep the accepting ring visible inside the blue fill.
-
-### Secondary
-
-Crimson marks rejected strings and errors. Pair it with a written reason.
-
-### Neutral
-
-Use navy for headings and slate for explanations and inactive arrows. White sheets sit on a cool grey page. Paper and grid belong to the diagram. Use muted fills for grouped controls and status rows, fine borders for dividers and the stronger input stroke for fields. Each dark token replaces the matching light role.
+Teal identifies the current step and primary actions. Reserve red for a rejection or an error, and explain the result in text. Keep the inner circle visible in accepting states. The arrow entering a state from outside marks the start.
 
 ## Typography
 
-Use Source Serif 4 for lesson headings and state names, Geist for controls and prose, and Geist Mono for strings. Set table figures with tabular spacing and render formal expressions with KaTeX.
-
-The simulator headline grows from 30px to 36px at 640px. Explanations can span up to 68ch. The example symbols grow from 20px to 24px at the same breakpoint.
-
-**The Bangla Rule.** Put Noto Sans Bengali first for Bangla body text. Give page headings normal tracking and a line height of 1.35.
+Use Hubot Sans for display text, Mona Sans for interface copy, JetBrains Mono for symbols and Noto Sans Bengali for Bangla. Bengali headings use normal tracking and a line height of 1.32.
 
 ## Layout
 
-Center the page within 72rem. Side margins start at 1rem and grow to 2rem at 640px. Use 8px gaps between controls and 16–32px padding around groups.
-
-At 1024px, place playback in a 23rem column or the editor in a 21rem column beside the diagram. Below that width, stack the diagram first. Keep simulator input below the graph and status.
-
-## Elevation & Depth
-
-A faint shadow lifts the sheet. Flat dividers separate its sections. A smaller shadow marks the selected example, and a translucent ring emphasizes active states.
-
-## Shapes
-
-Use 12px corners for sheets, 8px for grouped controls and 6px for fields, buttons and symbol tiles. Draw states as circles on a 24px grid. An incoming arrow marks the start and an inner circle marks acceptance.
+Limit the homepage to 69rem. At 1024px the simulator uses a 56px toolbar and two collapsible panels around a flexible canvas. On smaller screens the editor opens above the diagram and the results follow the input controls.
 
 ## Components
 
-- **Buttons** use solid blue for Play and Run, outlines for adjacent actions and transparent backgrounds for utilities. On hover, soften the blue or fill quiet controls with muted grey. Halve opacity when disabled.
-- **Fields** use a blue caret and a visible focus ring. Keep symbol input monospaced and show validation text below the field.
-- **Navigation** underlines the current page in blue. Below 640px, hide the current link and keep the other destination, language and theme accessible.
-- **Example selector** places a raised selection on a muted strip. Switching strings resets playback to the start.
-- **Diagram** doubles the traversed stroke from 1.5 to 3 units. The worked example draws the path over 320ms when motion preferences allow it.
-
-## Do's and Don'ts
-
-- **Do** explain the result in words and preserve the state markings.
-- **Do** give keyboard focus a visible blue outline.
-- **Don't** use the accepting ring to indicate the current state.
-- **Don't** loop diagram motion while playback is idle.
+- **Machine** shows all transitions. Dragging changes the saved positions.
+- **Input path** shows the visits and edges taken by the input. Each consumed symbol moves one column. Epsilon transitions stay in the same column. The active edge fades in over 200ms unless reduced motion is enabled.
+- **Playback** starts at the completed path. Run replays from the initial state. Stepping and seeking update the drawing, tape and explanation together.

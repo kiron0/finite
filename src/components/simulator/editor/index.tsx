@@ -21,7 +21,7 @@ import { useId, useState, type FormEvent } from "react"
 import { ProjectTransfer } from "./project-transfer"
 
 const field =
-  "min-h-10 w-full min-w-0 rounded-md border border-input bg-paper px-2 py-1.5 text-sm"
+  "min-h-9 w-full min-w-0 rounded-md border border-input bg-paper px-2 py-1.5 text-sm"
 const types = [
   ["dfa", "DFA"],
   ["nfa", "NFA"],
@@ -116,7 +116,7 @@ export function Editor() {
   }
 
   return (
-    <div className="divide-y divide-border px-4 text-sm [&>*]:py-4">
+    <div className="divide-y divide-border px-4 text-sm [&_button[data-size=lg]]:h-9 [&>*]:py-4">
       <div className="grid gap-2">
         <Label htmlFor={`${id}-type`} className="text-sm font-medium">
           {t("type")}
@@ -154,7 +154,7 @@ export function Editor() {
         </Button>
       </div>
       <section className="space-y-2">
-        <h3 className="font-semibold">{t("alphabet")}</h3>
+        <h3 className="font-medium">{t("alphabet")}</h3>
         <div className="flex flex-wrap gap-1.5">
           {machine.alphabet.map((token) => (
             <Button
@@ -198,7 +198,7 @@ export function Editor() {
         </form>
       </section>
       <section className="space-y-2">
-        <h3 className="font-semibold">{t("states")}</h3>
+        <h3 className="font-medium">{t("states")}</h3>
         <form
           className="grid grid-cols-[minmax(0,1fr)_auto] gap-2"
           onSubmit={addState}
@@ -245,7 +245,7 @@ export function Editor() {
                 />
                 <Button
                   type="button"
-                  className="min-h-9 px-2"
+                  className="h-9 px-2"
                   aria-label={t("removeState", { state: state.label })}
                   onClick={() =>
                     edit((previous) => ({
@@ -298,7 +298,7 @@ export function Editor() {
         </RadioGroup>
       </section>
       <section className="space-y-2">
-        <h3 className="font-semibold">{t("transitions")}</h3>
+        <h3 className="font-medium">{t("transitions")}</h3>
         <form
           onSubmit={addTransition}
           className="grid grid-cols-3 gap-2 [&>button]:col-span-full [&>div]:min-w-0"

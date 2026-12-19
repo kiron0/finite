@@ -1,11 +1,10 @@
 import "@xyflow/react/dist/style.css"
 import "katex/dist/katex.min.css"
-import "@fontsource-variable/geist"
-import "@fontsource-variable/source-serif-4"
-import "@fontsource-variable/geist-mono"
+import "@fontsource-variable/mona-sans"
+import "@fontsource-variable/hubot-sans"
+import "@fontsource-variable/jetbrains-mono"
 import "@fontsource-variable/noto-sans-bengali"
 import "@/styles/globals.css"
-import { Header } from "@/components/common/header"
 import { routing } from "@/i18n/routing"
 import { Providers } from "@/providers"
 import type { Metadata } from "next"
@@ -73,10 +72,7 @@ export default async function LocaleLayout({
     <html lang={locale} suppressHydrationWarning>
       <body>
         <NextIntlClientProvider>
-          <Providers>
-            <Header />
-            {children}
-          </Providers>
+          <Providers>{children}</Providers>
         </NextIntlClientProvider>
       </body>
     </html>

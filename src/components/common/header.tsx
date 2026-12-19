@@ -2,81 +2,105 @@
 
 import { Button } from "@/components/ui/button"
 import { Link, usePathname } from "@/i18n/navigation"
-import { Languages, Moon, Sun } from "lucide-react"
+import { Moon, Sun } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { useTheme } from "next-themes"
-import Image from "next/image"
+
+export function Brand() {
+  return (
+    <Link
+      href="/"
+      className="inline-flex h-9 items-center gap-2 font-display text-lg font-semibold tracking-tight"
+    >
+      <svg
+        viewBox="0 0 28 28"
+        className="size-6"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      >
+        <circle cx="6" cy="20" r="4" />
+        <path
+          d="M10 20Q19 20 20 13m-4 2 4-3 3 4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="21" cy="6.5" r="5" className="stroke-accent" />
+        <circle cx="21" cy="6.5" r="2" className="fill-accent stroke-none" />
+      </svg>
+      Finit
+    </Link>
+  )
+}
+export function Settings() {
+  const target = useLocale() === "en" ? "bn" : "en"
+  const pathname = usePathname()
+  const t = useTranslations("header")
+  const { setTheme } = useTheme()
+  return (
+    <div
+      className="flex items-center gap-1"
+      role="group"
+      aria-label={t("settings")}
+    >
+      <Button asChild variant="ghost" size="sm" className="px-2">
+        <Link
+          href={pathname}
+          locale={target}
+          lang={target}
+          aria-label={t("switchLanguage")}
+        >
+          {target === "bn" ? "বাংলা" : "English"}
+        </Link>
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={t("switchTheme")}
+        title={t("switchTheme")}
+        onClick={() =>
+          setTheme(
+            document.documentElement.classList.contains("dark")
+              ? "light"
+              : "dark",
+          )
+        }
+      >
+        <Sun className="hidden dark:block" />
+        <Moon className="dark:hidden" />
+      </Button>
+    </div>
+  )
+}
 
 export function Header() {
   const t = useTranslations("header")
-  const simulator = useTranslations("simulator")
-  const target = useLocale() === "en" ? "bn" : "en"
-  const pathname = usePathname()
-  const { setTheme } = useTheme()
   return (
-    <header className="border-b border-border bg-surface">
-      <div className="page-width flex flex-wrap items-center gap-x-3 sm:gap-x-8">
-        <Link
-          href="/"
-          className="inline-flex h-16 items-center gap-1 text-xl font-semibold tracking-tight sm:gap-2 sm:text-2xl"
-        >
-          <Image
-            src="/logo.svg"
-            width={32}
-            height={32}
-            alt=""
-            loading="eager"
-            unoptimized
-          />
-          Finit
-        </Link>
-        <nav aria-label={t("navigation")} className="flex gap-6">
-          {(["/", "/simulator"] as const).map((href) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={pathname === href ? "page" : undefined}
-              className="flex h-16 items-center border-b-2 border-transparent text-sm font-medium text-secondary hover:text-foreground aria-[current=page]:border-accent aria-[current=page]:text-accent max-sm:aria-[current=page]:hidden"
-            >
-              {href === "/" ? t("learn") : simulator("title")}
-            </Link>
-          ))}
-        </nav>
-        <div
-          role="group"
-          aria-label={t("settings")}
-          className="ms-auto flex items-center sm:gap-2"
-        >
-          <Button asChild variant="ghost" className="max-sm:has-[>svg]:px-1">
-            <Link
-              href={pathname}
-              locale={target}
-              lang={target}
-              aria-label={t("switchLanguage")}
-            >
-              <Languages className="hidden sm:block" aria-hidden="true" />
-              {target === "bn" ? "বাংলা" : "English"}
-            </Link>
-          </Button>
-          <span className="hidden h-5 w-px bg-border sm:block" />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-lg"
-            onClick={() =>
-              setTheme(
-                document.documentElement.classList.contains("dark")
-                  ? "light"
-                  : "dark",
-              )
-            }
-            aria-label={t("switchTheme")}
-          >
-            <Sun aria-hidden="true" className="hidden dark:block" />
-            <Moon aria-hidden="true" className="dark:hidden" />
-          </Button>
-        </div>
+    <header className="home-width flex h-14 items-center gap-2 sm:gap-4">
+      <Brand />
+      <nav
+        className="ms-5 hidden gap-6 text-sm text-secondary sm:flex"
+        aria-label={t("navigation")}
+      >
+        <a href="#example" className="hover:text-foreground">
+          {t("example")}
+        </a>
+        <a href="#guide" className="hover:text-foreground">
+          {t("guide")}
+        </a>
+      </nav>
+      <div className="ms-auto">
+        <Settings />
       </div>
+      <Button
+        variant="default"
+        size="sm"
+        asChild
+        className="hidden rounded-lg sm:inline-flex"
+      >
+        <Link href="/simulator">{t("open")}</Link>
+      </Button>
     </header>
   )
 }

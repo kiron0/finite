@@ -1,24 +1,16 @@
 # Finit interface audit
 
-Reviewed the Learn page and simulator with [Unslop by Damir Sokolovsky](https://heydamir.design/unslop) and Impeccable. The original interface already had restrained color and a working diagram. Its biggest obstacles for students were finding the editor and connecting input symbols to state changes.
+The revised homepage and simulator follow [GraphViz](https://graph.kiron.dev) and [RecViz](https://recviz.kiron.dev). The original review used [Unslop by Damir Sokolovsky](https://heydamir.design/unslop) and Impeccable.
 
-## Findings and changes
-
-| Area | Observation | Change |
-| --- | --- | --- |
-| Spacing | The introductory block pushed playback below the 1360 × 860 viewport. | Shortened the simulator introduction and put Run beside the input. |
-| Color | The active state’s outer ring could be mistaken for an accepting state. | Blue fill identifies activity. A double circle identifies acceptance. The legend shows both. |
-| Icons | Removal actions used small text glyphs, and the editor lacked an expansion cue. | Used consistent removal icons and a disclosure chevron with a labeled editor button. |
-| Copy | The preview named states without explaining how the machine got there. | Each step explains the transition and next symbol in English or Bangla. Three expandable answers explain diagram notation. |
-| Type | The narrow headline broke over four lines. | A wider title uses Source Serif 4. Noto Sans Bengali supports Bangla. Symbols and inputs use fixed-width numerals. |
-| Layout | The collapsed editor left an empty column. | The editor opens by default. Phones get a direct jump to the editor below the diagram. |
-| Controls | The original preview offered only individual steps. | Added play, pause, restart and replay. Kept manual steps and both example strings. |
-| Diagram | Opposing arrows met at the same point. | Separate endpoints make direction readable at phone widths. Graph paper stays inside the drawing area. |
-| Motion | A student had to compare consecutive static diagrams. | The preview traces the selected arrow when a step changes and respects reduced motion. |
+| Finding | Change |
+| --- | --- |
+| The worksheet styling differed from the other visualizers. | Use their geometric headings, neutral surfaces, compact controls and teal accent. Keep both canvases plain. |
+| The diagram stayed the same when a student changed the input. | Build a path from the actual transition IDs. Give each state visit a position in the run. Keep the machine definition available separately. |
+| Repeated transitions looked identical to one traversal. | Each consumed symbol adds a column. An epsilon transition remains in its column. |
+| Editing and playback competed for vertical space. | Keep the canvas between collapsible desktop panels and put playback directly below it. On phones the editor opens on demand. |
+| Fitting could leave nodes off center after a change. | Recalculate the viewport after node positions or canvas dimensions change. |
+| Long inputs made labels hard to read. | Follow recent steps by default. Offer a full-path view for up to 120 visits and a slider to inspect longer runs. |
 
 ## Verification
 
-- Chrome rendered both locales at desktop and phone sizes. The final browser checks covered 1360, 390 and 320 CSS pixels with no page-level horizontal overflow.
-- Both the lesson and simulator accepted `101` and rejected `10`. The browser checks also exercised stepping, restart and theme switching.
-- The installed MIT package rendered no React Flow attribution element. Its [license](../public/react-flow-LICENSE.txt) ships with the site. The library requests Pro support in the development console.
-- Impeccable flagged the existing Geist families and the grid. Geist remains in controls and data, with a separate textbook face for headings. The graph-paper treatment is confined to the automata diagrams as requested. The offline review had no comparison boards.
+Chrome checks covered English and Bangla at desktop and phone widths, theme switching, editing, undo and redo, invalid input, stepping and rewinding, panel resizing and path centering. The runtime checks counted nodes and edges on DFA, NFA and ε-NFA runs. The simulator and example rendered without a grid or attribution element. React Flow’s [MIT license](../public/react-flow-LICENSE.txt) ships with the site.

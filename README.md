@@ -18,12 +18,14 @@
 </p>
 
 <p align="center">
-  <img src="./docs/simulator-preview.png" width="100%" alt="Finit in light mode. The transition from q₀ to q₁ is highlighted after reading 1, and the next symbol is 0." />
+  <img src="./docs/simulator-preview.png" width="100%" alt="Finit in light mode. The path for 101 visits q₀, q₁, q₀ and q₁. The simulation panel explains why it is accepted." />
 </p>
 
 ## Walk through a match
 
-The default machine accepts binary strings ending in `1`. Enter `101` and select **Run**, then advance one step at a time. Finit highlights the states and edges in use, shows what it just read, and tells you what comes next. Try `10` to see the same machine reject a string.
+The default machine accepts binary strings ending in `1`. Type `101` in **Input path** to see the three transitions. Select **Run** to replay from the start, then pause or step through the path. Switch to **Machine** to see all transitions and drag the states. Try `10` to see the same machine reject a string.
+
+Long runs show recent steps. Select **Full path** for an overview of up to 120 state visits. For larger runs, use the slider or execution history to inspect earlier steps.
 
 - **Build:** Edit states, symbols, and transitions. Inspect the transition table and validation messages as you work.
 - **Test:** Step forward or back, play a run, or test several inputs at once.
@@ -38,4 +40,4 @@ bun install
 bun run dev
 ```
 
-Open [localhost:3000](http://localhost:3000) and select **Open simulator** or **Simulator**. Finit is in development; [PLAN.md](PLAN.md) tracks what’s verified and what’s next.
+Open [localhost:3000](http://localhost:3000) and select **Open simulator**. Finit is in development; [PLAN.md](PLAN.md) tracks what’s verified and what’s next.

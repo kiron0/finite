@@ -57,6 +57,7 @@ test("switch between English and Bangla, keeping the machine", async ({
   await page
     .getByRole("textbox", { name: "Project name" })
     .fill("Language test")
+  await page.getByRole("button", { name: "Edit", exact: true }).click()
   await page.getByRole("link", { name: "Switch to Bangla" }).click()
   await page.waitForURL("**/bn/simulator")
   await expect(

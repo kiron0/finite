@@ -6,7 +6,7 @@ import type { Automaton, MachineType, Position } from "@/types/automata"
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
 
-type Entry = { machine: Automaton; semantic: boolean }
+type Entry = { machine: Automaton; semantic: boolean; input?: string }
 type Store = {
   machine: Automaton
   input: string
@@ -35,6 +35,16 @@ type Store = {
   move: (id: string, position: Position) => void
   undo: () => void
   redo: () => void
+}
+
+// Switching machines can also replace the sample input. Ordinary edits should
+// leave the current input alone, including when stepping through undo history.
+function snapshot(state: Store, next: Automaton, semantic: boolean): Entry {
+  return {
+    machine: state.machine,
+    semantic,
+    input: state.machine.id !== next.id ? state.input : undefined,
+  }
 }
 
 export const useMachineStore = create<Store>()(
@@ -71,9 +81,7 @@ export const useMachineStore = create<Store>()(
             revision: state.revision + Number(semantic),
             past: merge
               ? state.past
-              : [...state.past, { machine: state.machine, semantic }].slice(
-                  -100,
-                ),
+              : [...state.past, snapshot(state, machine, semantic)].slice(-100),
             future: [],
             group: group ?? null,
             layoutRevision: state.layoutRevision + 1,
@@ -83,7 +91,10 @@ export const useMachineStore = create<Store>()(
       setInput: (input) => set({ input }),
       setStrict: (strict) =>
         set((state) => ({ strict, revision: state.revision + 1 })),
-      loadExample: (type) => get().edit(() => examples[type]),
+      loadExample: (type) => {
+        get().edit(() => examples[type])
+        set({ input: type === "epsilon-nfa" ? "111" : "101" })
+      },
       move: (id, position) =>
         get().edit(
           (machine) => ({
@@ -100,12 +111,13 @@ export const useMachineStore = create<Store>()(
           if (!entry) return state
           return {
             machine: entry.machine,
+            input: entry.input ?? state.input,
             revision: state.revision + Number(entry.semantic),
             group: null,
             layoutRevision: state.layoutRevision + 1,
             past: state.past.slice(0, -1),
             future: [
-              { machine: state.machine, semantic: entry.semantic },
+              snapshot(state, entry.machine, entry.semantic),
               ...state.future,
             ],
           }
@@ -116,12 +128,13 @@ export const useMachineStore = create<Store>()(
           if (!entry) return state
           return {
             machine: entry.machine,
+            input: entry.input ?? state.input,
             revision: state.revision + Number(entry.semantic),
             group: null,
             layoutRevision: state.layoutRevision + 1,
             past: [
               ...state.past,
-              { machine: state.machine, semantic: entry.semantic },
+              snapshot(state, entry.machine, entry.semantic),
             ],
             future: state.future.slice(1),
           }

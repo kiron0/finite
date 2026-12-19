@@ -32,6 +32,12 @@ export function Playground() {
   const key = `items.${problem.id}`
   const solved = problems.filter((entry) => progress[entry.id]).length
   const hintList = t.raw(`${key}.hints`) as string[]
+  function chooseProblem(id: string) {
+    setSelected(id)
+    setHints(0)
+    setSolution(false)
+    setResult(null)
+  }
   return (
     <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
       <div className="space-y-3">
@@ -41,7 +47,8 @@ export function Playground() {
           </span>
           <button
             type="button"
-            className="text-xs text-secondary hover:text-foreground"
+            className="min-h-11 text-xs text-secondary hover:text-foreground disabled:hidden lg:min-h-6"
+            disabled={!solved}
             onClick={reset}
           >
             {t("reset")}
@@ -60,18 +67,26 @@ export function Playground() {
             style={{ width: `${(solved / problems.length) * 100}%` }}
           />
         </div>
-        <ul className="space-y-1">
+        <select
+          className="h-11 w-full min-w-0 rounded-lg border border-input bg-surface px-3 lg:hidden"
+          aria-label={t("allProblems")}
+          value={selected}
+          onChange={(event) => chooseProblem(event.target.value)}
+        >
+          {problems.map((entry) => (
+            <option key={entry.id} value={entry.id}>
+              {t(`items.${entry.id}.title`)} · {t(entry.difficulty)}
+              {progress[entry.id] ? " · " + t("solved") : ""}
+            </option>
+          ))}
+        </select>
+        <ul className="hidden space-y-1 lg:block">
           {problems.map((entry) => (
             <li key={entry.id}>
               <button
                 type="button"
                 aria-current={entry.id === selected ? "true" : undefined}
-                onClick={() => {
-                  setSelected(entry.id)
-                  setHints(0)
-                  setSolution(false)
-                  setResult(null)
-                }}
+                onClick={() => chooseProblem(entry.id)}
                 className={cn(
                   "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-muted",
                   entry.id === selected && "bg-muted font-medium",
@@ -112,12 +127,13 @@ export function Playground() {
             {t(`${key}.statement`)}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 max-lg:[&>button]:min-h-11 max-sm:[&>button]:grow">
           <OpenMachine
             machine={{
               ...blankMachine(problem.type, problem.alphabet),
               name: t(`${key}.title`),
             }}
+            input={problem.samples[0]?.input.join("") ?? ""}
             practice={problem.id}
             variant="default"
           >

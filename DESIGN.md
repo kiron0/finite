@@ -134,7 +134,7 @@ components:
 
 ## Overview
 
-The homepage pairs a short introduction with a working DFA. The simulator gives the diagram the center of the screen, with machine editing on the left and results on the right. Both use a plain canvas.
+The homepage pairs a short introduction with a working DFA. The simulator opens on the input path with the result below playback. Machine opens the desktop editor on the left. Analysis reveals the input tape, transition table and checks on the right. Both use a plain canvas.
 
 ## Colors
 
@@ -146,7 +146,7 @@ Use Onest for display text and interface copy, Geist Mono for symbols and Noto S
 
 ## Layout
 
-Limit the homepage to 69rem. At 1024px the simulator uses a 56px toolbar and two collapsible panels around a flexible canvas. On smaller screens the editor opens above the diagram and the results follow the input controls.
+Limit the homepage to 69rem. At 1024px the simulator uses a 56px toolbar and two collapsible panels around a flexible canvas. On smaller screens Edit opens above the diagram and Analysis expands below the result.
 
 ## Components
 

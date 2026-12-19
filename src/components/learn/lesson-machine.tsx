@@ -37,7 +37,7 @@ export function LessonMachine({
         : sim("trace", { position, total: last })
   return (
     <div className="overflow-hidden rounded-xl border bg-surface">
-      <div className="h-64">
+      <div className="h-48 sm:h-64">
         {result.steps.length ? (
           <RuntimeCanvas
             machine={example.machine}
@@ -59,12 +59,13 @@ export function LessonMachine({
           id={id}
           value={input}
           onChange={(event) => setInput(event.target.value)}
-          className="h-8 w-32 font-mono"
+          className="h-11 w-28 font-mono sm:h-8 sm:w-32"
           spellCheck={false}
           autoComplete="off"
         />
         <Button
           size="icon-sm"
+          className="max-sm:size-11"
           aria-label={
             done ? sim("restart") : playing ? sim("pause") : sim("play")
           }

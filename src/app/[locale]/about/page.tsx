@@ -52,7 +52,7 @@ export default async function Page({ params }: Props) {
           {t("author", { name: Config.author.name })}{" "}
           <a
             href={Config.social.github}
-            className="text-accent underline-offset-4 hover:underline"
+            className="text-accent underline underline-offset-4"
           >
             {t("source")}
           </a>

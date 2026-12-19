@@ -20,6 +20,9 @@ export async function setCell(
 }
 
 export async function openSection(page: Page, name: string | RegExp) {
+  const analysis = page.getByRole("button", { name: "Analysis", exact: true })
+  if ((await analysis.getAttribute("aria-expanded")) !== "true")
+    await analysis.click()
   const trigger = page.getByRole("button", { name })
   if ((await trigger.getAttribute("aria-expanded")) !== "true")
     await trigger.click()

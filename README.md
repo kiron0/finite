@@ -18,12 +18,12 @@
 </p>
 
 <p align="center">
-  <img src="./docs/simulator-preview.png" width="100%" alt="Finit in light mode. The path for 101 visits q₀, q₁, q₀ and q₁. The simulation panel explains why it is accepted." />
+  <img src="./docs/simulator-preview.png" width="100%" alt="Finit in light mode. The path for 101 visits q₀, q₁, q₀ and q₁. The result below the input explains why it is accepted." />
 </p>
 
 ## Walk through a match
 
-The default machine accepts binary strings ending in `1`. Type `101` in **Input path** to see the three transitions. Select **Run** to replay from the start, then pause or step through the path. Switch to **Machine** to edit the diagram. Try `10` to see the same machine reject a string.
+The default machine accepts binary strings ending in `1`. Type `101` in **Input path** to see the three transitions. Select **Run** to replay from the start, then pause or step through the path. Switch to **Machine** to edit the diagram. Use **Edit** to show or hide the editor and **Analysis** to see the input tape, execution history, transition table and checks. Try `10` to see the same machine reject a string.
 
 ## What you can do
 

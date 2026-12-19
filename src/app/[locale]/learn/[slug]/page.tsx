@@ -71,8 +71,8 @@ export default async function Page({ params }: Props) {
           about: "Theory of Computation",
         }}
       />
-      <article className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="space-y-8">
+      <article className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
+        <div className="max-lg:contents lg:space-y-8">
           <p className="font-mono text-xs text-accent">
             {t("lesson", { number: index + 1 })}
           </p>
@@ -82,43 +82,45 @@ export default async function Page({ params }: Props) {
               {t(`${key}.definition`)}
             </p>
           </section>
-          <section>
-            <h2 className="font-medium">{t("notation")}</h2>
-            <div className="mt-2 overflow-x-auto rounded-lg border bg-surface px-4 py-3">
-              <MathExpression source={lesson.notation} />
-            </div>
-          </section>
-          <section>
-            <h2 className="font-medium">{t("steps")}</h2>
-            <ol className="mt-2 list-decimal space-y-1.5 ps-5 text-secondary">
-              {list("steps").map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-          </section>
-          <section>
-            <h2 className="font-medium">{t("mistakes")}</h2>
-            <ul className="mt-2 list-disc space-y-1.5 ps-5 text-secondary">
-              {list("mistakes").map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </section>
-          <section>
-            <h2 className="font-medium">{t("practice")}</h2>
-            <ul className="mt-2 list-disc space-y-1.5 ps-5 text-secondary">
-              {list("practice").map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-            <Link
-              href="/playground"
-              className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-accent"
-            >
-              {t("playground")}
-              <ArrowRight className="size-4" />
-            </Link>
-          </section>
+          <div className="order-last space-y-8">
+            <section>
+              <h2 className="font-medium">{t("notation")}</h2>
+              <div className="mt-2 overflow-x-auto rounded-lg border bg-surface px-4 py-3">
+                <MathExpression source={lesson.notation} />
+              </div>
+            </section>
+            <section>
+              <h2 className="font-medium">{t("steps")}</h2>
+              <ol className="mt-2 list-decimal space-y-1.5 ps-5 text-secondary">
+                {list("steps").map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            </section>
+            <section>
+              <h2 className="font-medium">{t("mistakes")}</h2>
+              <ul className="mt-2 list-disc space-y-1.5 ps-5 text-secondary">
+                {list("mistakes").map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </section>
+            <section>
+              <h2 className="font-medium">{t("practice")}</h2>
+              <ul className="mt-2 list-disc space-y-1.5 ps-5 text-secondary">
+                {list("practice").map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <Link
+                href="/playground"
+                className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-accent"
+              >
+                {t("playground")}
+                <ArrowRight className="size-4" />
+              </Link>
+            </section>
+          </div>
         </div>
         <aside className="space-y-3 lg:sticky lg:top-6 lg:self-start">
           <h2 className="font-medium">{t("example")}</h2>

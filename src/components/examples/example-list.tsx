@@ -4,7 +4,7 @@ import { Canvas } from "@/components/simulator/canvas"
 import { library, type AutomataExample } from "@/data/examples/library"
 import { Link } from "@/i18n/navigation"
 import { useTranslations } from "next-intl"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 const groups = ["all", "dfa", "nfa", "epsilon-nfa", "bangla"] as const
 
@@ -39,10 +39,24 @@ export function ExampleList() {
 
 function ExampleCard({ example }: { example: AutomataExample }) {
   const t = useTranslations("examples")
+  const preview = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState(false)
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        setVisible(true)
+        observer.disconnect()
+      },
+      { rootMargin: "180px" },
+    )
+    observer.observe(preview.current!)
+    return () => observer.disconnect()
+  }, [])
   return (
-    <li className="group relative overflow-hidden rounded-xl border bg-surface transition-colors hover:border-input">
-      <div className="pointer-events-none h-36 border-b">
-        <Canvas machine={example.machine} preview />
+    <li className="group relative overflow-hidden rounded-xl border bg-surface transition-colors hover:border-input has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
+      <div ref={preview} className="pointer-events-none h-36 border-b">
+        {visible && <Canvas machine={example.machine} preview />}
       </div>
       <div className="space-y-1.5 p-4">
         <div className="flex items-center gap-2 text-xs text-secondary">

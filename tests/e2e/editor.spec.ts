@@ -64,6 +64,7 @@ test("add and remove transitions", async ({ page }) => {
 
 test("fix a DFA conflict", async ({ page }) => {
   await page.goto("/en/simulator")
+  await page.getByRole("button", { name: "Machine", exact: true }).click()
   await openSection(page, "Transition table")
   await page.getByRole("combobox", { name: "Machine type" }).click()
   await page.getByRole("option", { name: "NFA", exact: true }).click()
@@ -81,6 +82,7 @@ test("fix a DFA conflict", async ({ page }) => {
 
 test("import and export JSON", async ({ page }, info) => {
   await page.goto("/en/simulator")
+  await page.getByRole("button", { name: "Machine", exact: true }).click()
   const download = page.waitForEvent("download")
   await page.getByRole("button", { name: "Export JSON" }).click()
   const file = await download

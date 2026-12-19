@@ -47,6 +47,11 @@ export function ExampleDetail({ example }: { example: AutomataExample }) {
           <OpenMachine
             machine={example.machine}
             name={name}
+            input={(
+              active ??
+              rows.find((row) => row.expected && row.input.length) ??
+              rows[0]
+            ).input.join("")}
             variant="default"
             size="default"
           >

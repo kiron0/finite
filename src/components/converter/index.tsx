@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { examples } from "@/data/examples"
 import { library } from "@/data/examples/library"
 import { useAlgorithm } from "@/hooks/use-algorithm"
 import type { EquivalenceResult } from "@/lib/automata/algorithms/equivalence"
@@ -373,8 +374,21 @@ function Trace({
 export function Converter() {
   const t = useTranslations("converter")
   const current = useMachineStore((state) => state.machine)
-  const [operation, setOperation] = useState<Operation>("subset")
-  const [first, setFirst] = useState("current")
+  const projectId = useMachineStore((state) => state.projectId)
+  const fresh =
+    !projectId && current.id === examples.dfa.id && current.type === "dfa"
+  const [chosenOperation, setOperation] = useState<Operation | null>(null)
+  const [chosenMachine, setFirst] = useState<string | null>(null)
+  const defaults: Record<Automaton["type"], Operation> = {
+    dfa: "minimize",
+    nfa: "subset",
+    "epsilon-nfa": "remove-epsilon",
+  }
+  const operation =
+    chosenOperation ?? (fresh ? "subset" : defaults[current.type])
+  const first =
+    chosenMachine ??
+    (fresh && operation === "subset" ? "nfa-ends-in-01" : "current")
   const [second, setSecond] = useState(library[2].slug)
   const { state, run, stop } = useAlgorithm()
   const pick = (value: string) =>

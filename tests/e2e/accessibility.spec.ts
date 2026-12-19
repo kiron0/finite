@@ -11,6 +11,8 @@ for (const path of [
   "/en/converter",
   "/en/playground",
   "/en/projects",
+  "/en/about",
+  "/bn/about",
 ]) {
   test(`no serious accessibility violations on ${path}`, async ({ page }) => {
     await page.goto(path)

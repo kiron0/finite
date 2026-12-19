@@ -90,7 +90,7 @@ export function ComputationTree({
           <span className="font-mono">
             {labels.get(node.state) ?? node.state}
           </span>
-          <span className="font-mono text-[11px] text-secondary">
+          <span className="font-mono text-xs text-secondary">
             @{node.inputPosition}
           </span>
           {node.status !== "open" && (

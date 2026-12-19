@@ -1,6 +1,7 @@
 "use client"
 
 import {
+  ChevronDown,
   Copy,
   Download,
   FolderOpen,
@@ -19,6 +20,12 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { useRouter } from "@/i18n/navigation"
 import { blankMachine } from "@/lib/automata/edit"
@@ -35,7 +42,7 @@ import { cn } from "@/lib/utils"
 import { useMachineStore } from "@/stores/machine-store"
 import { downloadText } from "@/utils/download"
 import { useFormatter, useNow, useTranslations } from "next-intl"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 export function Projects() {
   const t = useTranslations("projects")
@@ -46,6 +53,8 @@ export function Projects() {
   const currentId = useMachineStore((state) => state.projectId)
   const [records, setRecords] = useState<ProjectRecord[] | null>(null)
   const [error, setError] = useState(false)
+  const manage = useRef<HTMLButtonElement>(null)
+  const [confirmAll, setConfirmAll] = useState(false)
   const [query, setQuery] = useState("")
   const [renaming, setRenaming] = useState<string | null>(null)
   async function refresh() {
@@ -108,7 +117,7 @@ export function Projects() {
           aria-label={t("search")}
           className="h-9 max-w-xs"
         />
-        <div className="ms-auto flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 sm:ms-auto max-sm:[&>button]:min-h-11">
           <Button
             size="sm"
             variant="default"
@@ -125,40 +134,52 @@ export function Projects() {
             <Plus />
             {t("new")}
           </Button>
-          <Button
-            size="sm"
-            disabled={!records?.length}
-            onClick={() =>
-              downloadText(
-                JSON.stringify(
-                  {
-                    schemaVersion: 1,
-                    exportedAt: new Date().toISOString(),
-                    projects: records,
-                  },
-                  null,
-                  2,
-                ),
-                "finit-backup.json",
-                "application/json",
-              )
-            }
-          >
-            <Download />
-            {t("backup")}
-          </Button>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button
-                size="sm"
-                disabled={!records?.length}
-                className="text-danger"
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button ref={manage} size="sm" disabled={!records?.length}>
+                {t("manage")}
+                <ChevronDown />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                className="min-h-11"
+                onSelect={() =>
+                  downloadText(
+                    JSON.stringify(
+                      {
+                        schemaVersion: 1,
+                        exportedAt: new Date().toISOString(),
+                        projects: records,
+                      },
+                      null,
+                      2,
+                    ),
+                    "finit-backup.json",
+                    "application/json",
+                  )
+                }
+              >
+                <Download />
+                {t("backup")}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className="min-h-11"
+                destructive
+                onSelect={() => setConfirmAll(true)}
               >
                 <Trash />
                 {t("deleteAll")}
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <AlertDialog open={confirmAll} onOpenChange={setConfirmAll}>
+            <AlertDialogContent
+              onCloseAutoFocus={(event) => {
+                event.preventDefault()
+                manage.current?.focus()
+              }}
+            >
               <AlertDialogTitle>{t("deleteAllTitle")}</AlertDialogTitle>
               <AlertDialogDescription>
                 {t("deleteAllDescription", { count: records?.length ?? 0 })}

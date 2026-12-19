@@ -13,6 +13,7 @@ import {
   Keyboard,
   LinkIcon,
   Loader,
+  Menu,
   PanelLeft,
   PanelRight,
   Pause,
@@ -20,7 +21,6 @@ import {
   Redo,
   RotateCcw,
   SkipForward,
-  Sliders,
   Undo,
   X,
 } from "@/components/icons"
@@ -35,6 +35,12 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -53,9 +59,17 @@ import { previewRepair } from "@/lib/automata/validation/repair"
 import { cn } from "@/lib/utils"
 import { useEditorStore } from "@/stores/editor-store"
 import { useMachineStore } from "@/stores/machine-store"
+import { usePreferences } from "@/stores/preferences-store"
 import type { Automaton } from "@/types/automata"
 import { useTranslations } from "next-intl"
-import { useEffect, useEffectEvent, useId, useMemo, useState } from "react"
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
 import { Canvas, type CanvasProblems } from "./canvas"
 import { RuntimeCanvas } from "./canvas/runtime"
 import { useCommands } from "./commands"
@@ -83,7 +97,10 @@ const repairable = new Set([
 
 function Divider() {
   return (
-    <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-border" />
+    <span
+      aria-hidden="true"
+      className="mx-1 hidden h-5 w-px shrink-0 bg-border sm:block"
+    />
   )
 }
 
@@ -91,6 +108,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
   const t = useTranslations("simulator")
   const diagnostic = useTranslations("validation")
   const id = useId()
+  const analysisToggle = useRef<HTMLButtonElement>(null)
   const machine = useMachineStore((state) => state.machine)
   const edit = useMachineStore((state) => state.edit)
   const [repair, setRepair] = useState<{
@@ -108,9 +126,15 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
   const redo = useMachineStore((state) => state.redo)
   const canUndo = useMachineStore((state) => state.past.length > 0)
   const canRedo = useMachineStore((state) => state.future.length > 0)
-  const [path, setPath] = useState(true)
-  const [left, setLeft] = useState(true)
-  const [right, setRight] = useState(true)
+  const [view, setPath] = useState<boolean | null>(null)
+  // Keep the editor open when the first state is added to a blank project.
+  if (view === null && !machine.states.length) setPath(false)
+  const path = view ?? true
+  const editorPanel = path ? "pathEditor" : "machineEditor"
+  const left = usePreferences((state) => state[editorPanel])
+  const right = usePreferences((state) => state.analysisOpen)
+  const setPanel = usePreferences((state) => state.setPanel)
+  const header = useTranslations("header")
   const [mobileEdit, setMobileEdit] = useState(false)
   const [tokenMode, setTokenMode] = useState(false)
   const [checksOpen, setChecksOpen] = useState<boolean | null>(null)
@@ -154,7 +178,6 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
     result?.status === "invalid"
       ? validateInput(input, machine.alphabet, { mode })
       : null
-  const finished = Boolean(step) && atEnd
   const verdict = !step
     ? "invalid"
     : !atEnd
@@ -174,6 +197,13 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
   const nextSymbol = step?.remainingInput[0]
   const playedSymbol = step?.symbol
   const commands = useCommands()
+  // Select the route's example before autosave reads the active project.
+  useEffect(() => {
+    const store = useMachineStore.getState()
+    if (!type || store.machine.type === type) return
+    store.setProject(null)
+    store.loadExample(type)
+  }, [type])
   const save = useAutoSave()
   const setPalette = useEditorStore((state) => state.setPaletteOpen)
   const setShortcuts = useEditorStore((state) => state.setShortcutsOpen)
@@ -225,14 +255,6 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
     history.replaceState(null, "", window.location.pathname)
     void decodeSnapshot(hash.slice(3)).then((machine) => sharedResult(machine))
   }, [])
-  const applyType = useEffectEvent(() => {
-    if (type && useMachineStore.getState().machine.type !== type)
-      useMachineStore.getState().loadExample(type)
-  })
-  useEffect(() => {
-    applyType()
-  }, [type])
-
   const onKey = useEffectEvent((event: KeyboardEvent) => {
     const mod = event.ctrlKey || event.metaKey
     const key = event.key.toLowerCase()
@@ -339,31 +361,30 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
       className="workspace flex min-h-dvh flex-col lg:h-dvh lg:min-h-[36rem] lg:overflow-hidden"
       aria-label={t("title")}
     >
-      <header className="flex shrink-0 flex-wrap items-center gap-2 border-b bg-background px-3 py-2 lg:h-14 lg:flex-nowrap lg:py-0">
+      <header className="flex shrink-0 flex-wrap items-center gap-x-1 gap-y-2 border-b bg-background px-2 py-1 sm:gap-2 sm:px-3 sm:py-2 lg:h-14 lg:flex-nowrap lg:py-0">
         <div className="flex min-w-0 shrink-0 items-center gap-1 lg:flex-1 lg:shrink">
           <h1 className="sr-only">{t("title")}</h1>
           <Brand />
           <Divider />
           <Button
-            size="icon-sm"
+            size="sm"
             variant="ghost"
-            className="hidden lg:inline-flex"
-            aria-label={t("left")}
-            aria-pressed={left}
+            className="hidden aria-expanded:bg-muted lg:inline-flex"
+            aria-expanded={left}
             title={t("left")}
-            onClick={() => setLeft(!left)}
+            onClick={() => setPanel(editorPanel, !left)}
           >
             <PanelLeft />
+            {t("edit")}
           </Button>
           <Button
             size="sm"
             variant="ghost"
-            className="aria-expanded:bg-muted aria-expanded:text-foreground lg:hidden"
+            className="min-h-11 min-w-11 px-1.5 aria-expanded:bg-muted aria-expanded:text-foreground lg:hidden"
             aria-expanded={mobileEdit}
             onClick={() => setMobileEdit(!mobileEdit)}
           >
-            <Sliders />
-            <span className="max-sm:sr-only">{t("edit")}</span>
+            {t("edit")}
           </Button>
           <input
             value={machine.name}
@@ -409,68 +430,96 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
           </button>
         </div>
         <div className="ms-auto flex items-center justify-end gap-1 lg:flex-1">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t("undo")}
-            title={`${t("undo")} (Ctrl/⌘ Z)`}
-            disabled={!canUndo}
-            onClick={undo}
-          >
-            <Undo />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t("redo")}
-            title={`${t("redo")} (Shift Ctrl/⌘ Z)`}
-            disabled={!canRedo}
-            onClick={redo}
-          >
-            <Redo />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t("share")}
-            title={t("share")}
-            onClick={() => void share()}
-          >
-            <LinkIcon />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="hidden sm:inline-flex"
-            aria-label={t("palette")}
-            title={`${t("palette")} (⌘K)`}
-            onClick={() => setPalette(true)}
-          >
-            <CommandIcon />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="hidden sm:inline-flex"
-            aria-label={t("shortcuts")}
-            title={`${t("shortcuts")} (?)`}
-            onClick={() => setShortcuts(true)}
-          >
-            <Keyboard />
-          </Button>
-          <Divider />
+          <div className="hidden items-center gap-1 sm:flex">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("undo")}
+              title={`${t("undo")} (Ctrl/⌘ Z)`}
+              disabled={!canUndo}
+              onClick={undo}
+            >
+              <Undo />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("redo")}
+              title={`${t("redo")} (Shift Ctrl/⌘ Z)`}
+              disabled={!canRedo}
+              onClick={redo}
+            >
+              <Redo />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("share")}
+              title={t("share")}
+              onClick={() => void share()}
+            >
+              <LinkIcon />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="hidden sm:inline-flex"
+              aria-label={t("palette")}
+              title={`${t("palette")} (⌘K)`}
+              onClick={() => setPalette(true)}
+            >
+              <CommandIcon />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="hidden sm:inline-flex"
+              aria-label={t("shortcuts")}
+              title={`${t("shortcuts")} (?)`}
+              onClick={() => setShortcuts(true)}
+            >
+              <Keyboard />
+            </Button>
+            <Divider />
+          </div>
           <Settings />
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            className="hidden lg:inline-flex"
-            aria-label={t("right")}
-            aria-pressed={right}
-            title={t("right")}
-            onClick={() => setRight(!right)}
-          >
-            <PanelRight />
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-11 sm:hidden"
+                aria-label={header("menu")}
+              >
+                <Menu />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              className="[&_[role=menuitem]]:min-h-11"
+            >
+              <DropdownMenuItem disabled={!canUndo} onSelect={undo}>
+                <Undo />
+                {t("undo")}
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled={!canRedo} onSelect={redo}>
+                <Redo />
+                {t("redo")}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => void share()}>
+                <LinkIcon />
+                {t("share")}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setPalette(true)}>
+                <CommandIcon />
+                {t("palette")}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setShortcuts(true)}>
+                <Keyboard />
+                {t("shortcuts")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </header>
 
@@ -508,7 +557,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
           aria-label={t("diagram")}
         >
           <PracticeBanner />
-          <div className="relative h-[clamp(16rem,42dvh,30rem)] min-h-0 bg-surface lg:h-auto lg:flex-1">
+          <div className="relative h-[clamp(13rem,35dvh,30rem)] min-h-0 bg-surface lg:h-auto lg:flex-1">
             {path ? (
               step && result ? (
                 <RuntimeCanvas
@@ -573,7 +622,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
                   {t("tokenMode")}
                 </Label>
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-2 max-sm:[&>button]:min-h-11 max-sm:[&>button]:min-w-11">
                 <Input
                   id={`${id}-input`}
                   value={input}
@@ -586,7 +635,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
                   spellCheck={false}
                   aria-invalid={inputReport?.errors[0] ? true : undefined}
                   aria-describedby={`${id}-symbols`}
-                  className="h-9 flex-1 font-mono"
+                  className="h-11 min-w-0 flex-1 font-mono sm:h-9"
                 />
                 <Button
                   type="button"
@@ -627,7 +676,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
                       symbols: machine.alphabet.join(", ") || "∅",
                     })}
               </p>
-              <div className="flex flex-wrap items-center gap-1">
+              <div className="flex flex-wrap items-center gap-1 max-sm:gap-0 max-sm:[&>button]:min-h-11 max-sm:[&>button]:min-w-11">
                 <Button
                   type="button"
                   variant="ghost"
@@ -706,7 +755,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
                     size="sm"
                     aria-label={t("speed")}
                     title={t("speed")}
-                    className="w-[4.5rem] font-mono text-xs max-sm:ms-auto"
+                    className="w-[4.5rem] font-mono text-xs max-sm:ms-auto max-sm:w-16 max-sm:px-1"
                   >
                     <SelectValue />
                   </SelectTrigger>
@@ -724,37 +773,8 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
                 </Select>
               </div>
             </form>
-          </section>
-        </section>
-
-        <aside
-          className={cn(
-            "workspace-panel flex min-w-0 shrink-0 flex-col border-t bg-background lg:w-80 lg:border-t-0 lg:border-l",
-            !right && "lg:hidden",
-          )}
-          aria-label={t("inspector")}
-        >
-          <PanelHeader
-            title={t("inspector")}
-            meta={
-              verdict &&
-              verdict !== "invalid" && (
-                <span
-                  className={cn(
-                    "rounded-full px-2 py-0.5 text-xs font-medium",
-                    verdict === "accepted"
-                      ? "bg-highlight text-accent"
-                      : "bg-danger/10 text-danger",
-                  )}
-                >
-                  {t(verdict)}
-                </span>
-              )
-            }
-          />
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            <div className="flex flex-col gap-4 border-b p-4">
-              <div className="space-y-1.5">
+            <div className="mx-auto mt-3 flex max-w-3xl items-center justify-between gap-3 border-t pt-3">
+              <div className="min-w-0 text-sm break-words text-secondary">
                 <p
                   role="status"
                   className={cn(
@@ -768,34 +788,78 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
                 >
                   {announcement}
                 </p>
-                {step && (
-                  <div className="space-y-1 text-sm break-words text-secondary">
-                    <p>{t("active", { states: nameStates(active) })}</p>
-                    {playedSymbol != null && (
-                      <p>
-                        {t("read", {
-                          symbol: playedSymbol,
-                          from: nameStates(step.previousStates),
-                        })}
-                      </p>
+                {step && atEnd && result?.accepted != null && (
+                  <p>
+                    {t(
+                      result.accepted
+                        ? "reasonAccepted"
+                        : step.explanationKey === "deadEnd"
+                          ? "reasonDeadEnd"
+                          : "reasonRejected",
                     )}
-                    {!atEnd && nextSymbol !== undefined && (
-                      <p>{t("readNext", { symbol: nextSymbol })}</p>
-                    )}
-                    {finished && result?.accepted != null && (
-                      <p>
-                        {t(
-                          result.accepted
-                            ? "reasonAccepted"
-                            : step.explanationKey === "deadEnd"
-                              ? "reasonDeadEnd"
-                              : "reasonRejected",
-                        )}
-                      </p>
-                    )}
-                  </div>
+                  </p>
                 )}
               </div>
+              <Button
+                size="sm"
+                className="max-sm:h-11"
+                ref={analysisToggle}
+                aria-expanded={right}
+                aria-controls={`${id}-analysis`}
+                onClick={() => setPanel("analysisOpen", !right)}
+              >
+                <PanelRight />
+                {t("analysis")}
+                {report.errors.length > 0 && (
+                  <CircleAlert className="text-danger" />
+                )}
+              </Button>
+            </div>
+          </section>
+        </section>
+
+        <aside
+          className={cn(
+            "workspace-panel flex min-w-0 shrink-0 flex-col border-t bg-background lg:w-80 lg:border-t-0 lg:border-l",
+            !right && "hidden",
+          )}
+          id={`${id}-analysis`}
+          aria-label={t("inspector")}
+        >
+          <PanelHeader
+            title={t("tools")}
+            meta={
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                aria-label={t("closeAnalysis")}
+                onClick={() => {
+                  setPanel("analysisOpen", false)
+                  analysisToggle.current?.focus()
+                }}
+              >
+                <X />
+              </Button>
+            }
+          />
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <div className="flex flex-col gap-4 border-b p-4 empty:hidden">
+              {step && (
+                <div className="space-y-1 text-sm break-words text-secondary">
+                  <p>{t("active", { states: nameStates(active) })}</p>
+                  {playedSymbol != null && (
+                    <p>
+                      {t("read", {
+                        symbol: playedSymbol,
+                        from: nameStates(step.previousStates),
+                      })}
+                    </p>
+                  )}
+                  {!atEnd && nextSymbol !== undefined && (
+                    <p>{t("readNext", { symbol: nextSymbol })}</p>
+                  )}
+                </div>
+              )}
               {result && (
                 <TraceTape
                   input={input}
@@ -843,7 +907,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
                       <div className="flex items-start gap-2">
                         <span
                           className={cn(
-                            "shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px] leading-4",
+                            "shrink-0 rounded px-1.5 py-0.5 font-mono text-xs leading-4",
                             issue.severity === "error"
                               ? "bg-danger/10 text-danger"
                               : "bg-muted text-secondary",
@@ -912,7 +976,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
             <PanelSection title={t("formal")}>
               <FormalDefinition />
             </PanelSection>
-            <PanelSection title={t("analysis")}>
+            <PanelSection title={t("properties")}>
               <Analysis machine={machine} />
             </PanelSection>
           </div>

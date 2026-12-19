@@ -71,6 +71,7 @@ code formatting, and developer tooling.
 | Package | Purpose |
 | --- | --- |
 | @xyflow/react | Interactive automata canvas |
+| katex | Typeset formal definitions and lesson formulas |
 | zustand | Editor and simulation state |
 | immer | Immutable state updates |
 | zod | Runtime schema validation |
@@ -484,7 +485,7 @@ Preserve the current machine and workspace when switching languages.
 
 | Usage | Font |
 | --- | --- |
-| English UI | Onest |
+| English UI and social preview | Geist |
 | Bangla UI | Noto Sans Bengali |
 | Code and Latin symbols | Geist Mono |
 | Mathematical notation | Math-capable system fallback |
@@ -2242,70 +2243,70 @@ enabling those scripts.
 
 ### Phase 1 — Project Foundation
 
-- [ ] Initialize Next.js with TypeScript.
-- [ ] Configure Bun.
-- [ ] Configure strict TypeScript.
-- [ ] Configure Tailwind CSS.
+- [x] Initialize Next.js with TypeScript.
+- [x] Configure Bun.
+- [x] Configure strict TypeScript.
+- [x] Configure Tailwind CSS.
 - [ ] Initialize shadcn/ui.
-- [ ] Match DevKit's styling conventions.
-- [ ] Configure Onest and Geist Mono.
-- [ ] Configure Noto Sans Bengali.
-- [ ] Configure next-themes.
-- [ ] Configure next-intl.
-- [ ] Implement locale routing.
-- [ ] Create shared providers.
-- [ ] Create reusable components.
-- [ ] Configure ESLint and Prettier.
-- [ ] Configure Vitest.
-- [ ] Configure CI checks.
+- [x] Match DevKit's styling conventions.
+- [ ] Configure Geist and Geist Mono.
+- [x] Configure Noto Sans Bengali.
+- [x] Configure next-themes.
+- [x] Configure next-intl.
+- [x] Implement locale routing.
+- [x] Create shared providers.
+- [x] Create reusable components.
+- [x] Configure ESLint and Prettier.
+- [x] Configure Vitest.
+- [x] Configure CI checks.
 
 Deliverable: A working bilingual application shell.
 
 ### Phase 2 — Automata Engine
 
-- [ ] Define machine types.
-- [ ] Define project schemas.
-- [ ] Implement tokenization.
-- [ ] Implement transition indexing.
-- [ ] Implement DFA execution.
-- [ ] Implement NFA execution.
-- [ ] Implement ε-closure.
-- [ ] Implement ε-NFA execution.
-- [ ] Implement execution traces.
-- [ ] Add algorithm unit tests.
+- [x] Define machine types.
+- [x] Define project schemas.
+- [x] Implement tokenization.
+- [x] Implement transition indexing.
+- [x] Implement DFA execution.
+- [x] Implement NFA execution.
+- [x] Implement ε-closure.
+- [x] Implement ε-NFA execution.
+- [x] Implement execution traces.
+- [x] Add algorithm unit tests.
 
 Deliverable: A tested simulation engine independent of the UI.
 
 ### Phase 3 — Advanced Validation
 
-- [ ] Implement validation registry.
+- [x] Implement validation registry.
 - [ ] Implement structural validation.
 - [ ] Implement alphabet validation.
 - [ ] Implement transition validation.
-- [ ] Implement determinism validation.
-- [ ] Implement completeness validation.
+- [x] Implement determinism validation.
+- [x] Implement completeness validation.
 - [ ] Implement reachability analysis.
 - [ ] Implement input validation.
 - [ ] Implement repair actions.
 - [ ] Translate every diagnostic.
-- [ ] Add validation test fixtures.
+- [x] Add validation test fixtures.
 
 Deliverable: A bilingual validation engine with actionable diagnostics.
 
 ### Phase 4 — Interactive Editor
 
-- [ ] Build the simulator workspace.
-- [ ] Integrate React Flow.
-- [ ] Create custom state nodes.
-- [ ] Create custom transition edges.
-- [ ] Implement self-loops.
-- [ ] Implement state management.
-- [ ] Implement state and transition editing.
-- [ ] Implement alphabet editing.
-- [ ] Implement history.
+- [x] Build the simulator workspace.
+- [x] Integrate React Flow.
+- [x] Create custom state nodes.
+- [x] Create custom transition edges.
+- [x] Implement self-loops.
+- [x] Implement state management.
+- [x] Implement state and transition editing.
+- [x] Implement alphabet editing.
+- [x] Implement history.
 - [ ] Implement keyboard shortcuts.
-- [ ] Connect live validation.
-- [ ] Implement mobile editing.
+- [x] Connect live validation.
+- [x] Implement mobile editing.
 
 Deliverable: A functional visual automata editor.
 
@@ -2313,10 +2314,10 @@ Deliverable: A functional visual automata editor.
 
 - [ ] Build the input tape.
 - [ ] Build playback controls.
-- [ ] Implement state highlighting.
-- [ ] Implement transition highlighting.
-- [ ] Implement previous and next steps.
-- [ ] Implement playback speed.
+- [x] Implement state highlighting.
+- [x] Implement transition highlighting.
+- [x] Implement previous and next steps.
+- [x] Implement playback speed.
 - [ ] Implement execution history.
 - [ ] Implement result explanations.
 - [ ] Implement batch testing.

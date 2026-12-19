@@ -23,13 +23,19 @@
 
 ## Walk through a match
 
-The default machine accepts binary strings ending in `1`. Type `101` in **Input path** to see the three transitions. Select **Run** to replay from the start, then pause or step through the path. Switch to **Machine** to see all transitions and drag the states. Try `10` to see the same machine reject a string.
+The default machine accepts binary strings ending in `1`. Type `101` in **Input path** to see the three transitions. Select **Run** to replay from the start, then pause or step through the path. Switch to **Machine** to edit the diagram. Try `10` to see the same machine reject a string.
 
-Long runs show recent steps. Select **Full path** for an overview of up to 120 state visits. For larger runs, use the slider or execution history to inspect earlier steps.
+## What you can do
 
-- **Build:** Edit states, symbols, and transitions. Inspect the transition table and validation messages as you work.
-- **Test:** Step forward or back, play a run, or test several inputs at once.
-- **Take it with you:** Import and export JSON. Simulation runs locally in the browser.
+- **Draw machines.** Double-click the canvas to add a state, drag from a state's dot to connect two states, and click a transition to edit its symbols. Right-click for state, transition and canvas menus. Select several states with Shift and align, distribute, copy, paste or duplicate them. Automatic layout, snap to grid, minimap, lock and full screen live in the canvas toolbar.
+- **Edit as a table.** The transition table is fully editable, highlights missing and conflicting DFA cells, and copies as Markdown or exports as CSV.
+- **Simulate.** Step through DFA, NFA and ε-NFA runs, watch the input tape, follow the NFA computation tree, and test many inputs at once.
+- **Understand mistakes.** Validation messages appear on the canvas and in the panel, with fixes you can preview and undo.
+- **Convert and analyze.** The converter runs subset construction, ε-removal, Hopcroft minimization, equivalence with shortest counterexamples, union, intersection, difference, complement, concatenation, star and emptiness checks in a Web Worker, with step-by-step walkthroughs.
+- **Learn and practise.** 26 example machines, 14 lessons and 8 practice problems in English and Bangla. Practice answers are checked by exact language equivalence.
+- **Keep your work.** Projects auto-save to IndexedDB. Export JSON, PNG, SVG, DOT, CSV, Markdown or LaTeX, or copy a share link that stores the machine in the URL fragment. Nothing is uploaded.
+
+Press <kbd>?</kbd> in the simulator for keyboard shortcuts and <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd> for the command palette.
 
 The editor uses [React Flow](https://reactflow.dev/) under the [MIT license](./public/react-flow-LICENSE.txt).
 
@@ -40,4 +46,23 @@ bun install
 bun run dev
 ```
 
-Open [localhost:3000](http://localhost:3000) and select **Open simulator**. Finit is in development; [PLAN.md](PLAN.md) tracks what’s verified and what’s next.
+Open [localhost:3000](http://localhost:3000) and select **Open simulator**.
+
+## Scripts
+
+| Script | What it does |
+| --- | --- |
+| `bun run check` | Lint, type check, translation key check and unit tests |
+| `bun run test` | Unit and property-based tests (Vitest, fast-check) |
+| `bun run test:coverage` | Unit tests with coverage |
+| `bun run test:e2e` | Playwright end-to-end and accessibility tests against `bun run start` |
+| `bun run build` | Production build |
+
+## Project layout
+
+- `src/lib/automata` — the framework-independent engine: simulation, validation, repairs, algorithms, serializers and layout.
+- `src/components/simulator` — the editor, canvas, panels and simulation controls.
+- `src/app/[locale]` — routes for the home page, simulator, examples, lessons, converter, practice, projects and about.
+- `src/i18n/messages` — English and Bangla messages with identical keys.
+
+See [docs/architecture.md](docs/architecture.md) for the main design decisions and [PLAN.md](PLAN.md) for the roadmap.

@@ -1,5 +1,7 @@
 import { Brand, Header } from "@/components/common/header"
+import { JsonLd } from "@/components/common/json-ld"
 import { Button } from "@/components/ui/button"
+import { Config } from "@/config"
 import { Link } from "@/i18n/navigation"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -10,6 +12,17 @@ export function Home() {
   return (
     <>
       <Header />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          name: Config.title,
+          description: t("description"),
+          applicationCategory: "EducationalApplication",
+          operatingSystem: "Any",
+          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        }}
+      />
       <main>
         <section className="home-width grid items-center gap-10 pt-10 pb-16 sm:py-20 lg:min-h-[min(90svh,46rem)] lg:grid-cols-[5fr_7fr] lg:gap-14">
           <div>

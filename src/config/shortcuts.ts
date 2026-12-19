@@ -1,0 +1,25 @@
+export const shortcuts = [
+  { keys: ["⌘/Ctrl", "K"], action: "palette" },
+  { keys: ["⌘/Ctrl", "S"], action: "save" },
+  { keys: ["⌘/Ctrl", "Z"], action: "undo" },
+  { keys: ["⌘/Ctrl", "Shift", "Z"], action: "redo" },
+  { keys: ["⌘/Ctrl", "C"], action: "copy" },
+  { keys: ["⌘/Ctrl", "V"], action: "paste" },
+  { keys: ["⌘/Ctrl", "D"], action: "duplicate" },
+  { keys: ["⌘/Ctrl", "A"], action: "selectAll" },
+  { keys: ["Delete"], action: "delete" },
+  { keys: ["Esc"], action: "cancel" },
+  { keys: ["Space"], action: "play" },
+  { keys: ["→"], action: "next" },
+  { keys: ["←"], action: "previous" },
+  { keys: ["R"], action: "reset" },
+  { keys: ["S"], action: "addState" },
+  { keys: ["T"], action: "addTransition" },
+  { keys: ["F"], action: "fit" },
+  { keys: ["A"], action: "accepting" },
+  { keys: ["I"], action: "initial" },
+  { keys: ["Enter"], action: "rename" },
+  { keys: ["?"], action: "help" },
+] as const
+
+export type ShortcutAction = (typeof shortcuts)[number]["action"]

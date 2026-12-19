@@ -1,6 +1,7 @@
 "use client"
 
 import { examples } from "@/data/examples"
+import { movePositions } from "@/lib/automata/edit"
 import type { Automaton, MachineType, Position } from "@/types/automata"
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
@@ -14,6 +15,14 @@ type Store = {
   past: Entry[]
   future: Entry[]
   group: string | null
+  projectId: string | null
+  savedRevision: number
+  layoutRevision: number
+  setProject: (id: string | null) => void
+  markSaved: () => void
+  load: (machine: Automaton, projectId?: string | null) => void
+  setName: (name: string) => void
+  moveMany: (positions: ReadonlyMap<string, Position>) => void
   edit: (
     update: (machine: Automaton) => Automaton,
     semantic?: boolean,
@@ -38,6 +47,20 @@ export const useMachineStore = create<Store>()(
       past: [],
       future: [],
       group: null,
+      projectId: null,
+      savedRevision: 0,
+      layoutRevision: 0,
+      setProject: (projectId) => set({ projectId }),
+      markSaved: () =>
+        set((state) => ({ savedRevision: state.layoutRevision })),
+      load: (machine, projectId) => {
+        get().edit(() => machine)
+        if (projectId !== undefined) set({ projectId })
+      },
+      setName: (name) =>
+        get().edit((machine) => ({ ...machine, name }), false, "name"),
+      moveMany: (positions) =>
+        get().edit((machine) => movePositions(machine, positions), false),
       edit: (update, semantic = true, group) =>
         set((state) => {
           const machine = update(state.machine)
@@ -53,6 +76,7 @@ export const useMachineStore = create<Store>()(
                 ),
             future: [],
             group: group ?? null,
+            layoutRevision: state.layoutRevision + 1,
           }
         }),
       setType: (type) => get().edit((machine) => ({ ...machine, type })),
@@ -78,6 +102,7 @@ export const useMachineStore = create<Store>()(
             machine: entry.machine,
             revision: state.revision + Number(entry.semantic),
             group: null,
+            layoutRevision: state.layoutRevision + 1,
             past: state.past.slice(0, -1),
             future: [
               { machine: state.machine, semantic: entry.semantic },
@@ -93,6 +118,7 @@ export const useMachineStore = create<Store>()(
             machine: entry.machine,
             revision: state.revision + Number(entry.semantic),
             group: null,
+            layoutRevision: state.layoutRevision + 1,
             past: [
               ...state.past,
               { machine: state.machine, semantic: entry.semantic },
@@ -104,7 +130,12 @@ export const useMachineStore = create<Store>()(
     {
       name: "finit-editor-v1",
       storage: createJSONStorage(() => sessionStorage),
-      partialize: ({ machine, input, strict }) => ({ machine, input, strict }),
+      partialize: ({ machine, input, strict, projectId }) => ({
+        machine,
+        input,
+        strict,
+        projectId,
+      }),
     },
   ),
 )

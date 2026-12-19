@@ -1,0 +1,201 @@
+"use client"
+
+import { OpenMachine } from "@/components/common/open-machine"
+import { Canvas } from "@/components/simulator/canvas"
+import { Button } from "@/components/ui/button"
+import { problems } from "@/data/problems"
+import { blankMachine } from "@/lib/automata/edit"
+import { verifySolution } from "@/lib/automata/verify"
+import { cn } from "@/lib/utils"
+import { useEditorStore } from "@/stores/editor-store"
+import { useMachineStore } from "@/stores/machine-store"
+import { usePreferences } from "@/stores/preferences-store"
+import { CheckCircle2, Circle } from "lucide-react"
+import { useTranslations } from "next-intl"
+import { useState } from "react"
+import { CheckResult } from "./check-result"
+
+export function Playground() {
+  const t = useTranslations("playground")
+  const progress = usePreferences((state) => state.progress)
+  const solve = usePreferences((state) => state.solve)
+  const reset = usePreferences((state) => state.resetProgress)
+  const practiceId = useEditorStore((state) => state.practiceId)
+  const machine = useMachineStore((state) => state.machine)
+  const [selected, setSelected] = useState(practiceId ?? problems[0].id)
+  const [hints, setHints] = useState(0)
+  const [solution, setSolution] = useState(false)
+  const [result, setResult] = useState<ReturnType<
+    typeof verifySolution
+  > | null>(null)
+  const problem = problems.find((entry) => entry.id === selected)!
+  const key = `items.${problem.id}`
+  const solved = problems.filter((entry) => progress[entry.id]).length
+  const hintList = t.raw(`${key}.hints`) as string[]
+  return (
+    <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+      <div className="space-y-3">
+        <div className="flex items-center justify-between text-sm">
+          <span className="text-secondary">
+            {t("progress", { solved, total: problems.length })}
+          </span>
+          <button
+            type="button"
+            className="text-xs text-secondary hover:text-foreground"
+            onClick={reset}
+          >
+            {t("reset")}
+          </button>
+        </div>
+        <div
+          className="h-1.5 overflow-hidden rounded-full bg-muted"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={problems.length}
+          aria-valuenow={solved}
+          aria-label={t("progressLabel")}
+        >
+          <div
+            className="h-full bg-accent transition-[width]"
+            style={{ width: `${(solved / problems.length) * 100}%` }}
+          />
+        </div>
+        <ul className="space-y-1">
+          {problems.map((entry) => (
+            <li key={entry.id}>
+              <button
+                type="button"
+                aria-current={entry.id === selected ? "true" : undefined}
+                onClick={() => {
+                  setSelected(entry.id)
+                  setHints(0)
+                  setSolution(false)
+                  setResult(null)
+                }}
+                className={cn(
+                  "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-muted",
+                  entry.id === selected && "bg-muted font-medium",
+                )}
+              >
+                {progress[entry.id] ? (
+                  <CheckCircle2
+                    className="size-4 shrink-0 text-accent"
+                    aria-label={t("solved")}
+                  />
+                ) : (
+                  <Circle
+                    className="size-4 shrink-0 text-secondary"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="min-w-0 flex-1 truncate">
+                  {t(`items.${entry.id}.title`)}
+                </span>
+                <span className="text-xs text-secondary">
+                  {t(entry.difficulty)}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <section className="space-y-5">
+        <div>
+          <p className="font-mono text-xs text-secondary">
+            {problem.type === "epsilon-nfa"
+              ? "ε-NFA"
+              : problem.type.toUpperCase()}{" "}
+            · Σ = {`{${problem.alphabet.join(", ")}}`}
+          </p>
+          <h2 className="mt-1 text-xl font-semibold">{t(`${key}.title`)}</h2>
+          <p className="mt-2 leading-relaxed text-secondary">
+            {t(`${key}.statement`)}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <OpenMachine
+            machine={{
+              ...blankMachine(problem.type, problem.alphabet),
+              name: t(`${key}.title`),
+            }}
+            practice={problem.id}
+            variant="default"
+          >
+            {t("start")}
+          </OpenMachine>
+          <Button
+            onClick={() => {
+              const outcome = verifySolution(machine, problem)
+              setResult(outcome)
+              if (outcome.status === "correct") solve(problem.id)
+            }}
+          >
+            {t("checkCurrent")}
+          </Button>
+        </div>
+        <p className="text-xs text-secondary">
+          {t("currentMachine", { name: machine.name })}
+        </p>
+        {result && (
+          <CheckResult result={result} hidden={problem.hidden.length} />
+        )}
+        <div>
+          <h3 className="text-sm font-medium">{t("samples")}</h3>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {problem.samples.map((sample, i) => (
+              <li
+                key={i}
+                className="rounded-md border bg-surface px-2 py-1 text-sm"
+              >
+                <span className="font-mono">
+                  {sample.input.join("") || "ε"}
+                </span>{" "}
+                <span
+                  className={sample.expected ? "text-accent" : "text-danger"}
+                >
+                  {t(sample.expected ? "shouldAccept" : "shouldReject")}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="space-y-2">
+          <h3 className="text-sm font-medium">{t("hints")}</h3>
+          <ol className="list-decimal space-y-1 ps-5 text-sm text-secondary">
+            {hintList.slice(0, hints).map((hint) => (
+              <li key={hint}>{hint}</li>
+            ))}
+          </ol>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={hints >= hintList.length}
+            onClick={() => setHints(hints + 1)}
+          >
+            {t("showHint", { shown: hints, total: hintList.length })}
+          </Button>
+        </div>
+        <div className="space-y-2">
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setSolution(!solution)}
+            aria-expanded={solution}
+          >
+            {t(solution ? "hideSolution" : "showSolution")}
+          </Button>
+          {solution && (
+            <div className="space-y-3 rounded-xl border bg-surface p-4">
+              <p className="text-sm leading-relaxed text-secondary">
+                {t(`${key}.solution`)}
+              </p>
+              <div className="h-56 overflow-hidden rounded-lg border">
+                <Canvas machine={problem.reference} preview />
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  )
+}

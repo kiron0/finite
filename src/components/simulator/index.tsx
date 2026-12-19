@@ -1,8 +1,18 @@
 "use client"
 
+import { CommandMenu } from "@/components/common/command-menu"
 import { Brand, Settings } from "@/components/common/header"
 import { Legend } from "@/components/common/legend"
-import { MathExpression } from "@/components/common/math"
+import { ShortcutsDialog } from "@/components/common/shortcuts-dialog"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
@@ -15,15 +25,24 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Slider } from "@/components/ui/slider"
+import { useAutoSave } from "@/hooks/use-auto-save"
 import { simulate } from "@/lib/automata/engine/simulate"
+import { decodeSnapshot } from "@/lib/automata/serializers/share"
 import { validateInput, validateMachine } from "@/lib/automata/validation"
 import { previewRepair } from "@/lib/automata/validation/repair"
 import { cn } from "@/lib/utils"
+import { useEditorStore } from "@/stores/editor-store"
 import { useMachineStore } from "@/stores/machine-store"
 import type { Automaton } from "@/types/automata"
 import {
+  Check,
   ChevronLeft,
   ChevronRight,
+  CircleAlert,
+  Command as CommandIcon,
+  Keyboard,
+  Link2,
+  Loader2,
   PanelLeft,
   PanelRight,
   Pause,
@@ -36,11 +55,15 @@ import {
 } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useEffectEvent, useId, useMemo, useState } from "react"
-import { Canvas } from "./canvas"
+import { Canvas, type CanvasProblems } from "./canvas"
 import { RuntimeCanvas } from "./canvas/runtime"
+import { useCommands } from "./commands"
 import { Editor } from "./editor"
+import { FormalDefinition } from "./editor/formal-definition"
 import { TransitionTable } from "./editor/transition-table"
 import { PanelHeader, PanelSection } from "./panel"
+import { PracticeBanner } from "./practice-banner"
+import { Analysis } from "./simulation/analysis"
 import { Batch } from "./simulation/batch"
 import { TraceSections, TraceTape } from "./simulation/trace-panel"
 import { usePlayback } from "./simulation/use-playback"
@@ -63,7 +86,7 @@ function Divider() {
   )
 }
 
-export function Simulator() {
+export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
   const t = useTranslations("simulator")
   const diagnostic = useTranslations("validation")
   const id = useId()
@@ -77,7 +100,9 @@ export function Simulator() {
   const setInput = useMachineStore((state) => state.setInput)
   const revision = useMachineStore((state) => state.revision)
   const strict = useMachineStore((state) => state.strict)
-  const move = useMachineStore((state) => state.move)
+  const setName = useMachineStore((state) => state.setName)
+  const load = useMachineStore((state) => state.load)
+  const setProject = useMachineStore((state) => state.setProject)
   const undo = useMachineStore((state) => state.undo)
   const redo = useMachineStore((state) => state.redo)
   const canUndo = useMachineStore((state) => state.past.length > 0)
@@ -147,38 +172,159 @@ export function Simulator() {
     ids.map((id) => labels.get(id) ?? id).join(", ") || "∅"
   const nextSymbol = step?.remainingInput[0]
   const playedSymbol = step?.symbol
-  const accepting = machine.states.filter((state) => state.isAccepting)
-  const startLabel = machine.initialStateId
-    ? labels.get(machine.initialStateId)
-    : undefined
+  const commands = useCommands()
+  const save = useAutoSave()
+  const setPalette = useEditorStore((state) => state.setPaletteOpen)
+  const setShortcuts = useEditorStore((state) => state.setShortcutsOpen)
+  const [shared, setShared] = useState<Automaton | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const problems = useMemo<CanvasProblems>(() => {
+    const states = new Map<string, string>()
+    const transitions = new Map<string, string>()
+    const muted = new Set<string>()
+    for (const issue of [...report.errors, ...report.warnings]) {
+      const message = diagnostic(issue.messageKey, issue.params ?? {})
+      if (issue.code === "ST009") issue.stateIds?.forEach((id) => muted.add(id))
+      if (["ST002", "ST003", "ST013"].includes(issue.code))
+        issue.stateIds?.forEach((id) => states.set(id, message))
+      if (
+        ["TR003", "TR004", "TR005", "TR006", "TR007", "TR008"].includes(
+          issue.code,
+        )
+      )
+        issue.transitionIds?.forEach((id) => transitions.set(id, message))
+      if (issue.code === "TR009" && issue.severity === "error")
+        issue.stateIds?.forEach((id) => states.set(id, message))
+    }
+    return { states, transitions, muted }
+  }, [report, diagnostic])
+  function flash(message: string) {
+    setNotice(message)
+    window.setTimeout(() => setNotice(null), 2200)
+  }
+  async function share() {
+    const outcome = await commands.shareLink()
+    flash(
+      t(
+        outcome === "copied"
+          ? "shareCopied"
+          : outcome === "too-large"
+            ? "shareTooLarge"
+            : "shareFailed",
+      ),
+    )
+  }
+  const sharedResult = useEffectEvent((machine: Automaton | null) => {
+    if (machine) setShared(machine)
+    else flash(t("shareInvalid"))
+  })
+  useEffect(() => {
+    const hash = window.location.hash
+    if (!hash.startsWith("#m=")) return
+    history.replaceState(null, "", window.location.pathname)
+    void decodeSnapshot(hash.slice(3)).then((machine) => sharedResult(machine))
+  }, [])
+  const applyType = useEffectEvent(() => {
+    if (type && useMachineStore.getState().machine.type !== type)
+      useMachineStore.getState().loadExample(type)
+  })
+  useEffect(() => {
+    applyType()
+  }, [type])
 
   const onKey = useEffectEvent((event: KeyboardEvent) => {
+    const mod = event.ctrlKey || event.metaKey
+    const key = event.key.toLowerCase()
+    const dialog =
+      event.target instanceof HTMLElement &&
+      event.target.closest("[role=dialog],[role=alertdialog],[role=menu]")
+    if (mod && key === "k") {
+      event.preventDefault()
+      setPalette(true)
+      return
+    }
+    if (mod && key === "s") {
+      event.preventDefault()
+      save.saveNow()
+      flash(t("savedNow"))
+      return
+    }
     if (
       event.isComposing ||
+      dialog ||
       (event.target instanceof HTMLElement &&
         event.target.closest(
           "input,textarea,select,[role=slider],[role=combobox],[role=listbox],[role=radio],[role=menuitem],[contenteditable]",
         ))
     )
       return
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") {
+    const editing = !path && !useEditorStore.getState().locked
+    const selected = useEditorStore.getState().selected
+    if (mod && key === "z") {
       event.preventDefault()
       if (event.shiftKey) redo()
       else undo()
-    } else if (
-      (event.ctrlKey || event.metaKey) &&
-      event.key.toLowerCase() === "y"
-    ) {
+    } else if (mod && key === "y") {
       event.preventDefault()
       redo()
-    } else if (event.ctrlKey || event.metaKey || event.altKey) {
+    } else if (mod && key === "c" && editing && selected.length) {
+      event.preventDefault()
+      commands.copy()
+    } else if (mod && key === "x" && editing && selected.length) {
+      event.preventDefault()
+      commands.cut()
+    } else if (mod && key === "v" && editing) {
+      event.preventDefault()
+      commands.paste()
+    } else if (mod && key === "d" && editing) {
+      event.preventDefault()
+      commands.duplicate()
+    } else if (mod && key === "a" && editing) {
+      event.preventDefault()
+      commands.selectAll()
+    } else if (mod || event.altKey) {
       return
+    } else if (event.key === "Escape") {
+      commands.clearSelection()
+    } else if (
+      event.key === "?" ||
+      (event.code === "Slash" && event.shiftKey)
+    ) {
+      event.preventDefault()
+      setShortcuts(true)
+    } else if (event.key === " ") {
+      if (!last) return
+      event.preventDefault()
+      setPath(true)
+      toggle()
     } else if (step && event.key === "ArrowLeft" && position > 0) {
       event.preventDefault()
       showStep(position - 1)
     } else if (step && event.key === "ArrowRight" && !atEnd) {
       event.preventDefault()
       showStep(position + 1)
+    } else if (key === "r" && step) {
+      showStep(0)
+    } else if (key === "f") {
+      commands.fit()
+    } else if (!editing) {
+      return
+    } else if (event.key === "Delete" || event.key === "Backspace") {
+      event.preventDefault()
+      commands.deleteSelection()
+    } else if (key === "s") {
+      event.preventDefault()
+      commands.addState(undefined, true)
+    } else if (key === "t") {
+      event.preventDefault()
+      if (!commands.startTransition({ x: 120, y: 80 })) flash(t("selectFirst"))
+    } else if (key === "a") {
+      commands.toggleAccepting()
+    } else if (key === "i") {
+      commands.setInitial()
+    } else if (event.key === "Enter" && selected.length === 1) {
+      event.preventDefault()
+      commands.rename()
     }
   })
   useEffect(() => {
@@ -218,6 +364,28 @@ export function Simulator() {
             <Settings2 />
             {t("edit")}
           </Button>
+          <input
+            value={machine.name}
+            onChange={(event) => setName(event.target.value)}
+            maxLength={120}
+            aria-label={t("projectName")}
+            className="hidden h-8 max-w-56 min-w-0 flex-1 truncate rounded-md border border-transparent bg-transparent px-2 text-sm font-medium outline-none hover:border-input focus-visible:border-ring md:block"
+          />
+          <span
+            role="status"
+            className="hidden shrink-0 items-center gap-1 text-xs text-secondary md:inline-flex"
+          >
+            {save.status === "saving" && (
+              <Loader2 className="size-3.5 animate-spin" />
+            )}
+            {save.status === "saved" && <Check className="size-3.5" />}
+            {(save.status === "failed" ||
+              save.status === "conflict" ||
+              save.status === "unavailable") && (
+              <CircleAlert className="size-3.5 text-danger" />
+            )}
+            {save.status !== "idle" && t(`save-${save.status}`)}
+          </span>
         </div>
         <div
           role="group"
@@ -260,6 +428,35 @@ export function Simulator() {
           >
             <Redo2 />
           </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t("share")}
+            title={t("share")}
+            onClick={() => void share()}
+          >
+            <Link2 />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="hidden sm:inline-flex"
+            aria-label={t("palette")}
+            title={`${t("palette")} (⌘K)`}
+            onClick={() => setPalette(true)}
+          >
+            <CommandIcon />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="hidden sm:inline-flex"
+            aria-label={t("shortcuts")}
+            title={`${t("shortcuts")} (?)`}
+            onClick={() => setShortcuts(true)}
+          >
+            <Keyboard />
+          </Button>
           <Divider />
           <Settings />
           <Button
@@ -295,6 +492,7 @@ export function Simulator() {
           className="flex min-w-0 flex-1 flex-col"
           aria-label={t("diagram")}
         >
+          <PracticeBanner />
           <div className="relative h-[clamp(16rem,42dvh,30rem)] min-h-0 bg-surface lg:h-auto lg:flex-1">
             {path ? (
               step && result ? (
@@ -314,10 +512,11 @@ export function Simulator() {
                 machine={machine}
                 active={active}
                 traversed={traversed}
-                onMove={move}
+                problems={problems}
+                editable
               />
             )}
-            <p className="pointer-events-none absolute top-3 left-3 rounded-md bg-surface/90 px-2 py-1 text-xs text-secondary backdrop-blur-sm max-md:hidden">
+            <p className="pointer-events-none absolute bottom-14 left-3 max-w-64 rounded-md bg-surface/90 px-2 py-1 text-xs text-secondary backdrop-blur-sm max-md:hidden">
               {path ? t("pathHint") : t("editHint")}
             </p>
             <div className="pointer-events-none absolute right-3 bottom-3 rounded-md bg-surface/90 px-2 py-1.5 backdrop-blur-sm max-sm:hidden">
@@ -696,33 +895,65 @@ export function Simulator() {
               )}
             </PanelSection>
             <PanelSection title={t("formal")}>
-              <div className="space-y-2 text-sm">
-                <MathExpression
-                  source={String.raw`M = (Q, \Sigma, \delta, q_0, F)`}
-                />
-                <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 font-mono">
-                  <dt className="text-secondary">Q</dt>
-                  <dd className="break-words">
-                    {`{${machine.states.map((state) => state.label).join(", ")}}`}
-                  </dd>
-                  <dt className="text-secondary">Σ</dt>
-                  <dd className="break-words">
-                    {`{${machine.alphabet.join(", ")}}`}
-                  </dd>
-                  <dt className="text-secondary">δ</dt>
-                  <dd className="font-sans text-secondary">{t("table")}</dd>
-                  <dt className="text-secondary">q₀</dt>
-                  <dd className="break-words">{startLabel ?? "∅"}</dd>
-                  <dt className="text-secondary">F</dt>
-                  <dd className="break-words">
-                    {`{${accepting.map((state) => state.label).join(", ")}}`}
-                  </dd>
-                </dl>
-              </div>
+              <FormalDefinition />
+            </PanelSection>
+            <PanelSection title={t("analysis")}>
+              <Analysis machine={machine} />
             </PanelSection>
           </div>
         </aside>
       </div>
+      {save.status === "conflict" && (
+        <div
+          role="alert"
+          className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 flex-wrap items-center gap-3 rounded-lg border bg-surface px-4 py-3 text-sm shadow-lg"
+        >
+          <span>{t("conflict")}</span>
+          <Button size="sm" variant="outline" onClick={save.takeTheirs}>
+            {t("conflictTheirs")}
+          </Button>
+          <Button size="sm" variant="default" onClick={save.keepMine}>
+            {t("conflictMine")}
+          </Button>
+        </div>
+      )}
+      {notice && (
+        <div
+          role="status"
+          className="fixed bottom-4 left-1/2 z-40 -translate-x-1/2 rounded-lg border bg-surface px-4 py-2 text-sm shadow-lg"
+        >
+          {notice}
+        </div>
+      )}
+      <AlertDialog
+        open={shared !== null}
+        onOpenChange={(open) => !open && setShared(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogTitle>{t("sharedTitle")}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {t("sharedDescription", {
+              name: shared?.name ?? "",
+              count: shared?.states.length ?? 0,
+            })}
+          </AlertDialogDescription>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("cancelFix")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (!shared) return
+                setProject(null)
+                load(shared)
+                setShared(null)
+              }}
+            >
+              {t("sharedOpen")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <ShortcutsDialog />
+      <CommandMenu onShare={() => void share()} />
     </main>
   )
 }

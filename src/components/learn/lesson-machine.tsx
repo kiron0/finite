@@ -1,0 +1,103 @@
+"use client"
+
+import { RuntimeCanvas } from "@/components/simulator/canvas/runtime"
+import { usePlayback } from "@/components/simulator/simulation/use-playback"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Slider } from "@/components/ui/slider"
+import { findExample } from "@/data/examples/library"
+import { simulate } from "@/lib/automata/engine/simulate"
+import { Pause, Play, RotateCcw } from "lucide-react"
+import { useTranslations } from "next-intl"
+import { useId, useMemo, useState } from "react"
+
+export function LessonMachine({
+  slug,
+  initial,
+}: {
+  slug: string
+  initial: string
+}) {
+  const t = useTranslations("lessons")
+  const sim = useTranslations("simulator")
+  const id = useId()
+  const example = findExample(slug)!
+  const [input, setInput] = useState(initial)
+  const result = useMemo(
+    () => simulate(example.machine, input, { strict: false }),
+    [example, input],
+  )
+  const { position, last, playing, toggle, seek } = usePlayback(result, input)
+  const done = position === last
+  const status =
+    result.status === "invalid"
+      ? sim("invalid")
+      : done
+        ? sim(result.accepted ? "accepted" : "rejected")
+        : sim("trace", { position, total: last })
+  return (
+    <div className="overflow-hidden rounded-xl border bg-surface">
+      <div className="h-64">
+        {result.steps.length ? (
+          <RuntimeCanvas
+            machine={example.machine}
+            result={result}
+            position={position}
+            preview
+          />
+        ) : (
+          <div className="grid h-full place-items-center p-6 text-sm text-secondary">
+            {status}
+          </div>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center gap-2 border-t bg-background p-3">
+        <label htmlFor={id} className="sr-only">
+          {t("input")}
+        </label>
+        <Input
+          id={id}
+          value={input}
+          onChange={(event) => setInput(event.target.value)}
+          className="h-8 w-32 font-mono"
+          spellCheck={false}
+          autoComplete="off"
+        />
+        <Button
+          size="icon-sm"
+          aria-label={
+            done ? sim("restart") : playing ? sim("pause") : sim("play")
+          }
+          onClick={toggle}
+          disabled={!last}
+        >
+          {done ? <RotateCcw /> : playing ? <Pause /> : <Play />}
+        </Button>
+        <div className="min-w-24 flex-1">
+          <Slider
+            min={0}
+            max={Math.max(1, last)}
+            value={[position]}
+            disabled={!last}
+            onValueChange={([value]) => seek(value)}
+            thumbLabel={sim("trace", { position, total: last })}
+          />
+        </div>
+        <span
+          role="status"
+          className={
+            result.status === "invalid"
+              ? "text-sm text-danger"
+              : done
+                ? result.accepted
+                  ? "text-sm font-medium text-accent"
+                  : "text-sm font-medium text-danger"
+                : "text-sm text-secondary"
+          }
+        >
+          {status}
+        </span>
+      </div>
+    </div>
+  )
+}

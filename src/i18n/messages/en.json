@@ -7,7 +7,13 @@
     "learn": "Learn",
     "guide": "How it works",
     "example": "Example",
-    "open": "Open simulator"
+    "open": "Open simulator",
+    "examples": "Examples",
+    "converter": "Converter",
+    "playground": "Practice",
+    "projects": "Projects",
+    "menu": "Menu",
+    "about": "About"
   },
   "home": {
     "title": "Type a string.",
@@ -93,12 +99,35 @@
     "inspector": "Simulation",
     "left": "Toggle machine editor",
     "right": "Toggle simulation panel",
-    "editHint": "Drag a state to move it.",
+    "editHint": "Double-click to add a state. Drag from a state's dot to connect.",
     "pathHint": "Each node is one visit to a state.",
     "traceView": "Diagram view",
     "edit": "Edit",
     "status": "Status",
-    "tools": "Testing and checks"
+    "tools": "Testing and checks",
+    "analysis": "Analysis",
+    "conflict": "This project changed in another tab.",
+    "conflictMine": "Keep my version",
+    "conflictTheirs": "Load the other version",
+    "palette": "Command palette",
+    "projectName": "Project name",
+    "savedNow": "Saving…",
+    "selectFirst": "Select one or two states first.",
+    "share": "Copy share link",
+    "shareCopied": "Share link copied. It contains this machine's data.",
+    "shareTooLarge": "This machine is too large for a link. Export JSON instead.",
+    "shareFailed": "Could not copy the link.",
+    "shareInvalid": "The shared link is not a valid machine.",
+    "sharedDescription": "Open {name} with {count, number} states from the link? Your current machine stays saved in Projects.",
+    "sharedOpen": "Open machine",
+    "sharedTitle": "Open shared machine?",
+    "shortcuts": "Keyboard shortcuts",
+    "save-idle": "",
+    "save-saving": "Saving…",
+    "save-saved": "Saved",
+    "save-failed": "Save failed",
+    "save-conflict": "Changed elsewhere",
+    "save-unavailable": "Storage unavailable"
   },
   "editor": {
     "type": "Machine type",
@@ -214,6 +243,828 @@
     "open": "Branch",
     "accepting": "Accepting",
     "dead-end": "No further paths",
-    "merged": "Already visited"
+    "merged": "Already visited",
+    "collapse": "Collapse branch",
+    "expand": "Expand branch"
+  },
+  "analysis": {
+    "components": "Cycles (strongly connected)",
+    "empty": "Empty language",
+    "epsilonCycle": "ε-cycle",
+    "finite": "Finite",
+    "infinite": "Infinite",
+    "isolated": "Isolated",
+    "language": "Language",
+    "limit": "The analysis stopped at its work limit. Try a smaller machine.",
+    "no": "No",
+    "nonproductive": "Cannot reach F",
+    "reachable": "Reachable",
+    "shortest": "Shortest accepted",
+    "sinks": "Sink states",
+    "unreachable": "Unreachable",
+    "yes": "Yes"
+  },
+  "canvas": {
+    "addLoop": "Add self-loop",
+    "addState": "Add state",
+    "addStateHere": "Add state here",
+    "addSymbol": "Add symbol",
+    "align": "Align",
+    "alignBottom": "Align bottom",
+    "alignCenter": "Align centers vertically",
+    "alignLeft": "Align left",
+    "alignMiddle": "Align middles horizontally",
+    "alignRight": "Align right",
+    "alignTop": "Align top",
+    "arrange": "Align and distribute",
+    "cancel": "Cancel",
+    "copy": "Copy",
+    "delete": "Delete",
+    "deleteTransition": "Delete transition",
+    "distribute": "Distribute",
+    "distributeX": "Distribute horizontally",
+    "distributeY": "Distribute vertically",
+    "duplicate": "Duplicate",
+    "editSymbols": "Edit symbols",
+    "exportDiagram": "Export diagram",
+    "fit": "Fit diagram",
+    "grid": "Show grid",
+    "layout": "Automatic layout",
+    "minimap": "Show minimap",
+    "newSymbol": "New symbol",
+    "noSymbols": "Add a symbol to label this transition.",
+    "paste": "Paste",
+    "rename": "Rename",
+    "resetView": "Reset view",
+    "save": "Save",
+    "setAccepting": "Make accepting",
+    "setInitial": "Make start state",
+    "snap": "Snap to grid",
+    "symbolsTitle": "Transition symbols",
+    "toolbar": "Canvas tools",
+    "unsetAccepting": "Make non-accepting",
+    "view": "View options",
+    "lock": "Lock canvas",
+    "unlock": "Unlock canvas",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen"
+  },
+  "formal": {
+    "copied": "Copied",
+    "export": "Export δ",
+    "final": "Accepting states, a subset of Q.",
+    "q": "The finite set of states.",
+    "sigma": "The input alphabet.",
+    "start": "The start state, an element of Q.",
+    "copy-text": "Copy text",
+    "copy-latex": "Copy LaTeX",
+    "copy-markdown": "Copy Markdown",
+    "missing": "undefined",
+    "conflict": "conflict",
+    "deltaDfa": "The transition function δ: Q × Σ → Q.",
+    "deltaNfa": "The transition function δ: Q × Σ → P(Q).",
+    "deltaEpsilon": "The transition function δ: Q × (Σ ∪ '{'ε'}') → P(Q)."
+  },
+  "palette": {
+    "addState": "Add state",
+    "canvas": "Canvas",
+    "converter": "Open converter",
+    "edit": "Edit",
+    "empty": "No matching command.",
+    "examples": "Open examples",
+    "export": "Export",
+    "exportCsv": "Export transition table as CSV",
+    "exportDot": "Export DOT",
+    "exportJson": "Export JSON",
+    "exportPng": "Export PNG",
+    "exportSvg": "Export SVG",
+    "fit": "Fit diagram",
+    "go": "Go to",
+    "grid": "Toggle grid",
+    "home": "Home",
+    "language": "Switch language",
+    "layout": "Automatic layout",
+    "learn": "Open lessons",
+    "loadExample": "Load {type} example",
+    "minimap": "Toggle minimap",
+    "placeholder": "Type a command…",
+    "playground": "Open practice",
+    "projects": "Open projects",
+    "redo": "Redo",
+    "settings": "Settings",
+    "share": "Copy share link",
+    "shortcuts": "Keyboard shortcuts",
+    "simulator": "Open simulator",
+    "snap": "Toggle snap to grid",
+    "switchType": "Switch to {type}",
+    "theme": "Toggle light or dark theme",
+    "title": "Command palette",
+    "undo": "Undo"
+  },
+  "shortcuts": {
+    "close": "Close",
+    "description": "Canvas shortcuts work in Machine view and pause while you type.",
+    "title": "Keyboard shortcuts",
+    "palette": "Command palette",
+    "save": "Save project",
+    "undo": "Undo",
+    "redo": "Redo",
+    "copy": "Copy selection",
+    "paste": "Paste",
+    "duplicate": "Duplicate selection",
+    "selectAll": "Select all states",
+    "delete": "Delete selection",
+    "cancel": "Cancel or clear selection",
+    "play": "Play or pause",
+    "next": "Next step",
+    "previous": "Previous step",
+    "reset": "Restart simulation",
+    "addState": "Add state",
+    "addTransition": "Add transition between selected states",
+    "fit": "Fit diagram",
+    "accepting": "Toggle accepting",
+    "initial": "Set start state",
+    "rename": "Rename selected state",
+    "help": "Show shortcuts"
+  },
+  "table": {
+    "accepting": "accepting",
+    "addColumn": "Add symbol",
+    "addRow": "Add state",
+    "caption": "Transition table. Rows are states, columns are input symbols.",
+    "cell": "From {state} on {symbol}: {targets}",
+    "copied": "Copied",
+    "copyMarkdown": "Copy Markdown",
+    "exportCsv": "Export CSV",
+    "initial": "start",
+    "legend": "→ start · * accepting · ∅ no destination. Amber cells are missing DFA moves; red cells conflict.",
+    "state": "State"
+  },
+  "examples": {
+    "title": "Example machines",
+    "description": "Ready-to-run DFA, NFA and ε-NFA examples, each with tests that pass and fail.",
+    "all": "All",
+    "group-dfa": "DFA",
+    "group-nfa": "NFA",
+    "group-epsilon-nfa": "ε-NFA",
+    "group-bangla": "Bangla",
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced",
+    "open": "Open in simulator",
+    "convert": "Open in converter",
+    "tests": "Test cases",
+    "input": "Input",
+    "expected": "Expected",
+    "actual": "Actual",
+    "status": "Status",
+    "pass": "Pass",
+    "fail": "Fail",
+    "accepted": "Accepted",
+    "rejected": "Rejected",
+    "explanation": "How it works",
+    "back": "All examples",
+    "filter": "Filter examples",
+    "summary": "{states, number} states · {transitions, number} transitions",
+    "notFound": "Example not found",
+    "items": {
+      "ends-in-1": {
+        "title": "Binary strings ending in 1",
+        "description": "Two states remember the last symbol read.",
+        "explanation": "q₁ means the last symbol was 1. Reading 0 always returns to q₀ and reading 1 always moves to q₁, so the machine accepts exactly when the input ends in 1."
+      },
+      "ends-in-01": {
+        "title": "Binary strings ending in 01",
+        "description": "Track how much of the suffix 01 has been seen.",
+        "explanation": "q₀ has seen nothing useful, q₁ has just read 0, and q₂ has just read 01. A 0 always restarts the match at q₁; a 1 after 0 completes it."
+      },
+      "even-zeros": {
+        "title": "An even number of 0s",
+        "description": "Parity of the 0s read so far.",
+        "explanation": "q₀ means an even count of 0s and q₁ an odd count. Each 0 flips the parity, each 1 leaves it unchanged. The empty string has zero 0s, so it is accepted."
+      },
+      "odd-ones": {
+        "title": "An odd number of 1s",
+        "description": "Parity of the 1s read so far.",
+        "explanation": "Every 1 switches between q₀ (even) and q₁ (odd). 0s loop in place. Only q₁ is accepting."
+      },
+      "contains-101": {
+        "title": "Contains the substring 101",
+        "description": "Partial matches fall back without losing progress.",
+        "explanation": "q₁, q₂ and q₃ mean 1, 10 and 101 have been matched. After 11 the machine stays in q₁ because the second 1 can start a new match. q₃ is a trap: once found, 101 stays found."
+      },
+      "starts-with-0": {
+        "title": "Strings that start with 0",
+        "description": "Only the first symbol decides.",
+        "explanation": "The first symbol sends the machine to an accepting trap q₁ or a rejecting trap q₂. Nothing read afterwards can change the result."
+      },
+      "length-divisible-by-3": {
+        "title": "Length divisible by 3",
+        "description": "Count symbols modulo 3.",
+        "explanation": "Every symbol moves one step around the cycle q₀ → q₁ → q₂ → q₀. The machine ignores which symbol it reads."
+      },
+      "no-consecutive-1s": {
+        "title": "No two consecutive 1s",
+        "description": "Remember whether the last symbol was 1.",
+        "explanation": "q₀ last read 0 (or nothing), q₁ last read 1. A second 1 from q₁ falls into the dead state q₂."
+      },
+      "exactly-two-zeros": {
+        "title": "Exactly two 0s",
+        "description": "Count 0s up to a cutoff.",
+        "explanation": "q₀, q₁ and q₂ count zero, one and two 0s. A third 0 leads to q₃, which can never accept."
+      },
+      "binary-divisible-by-3": {
+        "title": "Binary numbers divisible by 3",
+        "description": "States are remainders.",
+        "explanation": "Reading bit b turns remainder r into (2r + b) mod 3. q₀, q₁ and q₂ are remainders 0, 1 and 2, so the input is a multiple of 3 exactly when the run ends in q₀."
+      },
+      "nfa-ends-in-01": {
+        "title": "NFA: strings ending in 01",
+        "description": "Guess where the suffix starts.",
+        "explanation": "q₀ loops over everything and guesses, on a 0, that the final 01 begins here. Wrong guesses simply die out; one correct guess is enough."
+      },
+      "nfa-contains-ab": {
+        "title": "NFA: contains ab",
+        "description": "Skip ahead, then match ab.",
+        "explanation": "The machine waits in q₀, guesses where ab begins, and stays in the accepting q₂ for the rest of the input."
+      },
+      "nfa-ab-or-ba": {
+        "title": "NFA: contains ab or ba",
+        "description": "Two guesses race in parallel.",
+        "explanation": "From q₀ the machine can start matching ab through q₁ or ba through q₂. Either branch reaching q₃ accepts."
+      },
+      "nfa-third-from-end-1": {
+        "title": "NFA: third symbol from the end is 1",
+        "description": "Small NFA, large DFA.",
+        "explanation": "The NFA guesses which 1 is third from the end and checks that exactly two symbols follow. An equivalent DFA needs 8 states: convert it to see why."
+      },
+      "nfa-starts-or-ends-with-a": {
+        "title": "NFA: starts or ends with a",
+        "description": "Union of two simple languages.",
+        "explanation": "One branch accepts as soon as the first symbol is a and stays in q₁. The other branch loops in q₂ and guesses the final a."
+      },
+      "a-star-b-star": {
+        "title": "ε-NFA: a*b*",
+        "description": "Any a's followed by any b's.",
+        "explanation": "q₀ reads a's, then an ε-transition moves to q₁, which reads b's. Because q₁ is in the ε-closure of q₀, the empty string is accepted."
+      },
+      "a-or-b-star": {
+        "title": "ε-NFA: (a|b)*",
+        "description": "Choose a branch with ε, return after each symbol.",
+        "explanation": "q₀ branches by ε to q₁ for a or q₂ for b, and each branch returns to q₀. The symbol c has no transition, so any string containing c is rejected."
+      },
+      "ab-or-cd": {
+        "title": "ε-NFA: ab | cd",
+        "description": "Thompson-style alternation.",
+        "explanation": "The start state splits by ε into a branch for ab and a branch for cd. Both meet in the single accepting state q₅."
+      },
+      "optional-prefix": {
+        "title": "ε-NFA: a?b+",
+        "description": "An optional a, then one or more b's.",
+        "explanation": "The ε-transition from q₀ to q₁ skips the optional a. q₂ requires at least one b and loops on more."
+      },
+      "empty-string": {
+        "title": "ε-NFA: accepts ε and a",
+        "description": "Empty-string acceptance through ε.",
+        "explanation": "q₁ is accepting and reachable from q₀ by ε, so the empty input is accepted before any symbol is read."
+      },
+      "epsilon-cycle": {
+        "title": "ε-NFA: an ε-cycle",
+        "description": "Closures terminate even with cycles.",
+        "explanation": "q₀, q₁ and q₂ form an ε-cycle. The closure visits each once, so simulation always terminates. The language is one or more a's."
+      },
+      "bangla-ends-in-ka": {
+        "title": "Strings over '{'ক, খ'}' ending in ক",
+        "description": "Bangla symbols work like any other.",
+        "explanation": "q₁ remembers that the last letter was ক. Each খ sends the machine back to q₀."
+      },
+      "bangla-even-ka": {
+        "title": "An even number of ক",
+        "description": "Parity with Bangla letters.",
+        "explanation": "Each ক flips between q₀ and q₁; খ leaves the parity unchanged."
+      },
+      "bangla-binary-ends-in-1": {
+        "title": "Bangla binary strings ending in ১",
+        "description": "Bangla digits stay Bangla digits.",
+        "explanation": "The alphabet is '{'০, ১'}'. Typing 1 instead of ১ is reported as an invalid symbol, never silently converted."
+      },
+      "bangla-contains-kakha": {
+        "title": "Contains the substring কখ",
+        "description": "Substring matching in Bangla.",
+        "explanation": "q₁ has just read ক and q₂ has found কখ. Another ক keeps the partial match in q₁."
+      },
+      "bangla-odd-ones": {
+        "title": "An odd number of ১",
+        "description": "Parity over '{'০, ১'}'.",
+        "explanation": "Every ১ switches the parity; ০ loops. Only q₁, the odd state, accepts."
+      }
+    }
+  },
+  "converter": {
+    "title": "Converter and analysis",
+    "description": "Convert NFAs to DFAs, remove ε-transitions, minimize DFAs, compare languages and combine machines. Every step runs in your browser.",
+    "operation": "Operation",
+    "machine": "Machine",
+    "machineA": "Machine A",
+    "machineB": "Machine B",
+    "current": "Current machine: {name} ({type})",
+    "alphabetNote": "Binary operations use the union of both alphabets. Missing moves go to an implicit rejecting sink.",
+    "run": "Run",
+    "cancel": "Cancel",
+    "running": "Computing in a background worker…",
+    "empty": "Choose an operation and select Run.",
+    "result": "Result",
+    "summary": "{type} · {states, number} states · {transitions, number} transitions",
+    "open": "Open in simulator",
+    "subsets": "Subset mapping",
+    "dfaState": "DFA state",
+    "nfaStates": "{type} states",
+    "walkthrough": "Construction steps",
+    "previous": "Previous step",
+    "next": "Next step",
+    "stepNew": "From {from} on {symbol}, reach {to}. This subset is new.",
+    "stepKnown": "From {from} on {symbol}, reach {to}, which already exists.",
+    "closures": "ε-closures",
+    "closureFormula": "δ′(q, a) = ε-closure(move(ε-closure('{'q'}'), a)). A state accepts if its closure contains an accepting state.",
+    "state": "State",
+    "accepting": "Accepting",
+    "yes": "Yes",
+    "no": "No",
+    "partitions": "Partition refinement",
+    "counts": "{before, number} states before, {after, number} after.",
+    "removed": "Removed unreachable states: {states}",
+    "completed": "Missing transitions were completed with a sink state ∅ first.",
+    "initialPartition": "Start: accepting and non-accepting",
+    "split": "Split by {splitter} on {symbol}:",
+    "finalPartition": "Stable:",
+    "mapping": "Old to new states",
+    "oldState": "Original",
+    "newState": "Minimized",
+    "equivalent": "Equivalent: both machines accept the same language.",
+    "notEquivalent": "Not equivalent.",
+    "alphabet": "Compared over Σ = '{'{symbols}'}'",
+    "counterexample": "Shortest counterexample:",
+    "accepted": "Accepted",
+    "rejected": "Rejected",
+    "included": "L(A) ⊆ L(B): every word A accepts, B accepts too.",
+    "notIncluded": "L(A) ⊄ L(B).",
+    "isEmpty": "The language is empty.",
+    "isFinite": "The language is finite and not empty.",
+    "isInfinite": "The language is infinite.",
+    "shortest": "Shortest accepted word:",
+    "error-limit": "Stopped at the resource limit. The result is inconclusive; try a smaller machine.",
+    "error-determinism": "Minimization needs a deterministic machine with a start state. Convert it to a DFA first.",
+    "error-unknown": "The operation failed for this machine.",
+    "op-subset": "NFA to DFA",
+    "about-subset": "Subset construction builds one DFA state per reachable set of NFA states.",
+    "op-remove-epsilon": "ε-NFA to NFA",
+    "about-remove-epsilon": "Replaces ε-transitions using ε-closures and keeps empty-string acceptance.",
+    "op-epsilon-to-dfa": "ε-NFA to DFA",
+    "about-epsilon-to-dfa": "Subset construction with an ε-closure after every move.",
+    "op-minimize": "Minimize DFA",
+    "about-minimize": "Hopcroft's partition refinement merges equivalent states.",
+    "op-equivalence": "Equivalence",
+    "about-equivalence": "Searches pairs of states for the shortest word the machines disagree on.",
+    "op-inclusion": "Language inclusion",
+    "about-inclusion": "Checks whether every word A accepts is accepted by B.",
+    "op-union": "Union",
+    "about-union": "Accepts words in A or B.",
+    "op-intersection": "Intersection",
+    "about-intersection": "Accepts words in both A and B.",
+    "op-difference": "Difference",
+    "about-difference": "Accepts words in A but not in B.",
+    "op-symmetric-difference": "Symmetric difference",
+    "about-symmetric-difference": "Accepts words in exactly one of A and B.",
+    "op-concatenate": "Concatenation",
+    "about-concatenate": "Accepts xy where A accepts x and B accepts y.",
+    "op-complement": "Complement",
+    "about-complement": "Completes the DFA over Σ and flips accepting states.",
+    "op-star": "Kleene star",
+    "about-star": "Accepts zero or more words of A in sequence.",
+    "op-emptiness": "Emptiness and finiteness",
+    "about-emptiness": "Finds the shortest accepted word and whether the language is infinite."
+  },
+  "lessons": {
+    "title": "Learn",
+    "description": "Fourteen short lessons on finite automata, each with a machine you can run.",
+    "lesson": "Lesson {number, number}",
+    "definition": "Definition",
+    "notation": "Notation",
+    "example": "Try it",
+    "steps": "Step by step",
+    "mistakes": "Common mistakes",
+    "practice": "Practice",
+    "open": "Open in simulator",
+    "previous": "Previous lesson",
+    "next": "Next lesson",
+    "input": "Input",
+    "all": "All lessons",
+    "playground": "Practice problems",
+    "items": {
+      "introduction": {
+        "title": "Introduction to finite automata",
+        "summary": "A finite automaton reads a string one symbol at a time and answers yes or no.",
+        "definition": "A finite automaton is a machine with a finite set of states. It starts in one state, moves between states as it reads input symbols, and accepts the input if it stops in an accepting state.",
+        "steps": [
+          "The machine starts in the start state, marked by an incoming arrow.",
+          "Each symbol of the input causes exactly one move in a DFA.",
+          "After the last symbol, the machine accepts if the current state is drawn with a double circle."
+        ],
+        "mistakes": [
+          "Thinking the machine remembers the whole input. It only remembers which state it is in.",
+          "Accepting as soon as an accepting state is visited. Acceptance is decided only after all input is read."
+        ],
+        "practice": [
+          "Trace 1011 on the example and name every state visited.",
+          "Find a string of length 3 that the example rejects."
+        ]
+      },
+      "alphabets-and-strings": {
+        "title": "Alphabets, symbols and strings",
+        "summary": "Σ is a finite set of symbols; strings are finite sequences over Σ.",
+        "definition": "An alphabet Σ is a finite, non-empty set of symbols. A string over Σ is a finite sequence of symbols from Σ. The empty string ε has length 0. Σ* is the set of all strings over Σ.",
+        "steps": [
+          "Pick an alphabet, such as Σ = '{'0, 1'}' or Σ = '{'ক, খ'}'.",
+          "Form strings by concatenating symbols: 0, 01, 0110.",
+          "Measure length by counting symbols, not characters on the keyboard."
+        ],
+        "mistakes": [
+          "Treating ε as a symbol. It is the string with no symbols.",
+          "Typing 1 when the alphabet contains ১. They are different symbols."
+        ],
+        "practice": [
+          "List every string of length 2 over '{'a, b'}'.",
+          "How many strings of length 3 exist over an alphabet with 2 symbols?"
+        ]
+      },
+      "states-and-transitions": {
+        "title": "States and transitions",
+        "summary": "States are memory; transitions say where to go on each symbol.",
+        "definition": "A state summarizes everything the machine needs to remember about the input read so far. A transition δ(q, a) = p says that in state q, reading a moves the machine to state p.",
+        "steps": [
+          "Decide what each state should remember, such as \"the last symbol was 1\".",
+          "For each state and symbol, draw an arrow to the state that remembers the new situation.",
+          "Mark the start state and the accepting states."
+        ],
+        "mistakes": [
+          "Creating one state per input string. States describe classes of strings.",
+          "Forgetting self-loops for symbols that do not change what the machine remembers."
+        ],
+        "practice": [
+          "Describe in words what each state of the example remembers.",
+          "Add a state that remembers \"the last two symbols were 11\"."
+        ]
+      },
+      "dfa": {
+        "title": "Deterministic finite automata",
+        "summary": "Exactly one move for every state and symbol.",
+        "definition": "A DFA is M = (Q, Σ, δ, q₀, F) where δ: Q × Σ → Q is a total function. Every state has exactly one outgoing transition for every symbol, and there are no ε-transitions.",
+        "steps": [
+          "List the states Q and the alphabet Σ.",
+          "Fill every cell of the transition table with exactly one state.",
+          "Run the input: start in q₀ and apply δ once per symbol."
+        ],
+        "mistakes": [
+          "Leaving a cell empty. In strict mode that is an error; add a sink state instead.",
+          "Giving one state two arrows with the same symbol. That makes the machine nondeterministic."
+        ],
+        "practice": [
+          "Build a DFA for strings that end in 01.",
+          "Build a DFA for strings with an even number of 0s."
+        ]
+      },
+      "nfa": {
+        "title": "Nondeterministic finite automata",
+        "summary": "Many possible moves; accept if any path accepts.",
+        "definition": "An NFA has δ: Q × Σ → P(Q). A state may have zero, one or many moves on a symbol. The NFA accepts a string if at least one computation path ends in an accepting state.",
+        "steps": [
+          "Keep a set of active states instead of a single state.",
+          "On each symbol, replace the set with every state reachable by one move.",
+          "Accept if the final set contains an accepting state."
+        ],
+        "mistakes": [
+          "Rejecting because one branch dies. Only all branches dying means rejection.",
+          "Thinking an NFA recognizes more languages than a DFA. Both recognize exactly the regular languages."
+        ],
+        "practice": [
+          "Trace 1101 on the example and write the active set after each symbol.",
+          "Design an NFA for strings containing ab."
+        ]
+      },
+      "epsilon-nfa": {
+        "title": "ε-NFA",
+        "summary": "Moves that read nothing.",
+        "definition": "An ε-NFA allows transitions labeled ε, with δ: Q × (Σ ∪ '{'ε'}') → P(Q). An ε-transition changes state without consuming input.",
+        "steps": [
+          "Before reading anything, follow every ε-transition from the start state.",
+          "After each symbol, follow ε-transitions again from every new state.",
+          "Accept if an accepting state is active after the last closure."
+        ],
+        "mistakes": [
+          "Forgetting the closure before the first symbol, which hides empty-string acceptance.",
+          "Following ε-cycles forever. A visited set guarantees termination."
+        ],
+        "practice": [
+          "Which states are active before any input in the example?",
+          "Build an ε-NFA for a*b*."
+        ]
+      },
+      "epsilon-closure": {
+        "title": "ε-closure",
+        "summary": "Everything reachable without reading input.",
+        "definition": "The ε-closure of a set S is the smallest set containing S and closed under ε-transitions: if p is in it and δ(p, ε) contains r, then r is in it.",
+        "steps": [
+          "Start a stack with the states in S and mark them visited.",
+          "Pop a state and push every unvisited ε-successor.",
+          "Stop when the stack is empty; the visited set is the closure."
+        ],
+        "mistakes": [
+          "Taking only one ε-step instead of following chains.",
+          "Leaving S out of its own closure."
+        ],
+        "practice": [
+          "Compute ε-closure('{'q₀'}') for the example.",
+          "Show that the closure of a closure is the same set."
+        ]
+      },
+      "transition-tables": {
+        "title": "Transition tables",
+        "summary": "The same machine as a grid.",
+        "definition": "A transition table has one row per state and one column per symbol. Each cell lists δ(q, a). → marks the start state, * marks accepting states and ∅ marks an empty set.",
+        "steps": [
+          "Write one row for each state, marking → and *.",
+          "For a DFA, write exactly one state per cell.",
+          "For an NFA, write a set; for an ε-NFA, add an ε column."
+        ],
+        "mistakes": [
+          "Mixing up rows (sources) and cells (destinations).",
+          "Leaving DFA cells blank instead of filling them with a sink state."
+        ],
+        "practice": [
+          "Write the table of the example by hand, then compare with the simulator's table.",
+          "Edit a cell in the simulator and watch the diagram update."
+        ]
+      },
+      "extended-transition-function": {
+        "title": "The extended transition function",
+        "summary": "δ̂ applies δ to a whole string.",
+        "definition": "For a DFA, δ̂(q, ε) = q and δ̂(q, wa) = δ(δ̂(q, w), a). A string w is accepted when δ̂(q₀, w) ∈ F. For an NFA, δ̂ returns a set of states.",
+        "steps": [
+          "Start with δ̂(q₀, ε) = q₀.",
+          "Extend one symbol at a time using δ.",
+          "Check whether the final state belongs to F."
+        ],
+        "mistakes": [
+          "Applying symbols right to left.",
+          "Forgetting the base case for the empty string."
+        ],
+        "practice": [
+          "Compute δ̂(q₀, 0110) for the example step by step.",
+          "Write the NFA version of δ̂ using unions."
+        ]
+      },
+      "nfa-to-dfa": {
+        "title": "NFA to DFA conversion",
+        "summary": "Each DFA state is a set of NFA states.",
+        "definition": "Subset construction builds a DFA whose states are sets of NFA states. The start state is ε-closure('{'q₀'}'), and the move on a is ε-closure(move(S, a)). A set is accepting if it contains an NFA accepting state.",
+        "steps": [
+          "Create the start subset and put it in a queue.",
+          "For each subset and symbol, compute the target subset and add it if new.",
+          "Stop when no new subsets appear; include ∅ if some move leads nowhere."
+        ],
+        "mistakes": [
+          "Building all 2ⁿ subsets up front instead of only reachable ones.",
+          "Forgetting ε-closure after each move for ε-NFAs."
+        ],
+        "practice": [
+          "Convert the example with the converter and follow each step.",
+          "Why can the DFA need up to 2ⁿ states?"
+        ]
+      },
+      "dfa-minimization": {
+        "title": "DFA minimization",
+        "summary": "Merge states that no string can tell apart.",
+        "definition": "Two states are equivalent if, for every string w, both reach an accepting state or both do not. Hopcroft's algorithm starts with the partition '{'F, Q − F'}' and splits blocks until no symbol separates states in the same block.",
+        "steps": [
+          "Remove unreachable states and complete the DFA with a sink if needed.",
+          "Start with accepting and non-accepting blocks.",
+          "Split a block when its states move into different blocks on some symbol; repeat until stable."
+        ],
+        "mistakes": [
+          "Merging states only because they look similar in the diagram.",
+          "Skipping the completion step for partial DFAs."
+        ],
+        "practice": [
+          "Minimize the example and compare the state counts.",
+          "Show that a minimal DFA is unique up to renaming states."
+        ]
+      },
+      "regular-languages": {
+        "title": "Regular languages",
+        "summary": "The languages finite automata recognize.",
+        "definition": "A language is regular if some DFA recognizes it. DFAs, NFAs, ε-NFAs and regular expressions all describe exactly the same class of languages.",
+        "steps": [
+          "Describe the language in words.",
+          "Build any automaton for it: DFA, NFA or ε-NFA.",
+          "Convert between forms when another form is easier to analyze."
+        ],
+        "mistakes": [
+          "Assuming every language is regular. Balanced parentheses and 0ⁿ1ⁿ are not.",
+          "Confusing a finite language with a finite automaton. Regular languages can be infinite."
+        ],
+        "practice": [
+          "Is the set of binary numbers divisible by 3 regular? Open the example.",
+          "Explain why 0ⁿ1ⁿ needs unbounded memory."
+        ]
+      },
+      "automata-equivalence": {
+        "title": "Automata equivalence",
+        "summary": "Same language, possibly different machines.",
+        "definition": "Two automata are equivalent if they accept exactly the same strings. To decide it, explore pairs of states of both complete DFAs; a reachable pair where one accepts and the other does not gives a counterexample.",
+        "steps": [
+          "Convert both machines to complete DFAs over the same alphabet.",
+          "Search reachable pairs breadth-first from the pair of start states.",
+          "Report the first pair that disagrees; the path to it is a shortest counterexample."
+        ],
+        "mistakes": [
+          "Concluding equivalence after a few passing tests. Tests cannot prove equivalence.",
+          "Comparing over different alphabets without completing both machines."
+        ],
+        "practice": [
+          "Compare the example with its minimized version in the converter.",
+          "Find two different DFAs for the same language."
+        ]
+      },
+      "closure-properties": {
+        "title": "Closure properties",
+        "summary": "Combining regular languages stays regular.",
+        "definition": "Regular languages are closed under union, intersection, complement, difference, concatenation and Kleene star. Each property has a construction: product automata, flipping accepting states of a complete DFA, or ε-transitions.",
+        "steps": [
+          "For union, intersection and difference, run both DFAs in parallel with a product construction.",
+          "For complement, complete the DFA and swap accepting and non-accepting states.",
+          "For concatenation and star, connect machines with ε-transitions."
+        ],
+        "mistakes": [
+          "Complementing an incomplete DFA. Missing moves must go to a sink first.",
+          "Complementing an NFA by flipping its accepting states. Determinize it first."
+        ],
+        "practice": [
+          "Use the converter to intersect two examples and test the result.",
+          "Build the complement of the example and check a few strings."
+        ]
+      }
+    }
+  },
+  "playground": {
+    "title": "Practice",
+    "description": "Build machines for given languages. Answers are checked by exact language equivalence, not just a few tests.",
+    "progress": "{solved, number} of {total, number} solved",
+    "progressLabel": "Practice progress",
+    "reset": "Reset progress",
+    "solved": "Solved",
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced",
+    "start": "Build in simulator",
+    "checkCurrent": "Check current machine",
+    "check": "Check",
+    "currentMachine": "The current machine is {name}.",
+    "samples": "Sample tests",
+    "hints": "Hints",
+    "showHint": "Show a hint ({shown, number}/{total, number})",
+    "showSolution": "Show solution",
+    "hideSolution": "Hide solution",
+    "shouldAccept": "accept",
+    "shouldReject": "reject",
+    "failed": "failed",
+    "hidden": "Hidden tests: {passed, number} of {total, number} match.",
+    "exactNote": "The verdict comes from an exact equivalence check against a reference machine.",
+    "result-correct": "Correct: your machine accepts exactly the required language.",
+    "result-wrong": "Not yet: the languages differ.",
+    "result-invalid": "Fix the validation errors in your machine first.",
+    "result-alphabet": "Use only the problem's alphabet.",
+    "result-limit": "The check stopped at its resource limit. Try a smaller machine.",
+    "counterAccept": "Your machine rejects {word}, but it should accept it.",
+    "counterReject": "Your machine accepts {word}, but it should reject it.",
+    "allProblems": "All problems",
+    "exit": "Leave practice",
+    "items": {
+      "ends-in-01": {
+        "title": "Ends in 01",
+        "statement": "Build a DFA over '{'0, 1'}' that accepts exactly the strings ending in 01.",
+        "hints": [
+          "Three states are enough: nothing useful, just read 0, just read 01.",
+          "After reading 0 you are always in the \"just read 0\" state, wherever you came from."
+        ],
+        "solution": "Use states for the longest suffix that matches a prefix of 01. Reading 0 always goes to q₁; reading 1 from q₁ goes to the accepting q₂; any other 1 goes to q₀."
+      },
+      "even-zeros": {
+        "title": "Even number of 0s",
+        "statement": "Build a DFA over '{'0, 1'}' that accepts strings with an even number of 0s.",
+        "hints": [
+          "Two states track parity.",
+          "The empty string has zero 0s, so the start state must be accepting."
+        ],
+        "solution": "One state for even and one for odd. 0 swaps them; 1 loops. The even state is both the start state and the only accepting state."
+      },
+      "odd-ones": {
+        "title": "Odd number of 1s",
+        "statement": "Build a DFA over '{'0, 1'}' that accepts strings with an odd number of 1s.",
+        "hints": [
+          "This is a parity machine like the even-0s problem.",
+          "Which state should be accepting this time?"
+        ],
+        "solution": "Track the parity of 1s. 1 swaps between even and odd; 0 loops. Only the odd state accepts."
+      },
+      "contains-101": {
+        "title": "Contains 101",
+        "statement": "Build a DFA over '{'0, 1'}' that accepts strings containing 101 as a substring.",
+        "hints": [
+          "Use one state per prefix of 101 matched so far.",
+          "After matching 10, reading 0 loses all progress, but after 1, reading 1 keeps a partial match."
+        ],
+        "solution": "States q₀–q₃ record that ε, 1, 10 and 101 have been matched. Once 101 is found, q₃ loops on everything."
+      },
+      "no-consecutive-1s": {
+        "title": "No consecutive 1s",
+        "statement": "Build a DFA over '{'0, 1'}' that rejects every string containing 11.",
+        "hints": [
+          "Remember whether the last symbol was 1.",
+          "A dead state handles everything after 11."
+        ],
+        "solution": "Two accepting states for \"last was 0\" and \"last was 1\", plus a dead state reached by reading 1 after 1."
+      },
+      "binary-divisible-by-3": {
+        "title": "Divisible by 3",
+        "statement": "Build a DFA that accepts binary numbers divisible by 3, reading the most significant bit first.",
+        "hints": [
+          "Use the remainder modulo 3 as the state.",
+          "Reading bit b turns remainder r into (2r + b) mod 3.",
+          "Is the empty string a multiple of 3 here? The reference treats it as 0."
+        ],
+        "solution": "Three states for remainders 0, 1 and 2, with δ(r, b) = (2r + b) mod 3. Remainder 0 is the start state and the accepting state."
+      },
+      "third-from-end": {
+        "title": "Third from the end is 1",
+        "statement": "Build an NFA over '{'0, 1'}' that accepts strings whose third symbol from the end is 1.",
+        "hints": [
+          "Loop in the start state, then guess the important 1.",
+          "After the guess, exactly two more symbols must follow."
+        ],
+        "solution": "q₀ loops on 0 and 1 and moves to q₁ on 1. Then q₁ → q₂ → q₃ on any symbol, with q₃ accepting."
+      },
+      "a-star-b-star": {
+        "title": "a*b*",
+        "statement": "Build an ε-NFA over '{'a, b'}' for any number of a's followed by any number of b's.",
+        "hints": [
+          "Use one state that loops on a and one that loops on b.",
+          "Connect them with an ε-transition so either part can be empty."
+        ],
+        "solution": "q₀ loops on a, an ε-transition goes to q₁, and q₁ loops on b. q₁ is accepting, so ε is accepted through the closure."
+      }
+    }
+  },
+  "projects": {
+    "title": "Projects",
+    "description": "Machines saved in this browser. Nothing is uploaded.",
+    "search": "Search projects",
+    "new": "New project",
+    "untitled": "Untitled machine",
+    "backup": "Export backup",
+    "deleteAll": "Delete all",
+    "deleteAllTitle": "Delete every project?",
+    "deleteAllDescription": "This permanently removes {count, number} projects from this browser. Export a backup first if you need them.",
+    "cancel": "Cancel",
+    "loading": "Loading projects…",
+    "empty": "No saved projects yet. Machines you edit in the simulator are saved here automatically.",
+    "noMatch": "No project matches your search.",
+    "rename": "Rename",
+    "favorite": "Add to favorites",
+    "unfavorite": "Remove from favorites",
+    "summary": "{type} · {states, number} states · {transitions, number} transitions",
+    "updated": "updated {time}",
+    "open": "Open",
+    "duplicate": "Duplicate",
+    "copySuffix": "copy",
+    "delete": "Delete",
+    "deleteTitle": "Delete {name}?",
+    "deleteDescription": "This permanently removes the project from this browser.",
+    "storageError": "Browser storage is unavailable or full. Export your machines as JSON to keep them.",
+    "privacy": "Projects stay in this browser's IndexedDB. Clearing site data removes them."
+  },
+  "about": {
+    "title": "About Finit",
+    "description": "A bilingual finite automata simulator for Theory of Computation students.",
+    "privacyTitle": "Privacy",
+    "privacy": "Every simulation, conversion and check runs in your browser. Machines and inputs are never uploaded, there is no account, and projects are stored only in this browser.",
+    "featuresTitle": "What you can do",
+    "features": [
+      "Draw DFA, NFA and ε-NFA machines and step through any input.",
+      "See validation messages with fixes you can preview and undo.",
+      "Convert, minimize and compare machines with step-by-step walkthroughs.",
+      "Learn with fourteen lessons and practice problems in English or Bangla."
+    ],
+    "author": "Made by {name}.",
+    "source": "Source code"
   }
 }

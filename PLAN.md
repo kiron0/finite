@@ -729,48 +729,48 @@ Use `@xyflow/react` with custom nodes and edges.
 
 ### State Operations
 
-- [ ] Add state by double-clicking empty canvas.
-- [ ] Add state using a toolbar button.
-- [ ] Generate default labels such as q0, q1, q2.
-- [ ] Drag and reposition states.
-- [ ] Rename a state inline.
-- [ ] Set or change the initial state.
-- [ ] Toggle accepting status.
-- [ ] Duplicate a state.
-- [ ] Delete a state with its connected transitions.
-- [ ] Select multiple states.
-- [ ] Align and distribute selected states.
-- [ ] Apply automatic layout.
+- [x] Add state by double-clicking empty canvas.
+- [x] Add state using a toolbar button.
+- [x] Generate default labels such as q0, q1, q2.
+- [x] Drag and reposition states.
+- [x] Rename a state inline.
+- [x] Set or change the initial state.
+- [x] Toggle accepting status.
+- [x] Duplicate a state.
+- [x] Delete a state with its connected transitions.
+- [x] Select multiple states.
+- [x] Align and distribute selected states.
+- [x] Apply automatic layout.
 
 ### Transition Operations
 
-- [ ] Drag from one state to another.
-- [ ] Create self-loops.
-- [ ] Create bidirectional transitions.
-- [ ] Add multiple symbols between states.
-- [ ] Support ε-transitions in ε-NFA mode.
-- [ ] Edit transition labels.
-- [ ] Delete individual transition symbols.
-- [ ] Group equivalent visual edges.
-- [ ] Prevent overlapping reverse-direction edges.
-- [ ] Highlight active transitions during simulation.
-- [ ] Display validation errors directly on edges.
+- [x] Drag from one state to another.
+- [x] Create self-loops.
+- [x] Create bidirectional transitions.
+- [x] Add multiple symbols between states.
+- [x] Support ε-transitions in ε-NFA mode.
+- [x] Edit transition labels.
+- [x] Delete individual transition symbols.
+- [x] Group equivalent visual edges.
+- [x] Prevent overlapping reverse-direction edges.
+- [x] Highlight active transitions during simulation.
+- [x] Display validation errors directly on edges.
 
 ### Canvas Features
 
-- [ ] Pan and zoom.
-- [ ] Zoom to fit.
-- [ ] Reset viewport.
-- [ ] Snap to grid.
-- [ ] Toggle grid.
-- [ ] Toggle minimap.
-- [ ] Lock canvas.
-- [ ] Fullscreen mode.
-- [ ] Undo and redo.
-- [ ] Copy and paste selected states.
-- [ ] Context menu.
-- [ ] Automatic layout.
-- [ ] Export diagram.
+- [x] Pan and zoom.
+- [x] Zoom to fit.
+- [x] Reset viewport.
+- [x] Snap to grid.
+- [x] Toggle grid.
+- [x] Toggle minimap.
+- [x] Lock canvas.
+- [x] Fullscreen mode.
+- [x] Undo and redo.
+- [x] Copy and paste selected states.
+- [x] Context menu.
+- [x] Automatic layout.
+- [x] Export diagram.
 
 ### Visual Representation
 
@@ -1233,17 +1233,17 @@ Indicators:
 
 Features:
 
-- [ ] Edit transition destinations.
-- [ ] Add and remove states.
-- [ ] Add and remove alphabet symbols.
-- [ ] Select multiple destinations for NFA.
-- [ ] Show ε column for ε-NFA.
-- [ ] Highlight missing DFA transitions.
-- [ ] Highlight deterministic conflicts.
-- [ ] Highlight active simulation cells.
-- [ ] Copy as Markdown.
-- [ ] Export as CSV.
-- [ ] Navigate using the keyboard.
+- [x] Edit transition destinations.
+- [x] Add and remove states.
+- [x] Add and remove alphabet symbols.
+- [x] Select multiple destinations for NFA.
+- [x] Show ε column for ε-NFA.
+- [x] Highlight missing DFA transitions.
+- [x] Highlight deterministic conflicts.
+- [x] Highlight active simulation cells.
+- [x] Copy as Markdown.
+- [x] Export as CSV.
+- [x] Navigate using the keyboard.
 
 Changes made through the table must immediately update the canvas,
 validation panel, and formal definition.
@@ -1430,56 +1430,65 @@ Metadata
     "save": "সংরক্ষণ করুন",
     "cancel": "বাতিল করুন",
     "delete": "মুছে ফেলুন",
-    "reset": "রিসেট করুন"
+    "reset": "আগের মতো করুন"
   },
   "Simulator": {
-    "title": "ফাইনাইট অটোমাটা সিমুলেটর",
-    "addState": "স্টেট যোগ করুন",
-    "addTransition": "ট্রানজিশন যোগ করুন",
-    "initialState": "প্রারম্ভিক স্টেট",
-    "acceptingState": "গ্রহণকারী স্টেট",
+    "title": "সসীম অটোমাটা সিমুলেটর",
+    "addState": "অবস্থা যোগ করুন",
+    "addTransition": "স্থানান্তর যোগ করুন",
+    "initialState": "শুরুর অবস্থা",
+    "acceptingState": "গ্রহণকারী অবস্থা",
     "alphabet": "ইনপুট বর্ণমালা",
     "run": "সিমুলেশন চালান"
   },
   "Simulation": {
     "accepted": "গৃহীত",
-    "rejected": "প্রত্যাখ্যাত",
-    "currentState": "বর্তমান স্টেট",
+    "rejected": "বর্জিত",
+    "currentState": "বর্তমান অবস্থা",
     "remainingInput": "অবশিষ্ট ইনপুট",
     "emptyString": "খালি স্ট্রিং"
   },
   "Validation": {
-    "missingInitialState": "কোনো প্রারম্ভিক স্টেট নির্বাচন করা হয়নি।",
-    "duplicateState": "{state} নামে একটি স্টেট ইতিমধ্যে রয়েছে।",
+    "missingInitialState": "কোনো শুরুর অবস্থা বেছে নেওয়া হয়নি।",
+    "duplicateState": "{state} নামে একটি অবস্থা আগেই আছে।",
     "invalidSymbol": "{symbol} প্রতীকটি ইনপুট বর্ণমালায় নেই।",
-    "missingTransition": "{state} স্টেটে {symbol} ইনপুটের জন্য কোনো ট্রানজিশন নেই।",
-    "dfaConflict": "{state} স্টেটে {symbol} ইনপুটের জন্য একাধিক গন্তব্য রয়েছে।",
-    "unreachableState": "প্রারম্ভিক স্টেট থেকে {state} স্টেটে পৌঁছানো যায় না।"
+    "missingTransition": "{state} থেকে {symbol}-এর জন্য কোনো স্থানান্তর নেই।",
+    "dfaConflict": "{state} থেকে {symbol}-এর জন্য একাধিক গন্তব্য আছে।",
+    "unreachableState": "শুরুর অবস্থা থেকে {state}-এ পৌঁছানো যায় না।"
   }
 }
 ```
 
 ### Terminology Guidelines
 
-Use familiar Bangla computer science terminology.
+Use native Bangla terms. Keep an English loanword only where it is the
+established word and no clear Bangla term exists (ইনপুট, স্ট্রিং, টোকেন,
+সিমুলেটর, সিমুলেশন). Keep the brand name Finit in Latin script.
 
 | English | Bangla |
 | --- | --- |
-| State | স্টেট |
-| Initial State | প্রারম্ভিক স্টেট |
-| Accepting State | গ্রহণকারী স্টেট |
-| Transition | ট্রানজিশন |
-| Transition Function | ট্রানজিশন ফাংশন |
-| Alphabet | ইনপুট বর্ণমালা |
+| State | অবস্থা |
+| Start State | শুরুর অবস্থা |
+| Accepting State | গ্রহণকারী অবস্থা |
+| Transition | স্থানান্তর |
+| Transition Function | স্থানান্তর ফাংশন |
+| Transition Table | স্থানান্তর সারণি |
+| Alphabet | বর্ণমালা |
+| Symbol | প্রতীক |
 | Input String | ইনপুট স্ট্রিং |
 | Empty String | খালি স্ট্রিং |
 | Accepted | গৃহীত |
-| Rejected | প্রত্যাখ্যাত |
+| Rejected | বর্জিত |
 | Simulation | সিমুলেশন |
-| Validation | যাচাইকরণ |
-| Unreachable State | অপ্রাপ্য স্টেট |
+| Validation | যাচাই |
+| Unreachable State | পৌঁছানো যায় না এমন অবস্থা |
+| Project | প্রকল্প |
+| Double circle | জোড়া বৃত্ত |
 | Deterministic | নির্ধারণবাদী |
 | Nondeterministic | অনির্ধারণবাদী |
+
+Write state names and input symbols exactly as the user typed them
+(q₀, 0, 1). Use Bangla digits only for counts and numbers in prose.
 
 Keep standard abbreviations DFA, NFA, ε-NFA, and mathematical
 notation unchanged.
@@ -2112,54 +2121,54 @@ Test all algorithmic and validation modules independently.
 
 #### DFA
 
-- [ ] Accept valid strings.
-- [ ] Reject invalid-language strings.
-- [ ] Accept empty input when the initial state is accepting.
-- [ ] Reject empty input when the initial state is non-accepting.
-- [ ] Detect missing transitions.
-- [ ] Detect conflicting transitions.
-- [ ] Detect ε-transitions.
-- [ ] Verify partial DFA behavior.
+- [x] Accept valid strings.
+- [x] Reject invalid-language strings.
+- [x] Accept empty input when the initial state is accepting.
+- [x] Reject empty input when the initial state is non-accepting.
+- [x] Detect missing transitions.
+- [x] Detect conflicting transitions.
+- [x] Detect ε-transitions.
+- [x] Verify partial DFA behavior.
 
 #### NFA
 
-- [ ] Support multiple destinations.
-- [ ] Accept when at least one path accepts.
-- [ ] Reject when all paths fail.
-- [ ] Handle missing transitions.
-- [ ] Deduplicate active states.
+- [x] Support multiple destinations.
+- [x] Accept when at least one path accepts.
+- [x] Reject when all paths fail.
+- [x] Handle missing transitions.
+- [x] Deduplicate active states.
 
 #### ε-NFA
 
-- [ ] Compute initial ε-closure.
-- [ ] Compute ε-closure after transitions.
-- [ ] Handle ε self-loops.
-- [ ] Handle ε-cycles.
-- [ ] Accept empty input through ε-transitions.
-- [ ] Avoid infinite traversal.
+- [x] Compute initial ε-closure.
+- [x] Compute ε-closure after transitions.
+- [x] Handle ε self-loops.
+- [x] Handle ε-cycles.
+- [x] Accept empty input through ε-transitions.
+- [x] Avoid infinite traversal.
 
 #### Validation
 
-- [ ] Duplicate state IDs.
-- [ ] Duplicate state labels.
-- [ ] Missing initial state.
-- [ ] Invalid transition references.
-- [ ] Invalid symbols.
-- [ ] Unreachable states.
-- [ ] Nonproductive states.
-- [ ] Empty accepting set.
-- [ ] Incomplete DFA.
-- [ ] Conflicting DFA transitions.
+- [x] Duplicate state IDs.
+- [x] Duplicate state labels.
+- [x] Missing initial state.
+- [x] Invalid transition references.
+- [x] Invalid symbols.
+- [x] Unreachable states.
+- [x] Nonproductive states.
+- [x] Empty accepting set.
+- [x] Incomplete DFA.
+- [x] Conflicting DFA transitions.
 
 #### Internationalization
 
-- [ ] English and Bangla key parity.
-- [ ] Interpolation parameter parity.
-- [ ] Bangla input symbols.
-- [ ] Bangla digits.
-- [ ] Combining characters.
-- [ ] Language switching during simulation.
-- [ ] Language switching with unsaved changes.
+- [x] English and Bangla key parity.
+- [x] Interpolation parameter parity.
+- [x] Bangla input symbols.
+- [x] Bangla digits.
+- [x] Combining characters.
+- [x] Language switching during simulation.
+- [x] Language switching with unsaved changes.
 
 ### Property-Based Testing
 
@@ -2184,20 +2193,20 @@ applicable.
 
 Use Playwright.
 
-- [ ] Create a DFA from scratch.
-- [ ] Create an NFA from scratch.
-- [ ] Add and remove transitions.
-- [ ] Fix a DFA conflict.
-- [ ] Run step-by-step simulation.
-- [ ] Perform batch testing.
-- [ ] Convert an NFA to a DFA.
-- [ ] Minimize a DFA.
-- [ ] Save and reload a project.
-- [ ] Import and export JSON.
-- [ ] Switch between English and Bangla.
-- [ ] Switch themes.
-- [ ] Use the mobile editor.
-- [ ] Complete the workflow using keyboard controls.
+- [x] Create a DFA from scratch.
+- [x] Create an NFA from scratch.
+- [x] Add and remove transitions.
+- [x] Fix a DFA conflict.
+- [x] Run step-by-step simulation.
+- [x] Perform batch testing.
+- [x] Convert an NFA to a DFA.
+- [x] Minimize a DFA.
+- [x] Save and reload a project.
+- [x] Import and export JSON.
+- [x] Switch between English and Bangla.
+- [x] Switch themes.
+- [x] Use the mobile editor.
+- [x] Complete the workflow using keyboard controls.
 
 ### Coverage Targets
 
@@ -2285,8 +2294,8 @@ Deliverable: A tested simulation engine independent of the UI.
 - [x] Implement transition validation.
 - [x] Implement determinism validation.
 - [x] Implement completeness validation.
-- [ ] Implement reachability analysis.
-- [ ] Implement input validation.
+- [x] Implement reachability analysis.
+- [x] Implement input validation.
 - [x] Implement repair actions.
 - [x] Translate every diagnostic.
 - [x] Add validation test fixtures.
@@ -2304,7 +2313,7 @@ Deliverable: A bilingual validation engine with actionable diagnostics.
 - [x] Implement state and transition editing.
 - [x] Implement alphabet editing.
 - [x] Implement history.
-- [ ] Implement keyboard shortcuts.
+- [x] Implement keyboard shortcuts.
 - [x] Connect live validation.
 - [x] Implement mobile editing.
 
@@ -2321,63 +2330,65 @@ Deliverable: A functional visual automata editor.
 - [x] Implement execution history.
 - [x] Implement result explanations.
 - [x] Implement batch testing.
-- [ ] Implement NFA computation tree.
+- [x] Implement NFA computation tree.
 
 Deliverable: Complete interactive DFA, NFA, and ε-NFA simulation.
 
 ### Phase 6 — Tables and Persistence
 
-- [ ] Implement editable transition table.
-- [ ] Implement formal definition panel.
-- [ ] Implement IndexedDB persistence.
-- [ ] Implement auto-save.
-- [ ] Implement project management.
+- [x] Implement editable transition table.
+- [x] Implement formal definition panel.
+- [x] Implement IndexedDB persistence.
+- [x] Implement auto-save.
+- [x] Implement project management.
 - [x] Implement JSON import and export.
-- [ ] Implement image export.
-- [ ] Implement CSV and Markdown export.
-- [ ] Implement shareable snapshots.
+- [x] Implement image export.
+- [x] Implement CSV and Markdown export.
+- [x] Implement shareable snapshots.
 
 Deliverable: A usable first public release.
 
 ### Phase 7 — Conversion and Analysis
 
-- [ ] Implement subset construction.
-- [ ] Implement ε-transition removal.
-- [ ] Implement DFA minimization.
-- [ ] Implement language equivalence.
-- [ ] Implement shortest counterexamples.
-- [ ] Implement language operations.
-- [ ] Implement algorithm walkthroughs.
-- [ ] Add Web Worker execution.
-- [ ] Add property-based tests.
+- [x] Implement subset construction.
+- [x] Implement ε-transition removal.
+- [x] Implement DFA minimization.
+- [x] Implement language equivalence.
+- [x] Implement shortest counterexamples.
+- [x] Implement language operations.
+- [x] Implement algorithm walkthroughs.
+- [x] Add Web Worker execution.
+- [x] Add property-based tests.
 
 Deliverable: Advanced automata analysis and conversion tools.
 
 ### Phase 8 — Educational Platform
 
 - [x] Build the homepage.
-- [ ] Create bilingual examples.
-- [ ] Create interactive lessons.
-- [ ] Build the practice playground.
-- [ ] Implement solution verification.
-- [ ] Add hints and explanations.
-- [ ] Implement learning progress.
-- [ ] Review Bangla terminology.
+- [x] Create bilingual examples.
+- [x] Create interactive lessons.
+- [x] Build the practice playground.
+- [x] Implement solution verification.
+- [x] Add hints and explanations.
+- [x] Implement learning progress.
+- [x] Review Bangla terminology.
 
 Deliverable: A bilingual Theory of Computation learning platform.
 
 ### Phase 9 — Production Readiness
 
-- [ ] Perform accessibility testing.
+- [x] Perform accessibility testing.
 - [ ] Perform cross-browser testing.
-- [ ] Benchmark large machines.
-- [ ] Verify computational resource limits.
-- [ ] Test storage failure recovery.
-- [ ] Review import and export handling.
-- [ ] Complete SEO configuration.
-- [ ] Complete documentation.
-- [ ] Run production build.
+- [x] Benchmark large machines.
+- [x] Verify computational resource limits.
+- [x] Test storage failure recovery.
+- [x] Review import and export handling.
+- [x] Complete SEO configuration.
+- [x] Complete documentation.
+- [x] Run production build.
 - [ ] Deploy to Vercel.
+
+Open items: cross-browser runs need Firefox and WebKit installed for Playwright (only Chrome was available), and deployment needs explicit authorization. Design decisions are recorded in [docs/architecture.md](docs/architecture.md).
 
 ---
 
@@ -2433,20 +2444,20 @@ Deliverable: A bilingual Theory of Computation learning platform.
 
 A feature is complete when:
 
-- [ ] It follows the established project structure.
-- [ ] It passes strict TypeScript checking.
-- [ ] It passes ESLint.
-- [ ] It follows Prettier formatting.
-- [ ] It includes relevant automated tests.
-- [ ] It supports English and Bangla.
-- [ ] It supports dark and light themes.
-- [ ] It is keyboard accessible.
-- [ ] It handles empty and invalid data.
-- [ ] It handles relevant mathematical edge cases.
-- [ ] It works on supported screen sizes.
-- [ ] It does not introduce unnecessary network requests.
-- [ ] It preserves existing user data.
-- [ ] It passes the production build.
+- [x] It follows the established project structure.
+- [x] It passes strict TypeScript checking.
+- [x] It passes ESLint.
+- [x] It follows Prettier formatting.
+- [x] It includes relevant automated tests.
+- [x] It supports English and Bangla.
+- [x] It supports dark and light themes.
+- [x] It is keyboard accessible.
+- [x] It handles empty and invalid data.
+- [x] It handles relevant mathematical edge cases.
+- [x] It works on supported screen sizes.
+- [x] It does not introduce unnecessary network requests.
+- [x] It preserves existing user data.
+- [x] It passes the production build.
 
 ---
 

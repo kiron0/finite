@@ -1,0 +1,67 @@
+"use client"
+
+import { CheckResult } from "@/components/playground/check-result"
+import { Button } from "@/components/ui/button"
+import { findProblem } from "@/data/problems"
+import { Link } from "@/i18n/navigation"
+import { verifySolution } from "@/lib/automata/verify"
+import { useEditorStore } from "@/stores/editor-store"
+import { useMachineStore } from "@/stores/machine-store"
+import { usePreferences } from "@/stores/preferences-store"
+import { GraduationCap, X } from "lucide-react"
+import { useTranslations } from "next-intl"
+import { useState } from "react"
+
+export function PracticeBanner() {
+  const t = useTranslations("playground")
+  const id = useEditorStore((state) => state.practiceId)
+  const setPractice = useEditorStore((state) => state.setPractice)
+  const solve = usePreferences((state) => state.solve)
+  const [result, setResult] = useState<ReturnType<
+    typeof verifySolution
+  > | null>(null)
+  const problem = findProblem(id)
+  if (!problem) return null
+  return (
+    <div className="space-y-2 border-b bg-highlight/50 px-4 py-3 text-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        <GraduationCap className="size-4 text-accent" aria-hidden="true" />
+        <p className="min-w-0 flex-1">
+          <span className="font-medium">
+            {t(`items.${problem.id}.title`)}:{" "}
+          </span>
+          <span className="text-secondary">
+            {t(`items.${problem.id}.statement`)}
+          </span>
+        </p>
+        <Button
+          size="sm"
+          variant="default"
+          onClick={() => {
+            const outcome = verifySolution(
+              useMachineStore.getState().machine,
+              problem,
+            )
+            setResult(outcome)
+            if (outcome.status === "correct") solve(problem.id)
+          }}
+        >
+          {t("check")}
+        </Button>
+        <Button size="sm" variant="ghost" asChild>
+          <Link href="/playground">{t("allProblems")}</Link>
+        </Button>
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          aria-label={t("exit")}
+          title={t("exit")}
+          onClick={() => setPractice(null)}
+        >
+          <X />
+        </Button>
+      </div>
+      {result && <CheckResult result={result} hidden={problem.hidden.length} />}
+    </div>
+  )
+}

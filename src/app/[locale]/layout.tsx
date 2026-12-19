@@ -5,6 +5,8 @@ import "@fontsource-variable/hubot-sans"
 import "@fontsource-variable/jetbrains-mono"
 import "@fontsource-variable/noto-sans-bengali"
 import "@/styles/globals.css"
+import { Config } from "@/config"
+import { pageMetadata } from "@/config/metadata"
 import { routing } from "@/i18n/routing"
 import { Providers } from "@/providers"
 import type { Metadata } from "next"
@@ -23,22 +25,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   if (!hasLocale(routing.locales, locale)) notFound()
   const t = await getTranslations({ locale, namespace: "home" })
-  const description = t("description")
-  const base =
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    (process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : "http://localhost:3000")
-  const image = {
-    url: "/og.png",
-    width: 1200,
-    height: 630,
-    alt: t("socialImageAlt"),
-  }
+  const base = await pageMetadata(locale, "/", Config.title, t("description"))
   return {
-    title: "Finit",
-    description,
-    metadataBase: new URL(base),
+    ...base,
+    applicationName: Config.title,
+    authors: [{ name: Config.author.name, url: Config.author.url }],
     icons: {
       icon: [
         { url: "/favicon.ico", sizes: "any" },
@@ -46,17 +37,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ],
     },
     openGraph: {
-      type: "website",
-      siteName: "Finit",
-      title: "Finit",
-      description,
-      images: [image],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: "Finit",
-      description,
-      images: [image],
+      ...base.openGraph,
+      images: [
+        { url: "/og.png", width: 1200, height: 630, alt: t("socialImageAlt") },
+      ],
     },
   }
 }

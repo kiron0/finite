@@ -1,8 +1,15 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { Link, usePathname } from "@/i18n/navigation"
-import { Moon, Sun } from "lucide-react"
+import { rememberLocale } from "@/utils/locale"
+import { Menu, Moon, Sun } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { useTheme } from "next-themes"
 
@@ -50,6 +57,7 @@ export function Settings() {
           locale={target}
           lang={target}
           aria-label={t("switchLanguage")}
+          onClick={() => rememberLocale(target)}
         >
           {target === "bn" ? "বাংলা" : "English"}
         </Link>
@@ -74,24 +82,59 @@ export function Settings() {
   )
 }
 
+const links = [
+  ["/examples", "examples"],
+  ["/learn", "learn"],
+  ["/converter", "converter"],
+  ["/playground", "playground"],
+  ["/projects", "projects"],
+] as const
+
 export function Header() {
   const t = useTranslations("header")
+  const pathname = usePathname()
   return (
     <header className="home-width flex h-14 items-center gap-2 sm:gap-4">
       <Brand />
       <nav
-        className="ms-5 hidden gap-6 text-sm text-secondary sm:flex"
+        className="ms-4 hidden gap-5 text-sm text-secondary md:flex"
         aria-label={t("navigation")}
       >
-        <a href="#example" className="hover:text-foreground">
-          {t("example")}
-        </a>
-        <a href="#guide" className="hover:text-foreground">
-          {t("guide")}
-        </a>
+        {links.map(([href, key]) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={pathname.startsWith(href) ? "page" : undefined}
+            className="hover:text-foreground aria-[current=page]:text-foreground"
+          >
+            {t(key)}
+          </Link>
+        ))}
       </nav>
-      <div className="ms-auto">
+      <div className="ms-auto flex items-center gap-1">
         <Settings />
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="md:hidden"
+              aria-label={t("menu")}
+            >
+              <Menu />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem asChild>
+              <Link href="/simulator">{t("open")}</Link>
+            </DropdownMenuItem>
+            {links.map(([href, key]) => (
+              <DropdownMenuItem key={href} asChild>
+                <Link href={href}>{t(key)}</Link>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
       <Button
         variant="default"

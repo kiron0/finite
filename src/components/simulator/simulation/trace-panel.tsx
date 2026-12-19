@@ -8,6 +8,7 @@ import type { SimulationResult } from "@/types/simulation"
 import { useTranslations } from "next-intl"
 import { useMemo } from "react"
 import { PanelSection } from "../panel"
+import { ComputationTree } from "./computation-tree"
 
 type Props = {
   machine: Automaton
@@ -195,46 +196,7 @@ export function TraceSections({
       </PanelSection>
       {tree && (
         <PanelSection title={t("tree")}>
-          <p className="pb-2 text-xs text-secondary">
-            {t(tree.truncated ? "truncated" : "treeAbout")}
-          </p>
-          <ol className="max-h-56 overflow-auto rounded-lg border bg-surface text-sm">
-            {tree.nodes.slice(0, 160).map((node, index) => (
-              <li
-                key={index}
-                className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-b py-1.5 pe-3 last:border-b-0"
-                style={{
-                  paddingInlineStart: 12 + Math.min(node.depth, 6) * 12,
-                }}
-              >
-                <span className="font-mono text-xs text-secondary tabular-nums">
-                  {index + 1}
-                  {node.parent !== null ? ` ← ${node.parent + 1}` : ""}
-                </span>
-                <span className="font-mono break-all">
-                  {labels.get(node.state) ?? node.state}
-                </span>
-                {node.parent !== null && (
-                  <span className="font-mono text-secondary">
-                    {node.symbol ?? "ε"}
-                  </span>
-                )}
-                <span
-                  className={cn(
-                    "ms-auto text-xs",
-                    node.status === "accepting"
-                      ? "text-accent"
-                      : "text-secondary",
-                  )}
-                >
-                  {t(node.status)}
-                </span>
-              </li>
-            ))}
-          </ol>
-          {tree.nodes.length > 160 && (
-            <p className="mt-2 text-xs text-secondary">{t("treePreview")}</p>
-          )}
+          <ComputationTree tree={tree} labels={labels} />
         </PanelSection>
       )}
     </>

@@ -1,0 +1,68 @@
+"use client"
+
+import { Canvas } from "@/components/simulator/canvas"
+import { library, type AutomataExample } from "@/data/examples/library"
+import { Link } from "@/i18n/navigation"
+import { useTranslations } from "next-intl"
+import { useState } from "react"
+
+const groups = ["all", "dfa", "nfa", "epsilon-nfa", "bangla"] as const
+
+export function ExampleList() {
+  const t = useTranslations("examples")
+  const [group, setGroup] = useState<(typeof groups)[number]>("all")
+  const shown = library.filter(
+    (example) => group === "all" || example.group === group,
+  )
+  return (
+    <div className="space-y-6">
+      <div role="group" aria-label={t("filter")} className="segment w-fit">
+        {groups.map((value) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={group === value}
+            onClick={() => setGroup(value)}
+          >
+            {value === "all" ? t("all") : t(`group-${value}`)}
+          </button>
+        ))}
+      </div>
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {shown.map((example) => (
+          <ExampleCard key={example.slug} example={example} />
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function ExampleCard({ example }: { example: AutomataExample }) {
+  const t = useTranslations("examples")
+  return (
+    <li className="group relative overflow-hidden rounded-xl border bg-surface transition-colors hover:border-input">
+      <div className="pointer-events-none h-36 border-b">
+        <Canvas machine={example.machine} preview />
+      </div>
+      <div className="space-y-1.5 p-4">
+        <div className="flex items-center gap-2 text-xs text-secondary">
+          <span className="rounded bg-muted px-1.5 py-0.5 font-mono">
+            {example.type === "epsilon-nfa"
+              ? "ε-NFA"
+              : example.type.toUpperCase()}
+          </span>
+          <span>{t(example.difficulty)}</span>
+        </div>
+        <h2 className="font-medium">
+          <Link
+            href={`/examples/${example.slug}`}
+            className="after:absolute after:inset-0 focus-visible:outline-none"
+          >
+            {t(example.titleKey)}
+          </Link>
+        </h2>
+        <p className="text-sm text-secondary">{t(example.descriptionKey)}</p>
+      </div>
+    </li>
+  )
+}

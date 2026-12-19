@@ -1,0 +1,322 @@
+"use client"
+
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { useRouter } from "@/i18n/navigation"
+import { blankMachine } from "@/lib/automata/edit"
+import {
+  createProject,
+  deleteAllProjects,
+  deleteProject,
+  duplicateProject,
+  listProjects,
+  updateProject,
+  type ProjectRecord,
+} from "@/lib/db"
+import { cn } from "@/lib/utils"
+import { useMachineStore } from "@/stores/machine-store"
+import { downloadText } from "@/utils/download"
+import { Copy, Download, FolderOpen, Plus, Star, Trash2 } from "lucide-react"
+import { useFormatter, useTranslations } from "next-intl"
+import { useEffect, useState } from "react"
+
+export function Projects() {
+  const t = useTranslations("projects")
+  const format = useFormatter()
+  const router = useRouter()
+  const load = useMachineStore((state) => state.load)
+  const currentId = useMachineStore((state) => state.projectId)
+  const [records, setRecords] = useState<ProjectRecord[] | null>(null)
+  const [error, setError] = useState(false)
+  const [query, setQuery] = useState("")
+  const [renaming, setRenaming] = useState<string | null>(null)
+  async function refresh() {
+    try {
+      setRecords(await listProjects())
+      setError(false)
+    } catch {
+      setError(true)
+      setRecords([])
+    }
+  }
+  useEffect(() => {
+    let alive = true
+    listProjects()
+      .then((list) => {
+        if (alive) setRecords(list)
+      })
+      .catch(() => {
+        if (!alive) return
+        setError(true)
+        setRecords([])
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
+  async function run(action: () => Promise<unknown>) {
+    try {
+      await action()
+      await refresh()
+    } catch {
+      setError(true)
+    }
+  }
+  function open(record: ProjectRecord) {
+    load(record.machine, record.id)
+    void updateProject(record.id, { openedAt: new Date().toISOString() })
+    router.push("/simulator")
+  }
+  const shown = (records ?? [])
+    .filter((record) =>
+      record.name.toLowerCase().includes(query.trim().toLowerCase()),
+    )
+    .sort((a, b) => Number(b.favorite) - Number(a.favorite))
+  return (
+    <div className="space-y-6">
+      {error && (
+        <p
+          role="alert"
+          className="rounded-lg border border-danger/40 bg-danger/5 p-3 text-sm text-danger"
+        >
+          {t("storageError")}
+        </p>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={t("search")}
+          aria-label={t("search")}
+          className="h-9 max-w-xs"
+        />
+        <div className="ms-auto flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant="default"
+            onClick={() =>
+              void run(async () => {
+                const record = await createProject(
+                  blankMachine(),
+                  t("untitled"),
+                )
+                open(record)
+              })
+            }
+          >
+            <Plus />
+            {t("new")}
+          </Button>
+          <Button
+            size="sm"
+            disabled={!records?.length}
+            onClick={() =>
+              downloadText(
+                JSON.stringify(
+                  {
+                    schemaVersion: 1,
+                    exportedAt: new Date().toISOString(),
+                    projects: records,
+                  },
+                  null,
+                  2,
+                ),
+                "finit-backup.json",
+                "application/json",
+              )
+            }
+          >
+            <Download />
+            {t("backup")}
+          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                size="sm"
+                disabled={!records?.length}
+                className="text-danger"
+              >
+                <Trash2 />
+                {t("deleteAll")}
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogTitle>{t("deleteAllTitle")}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {t("deleteAllDescription", { count: records?.length ?? 0 })}
+              </AlertDialogDescription>
+              <AlertDialogFooter>
+                <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+                <AlertDialogAction
+                  destructive
+                  onClick={() =>
+                    void run(async () => {
+                      await deleteAllProjects()
+                      useMachineStore.getState().setProject(null)
+                    })
+                  }
+                >
+                  {t("deleteAll")}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
+      </div>
+      {records === null ? (
+        <p className="text-sm text-secondary">{t("loading")}</p>
+      ) : shown.length === 0 ? (
+        <div className="rounded-xl border border-dashed p-10 text-center text-sm text-secondary">
+          {records.length ? t("noMatch") : t("empty")}
+        </div>
+      ) : (
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {shown.map((record) => (
+            <li
+              key={record.id}
+              className={cn(
+                "flex flex-col gap-3 rounded-xl border bg-surface p-4",
+                record.id === currentId && "border-accent",
+              )}
+            >
+              <div className="flex items-start gap-2">
+                {renaming === record.id ? (
+                  <form
+                    className="flex-1"
+                    onSubmit={(event) => {
+                      event.preventDefault()
+                      const name = String(
+                        new FormData(event.currentTarget).get("name") ?? "",
+                      ).trim()
+                      setRenaming(null)
+                      if (name)
+                        void run(() => updateProject(record.id, { name }))
+                    }}
+                  >
+                    <Input
+                      name="name"
+                      autoFocus
+                      defaultValue={record.name}
+                      aria-label={t("rename")}
+                      onBlur={(event) =>
+                        event.currentTarget.form?.requestSubmit()
+                      }
+                      className="h-8"
+                    />
+                  </form>
+                ) : (
+                  <button
+                    type="button"
+                    className="min-w-0 flex-1 truncate text-left font-medium hover:underline"
+                    onClick={() => setRenaming(record.id)}
+                    title={t("rename")}
+                  >
+                    {record.name}
+                  </button>
+                )}
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  aria-pressed={record.favorite}
+                  aria-label={t(record.favorite ? "unfavorite" : "favorite")}
+                  title={t(record.favorite ? "unfavorite" : "favorite")}
+                  onClick={() =>
+                    void run(() =>
+                      updateProject(record.id, { favorite: !record.favorite }),
+                    )
+                  }
+                >
+                  <Star
+                    className={cn(
+                      record.favorite && "fill-amber-400 text-amber-500",
+                    )}
+                  />
+                </Button>
+              </div>
+              <p className="text-xs text-secondary">
+                {t("summary", {
+                  type:
+                    record.machine.type === "epsilon-nfa"
+                      ? "ε-NFA"
+                      : record.machine.type.toUpperCase(),
+                  states: record.machine.states.length,
+                  transitions: record.machine.transitions.length,
+                })}
+                {" · "}
+                {t("updated", {
+                  time: format.relativeTime(new Date(record.updatedAt)),
+                })}
+              </p>
+              <div className="mt-auto flex flex-wrap gap-1.5">
+                <Button
+                  size="sm"
+                  variant="default"
+                  onClick={() => open(record)}
+                >
+                  <FolderOpen />
+                  {t("open")}
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={() =>
+                    void run(() => duplicateProject(record.id, t("copySuffix")))
+                  }
+                >
+                  <Copy />
+                  {t("duplicate")}
+                </Button>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      size="icon-sm"
+                      variant="ghost"
+                      className="ms-auto text-danger"
+                      aria-label={t("delete")}
+                      title={t("delete")}
+                    >
+                      <Trash2 />
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogTitle>
+                      {t("deleteTitle", { name: record.name })}
+                    </AlertDialogTitle>
+                    <AlertDialogDescription>
+                      {t("deleteDescription")}
+                    </AlertDialogDescription>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+                      <AlertDialogAction
+                        destructive
+                        onClick={() =>
+                          void run(async () => {
+                            await deleteProject(record.id)
+                            if (record.id === currentId)
+                              useMachineStore.getState().setProject(null)
+                          })
+                        }
+                      >
+                        {t("delete")}
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="text-xs text-secondary">{t("privacy")}</p>
+    </div>
+  )
+}

@@ -33,3 +33,17 @@ test("every validation code is translated with matching parameters", async () =>
     expect(vars(bn.validation[code])).toEqual(vars(en.validation[code]))
   }
 })
+
+test("every message is valid ICU syntax in both languages", async () => {
+  const { parse } = await import("@formatjs/icu-messageformat-parser")
+  const strings = (value: unknown, path = ""): [string, string][] =>
+    typeof value === "string"
+      ? [[path, value]]
+      : Array.isArray(value)
+        ? value.flatMap((item, i) => strings(item, `${path}.${i}`))
+        : Object.entries(value as Record<string, unknown>).flatMap(
+            ([key, item]) => strings(item, path ? `${path}.${key}` : key),
+          )
+  for (const [path, message] of [...strings(en), ...strings(bn)])
+    expect(() => parse(message), path).not.toThrow()
+})

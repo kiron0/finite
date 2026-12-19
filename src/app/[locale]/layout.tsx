@@ -23,7 +23,42 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   if (!hasLocale(routing.locales, locale)) notFound()
   const t = await getTranslations({ locale, namespace: "home" })
-  return { title: "Finit", description: t("description") }
+  const description = t("description")
+  const base =
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : "http://localhost:3000")
+  const image = {
+    url: "/og.png",
+    width: 1200,
+    height: 630,
+    alt: t("socialImageAlt"),
+  }
+  return {
+    title: "Finit",
+    description,
+    metadataBase: new URL(base),
+    icons: {
+      icon: [
+        { url: "/favicon.ico", sizes: "any" },
+        { url: "/logo.svg", type: "image/svg+xml" },
+      ],
+    },
+    openGraph: {
+      type: "website",
+      siteName: "Finit",
+      title: "Finit",
+      description,
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Finit",
+      description,
+      images: [image],
+    },
+  }
 }
 
 export default async function LocaleLayout({

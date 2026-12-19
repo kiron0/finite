@@ -2,9 +2,10 @@
 
 import { Button } from "@/components/ui/button"
 import { Link, usePathname } from "@/i18n/navigation"
-import { Moon, Sun, Workflow } from "lucide-react"
+import { Moon, Sun } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { useTheme } from "next-themes"
+import Image from "next/image"
 
 export function Header() {
   const t = useTranslations("header")
@@ -16,7 +17,7 @@ export function Header() {
     <header className="border-b border-border">
       <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:px-8">
         <Link href="/" className="inline-flex items-center gap-2 font-semibold">
-          <Workflow size={22} aria-hidden="true" className="text-accent" />
+          <Image src="/logo.svg" width={28} height={28} alt="" unoptimized />
           Finit
         </Link>
         <nav aria-label={t("settings")} className="flex items-center gap-2">

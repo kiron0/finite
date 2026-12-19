@@ -13,7 +13,7 @@ import { notFound } from "next/navigation"
 import type { ReactNode } from "react"
 
 const onest = Onest({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   variable: "--font-onest",
 })
 const geistMono = Geist_Mono({

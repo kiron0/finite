@@ -26,38 +26,38 @@ colors:
   danger-dark: "#ff929b"
 typography:
   display:
-    fontFamily: '"Onest Variable", "Noto Sans Bengali Variable", sans-serif'
+    fontFamily: 'var(--font-onest, "Onest"), var(--font-bengali, "Noto Sans Bengali"), sans-serif'
     fontSize: "clamp(2.5rem, 4.25vw, 3.625rem)"
     fontWeight: 500
     lineHeight: 1.06
     letterSpacing: "-0.015em"
   headline:
-    fontFamily: '"Onest Variable", "Noto Sans Bengali Variable", sans-serif'
+    fontFamily: 'var(--font-onest, "Onest"), var(--font-bengali, "Noto Sans Bengali"), sans-serif'
     fontSize: "2.25rem"
     fontWeight: 500
     lineHeight: 1.1111111111
     letterSpacing: "-0.025em"
   title:
-    fontFamily: '"Onest Variable", "Noto Sans Bengali Variable", sans-serif'
+    fontFamily: 'var(--font-onest, "Onest"), var(--font-bengali, "Noto Sans Bengali"), sans-serif'
     fontSize: "1rem"
     fontWeight: 600
     lineHeight: 1.5
   body:
-    fontFamily: '"Onest Variable", "Noto Sans Bengali Variable", sans-serif'
+    fontFamily: 'var(--font-onest, "Onest"), var(--font-bengali, "Noto Sans Bengali"), sans-serif'
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.625
   label:
-    fontFamily: '"Onest Variable", "Noto Sans Bengali Variable", sans-serif'
+    fontFamily: 'var(--font-onest, "Onest"), var(--font-bengali, "Noto Sans Bengali"), sans-serif'
     fontSize: "0.875rem"
     fontWeight: 500
     lineHeight: 1.4285714286
   symbol:
-    fontFamily: '"Geist Mono Variable", "Noto Sans Bengali Variable", monospace'
+    fontFamily: 'var(--font-geist-mono, "Geist Mono"), var(--font-bengali, "Noto Sans Bengali"), monospace'
     fontSize: "0.875rem"
     lineHeight: 1.3333333333
   display-bn:
-    fontFamily: '"Onest Variable", "Noto Sans Bengali Variable", sans-serif'
+    fontFamily: 'var(--font-onest, "Onest"), var(--font-bengali, "Noto Sans Bengali"), sans-serif'
     fontSize: "clamp(2.5rem, 4.25vw, 3.625rem)"
     fontWeight: 500
     lineHeight: 1.32

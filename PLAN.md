@@ -485,7 +485,7 @@ Preserve the current machine and workspace when switching languages.
 
 | Usage | Font |
 | --- | --- |
-| English UI and social preview | Geist |
+| English UI and social preview | Onest |
 | Bangla UI | Noto Sans Bengali |
 | Code and Latin symbols | Geist Mono |
 | Mathematical notation | Math-capable system fallback |
@@ -2258,7 +2258,7 @@ enabling those scripts.
 - [x] Configure Tailwind CSS.
 - [x] Initialize shadcn/ui.
 - [x] Match DevKit's styling conventions.
-- [x] Configure Geist and Geist Mono.
+- [x] Configure Onest and Geist Mono.
 - [x] Configure Noto Sans Bengali.
 - [x] Configure next-themes.
 - [x] Configure next-intl.

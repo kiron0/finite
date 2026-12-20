@@ -125,7 +125,7 @@ export function Header() {
   return (
     <header
       data-scrolled={scrolled || undefined}
-      className="sticky top-0 z-40 border-b border-transparent bg-background transition-colors duration-200 data-scrolled:border-border motion-reduce:transition-none"
+      className="sticky top-0 z-40 border-b border-transparent transition-colors duration-200 data-scrolled:border-border data-scrolled:bg-background motion-reduce:transition-none"
     >
       <div className="home-width flex h-14 items-center gap-2 sm:gap-4">
         <Brand />

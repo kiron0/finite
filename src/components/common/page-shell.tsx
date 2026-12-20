@@ -15,7 +15,7 @@ export function PageShell({
   children: ReactNode
 }) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="page-gradient flex min-h-dvh flex-col">
       <Header />
       <main className="home-width w-full pt-8 pb-20 sm:pt-12">
         <Reveal className="flex flex-wrap items-end justify-between gap-4">

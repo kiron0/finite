@@ -116,6 +116,18 @@
   letter-spacing: normal;
   line-height: 1.32;
 }
+.page-gradient {
+  --tint: color-mix(in srgb, var(--accent) 5%, transparent);
+  background-image: linear-gradient(to bottom, var(--tint), transparent 32rem);
+}
+.home-gradient {
+  --tint: color-mix(in srgb, var(--accent) 8%, transparent);
+  background-image: radial-gradient(
+    ellipse 85% 48rem at 72% 0,
+    var(--tint),
+    transparent
+  );
+}
 .home-width {
   width: min(100% - 3rem, 69rem);
   margin-inline: auto;

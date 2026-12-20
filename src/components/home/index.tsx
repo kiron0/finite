@@ -44,7 +44,7 @@ const textLink =
 export function Home() {
   const t = useTranslations("home")
   return (
-    <>
+    <div className="page-gradient home-gradient">
       <Header />
       <JsonLd
         data={{
@@ -197,6 +197,6 @@ export function Home() {
         </section>
       </main>
       <SiteFooter />
-    </>
+    </div>
   )
 }

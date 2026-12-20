@@ -165,6 +165,19 @@
     min-height: 2.5rem;
     font-size: 0.8125rem;
   }
+  .workspace-path-tools [data-slot="toggle-group"] {
+    min-width: clamp(11.75rem, 54vw, 13rem);
+  }
+  .workspace-path-tools [data-slot="toggle-group-item"] {
+    position: relative;
+    min-height: 2rem;
+    padding-inline: 0.6875rem;
+  }
+  .workspace-path-tools [data-slot="toggle-group-item"]::after {
+    content: "";
+    position: absolute;
+    inset: -6px 0;
+  }
 }
 @container (width >= 480px) and (height < 260px) {
   .workspace-art [role="toolbar"],

@@ -59,7 +59,7 @@ export function RuntimeCanvas({
       {hasPathControls && (
         <div className="workspace-path-tools pointer-events-none absolute top-3 right-3 flex items-center gap-2">
           {start > 0 && (
-            <span className="rounded-md bg-surface/90 px-2 py-1 font-mono text-xs text-secondary tabular-nums backdrop-blur-sm">
+            <span className="rounded-md bg-surface/90 px-2 py-1 font-mono text-xs text-secondary tabular-nums backdrop-blur-sm max-[23rem]:px-1 max-[23rem]:text-[11px]">
               {t("window", { start, end: position })}
             </span>
           )}

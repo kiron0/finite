@@ -61,11 +61,11 @@ export function fitBounds(
   bounds: Bounds,
   { width, height }: Size,
   preview: boolean,
-  editable: boolean,
+  hasToolbar: boolean,
 ) {
-  const top = preview ? 10 : editable ? 64 : 20
   // In landscape, leave room beside the diagram for the zoom controls.
   const wide = !preview && height < 260 && width >= 480
+  const top = preview ? 10 : hasToolbar ? (wide ? 54 : 64) : 20
   const bottom = preview || wide ? 10 : 56
   const horizontal = wide ? 216 : preview ? 24 : 32
   const zoom = bounds.width

@@ -106,7 +106,8 @@ test("compact Bangla toolbar keeps editing and playback reachable @mobile", asyn
     .locator('header [data-slot="toggle-group"]')
     .boundingBox()
   const action = await edit.boundingBox()
-  expect(action!.height).toBeGreaterThanOrEqual(44)
+  expect(action!.height).toBe(44)
+  expect(views!.height).toBe(action!.height)
   expect(action!.y).toBe(views!.y)
   expect(action!.x).toBeGreaterThan(views!.x + views!.width)
   expect(action!.y).toBeGreaterThan((await menu.boundingBox())!.y)
@@ -126,10 +127,12 @@ test("diagram fills the space above pinned playback controls @mobile", async ({
   const analysis = page.getByRole("button", { name: "Analysis", exact: true })
   const previous = page.getByRole("button", { name: "Previous step" })
   for (const [width, height] of [
+    [320, 568],
     [390, 844],
     [768, 1024],
     [844, 390],
     [568, 320],
+    [480, 320],
   ]) {
     await page.setViewportSize({ width, height })
     await expect(pane).toBeVisible()
@@ -138,14 +141,55 @@ test("diagram fills the space above pinned playback controls @mobile", async ({
     const bottom = await controls.boundingBox()
     expect(canvas!.y).toBeCloseTo(header!.height, 0)
     expect(canvas!.height).toBeGreaterThan(height * 0.3)
+    if (width < 480) expect(header!.height).toBe(113)
+    else if (width < 640) expect(header!.height).toBe(61)
     expect(canvas!.y + canvas!.height).toBeCloseTo(bottom!.y, 0)
     expect(bottom!.y + bottom!.height).toBeCloseTo(height, 0)
     await expect(analysis).toBeInViewport({ ratio: 1 })
     await expect(previous).toBeInViewport({ ratio: 1 })
     expect(
+      await controls.evaluate(
+        (el) =>
+          el.scrollHeight <= el.clientHeight &&
+          el.scrollWidth <= el.clientWidth,
+      ),
+    ).toBe(true)
+    expect(
       await page.evaluate(() => document.documentElement.scrollHeight),
     ).toBe(height)
   }
+})
+
+test("long paths keep states clear of the view controls in both orientations @mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto("/en/simulator")
+  await page.getByRole("textbox", { name: "Input string" }).fill("1010101010")
+  const tools = page.locator('.workspace-art [data-slot="toggle-group"]')
+  const states = page.locator("[data-state-id]")
+  for (const [width, height] of [
+    [320, 568],
+    [480, 320],
+    [640, 360],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await expect(tools).toBeInViewport({ ratio: 1 })
+    await expect(states).toHaveCount(width < 520 ? 4 : 6)
+    const box = (await tools.boundingBox())!
+    await expect
+      .poll(() =>
+        states.evaluateAll((nodes) =>
+          Math.min(...nodes.map((node) => node.getBoundingClientRect().top)),
+        ),
+      )
+      .toBeGreaterThanOrEqual(box.y + box.height)
+    await expect(
+      page.getByRole("button", { name: "Analysis", exact: true }),
+    ).toBeInViewport({ ratio: 1 })
+  }
+  await page.getByRole("button", { name: "Full path", exact: true }).click()
+  await expect(states).toHaveCount(11)
 })
 
 test("phone speed selector fits the longest speed beside playback @mobile", async ({

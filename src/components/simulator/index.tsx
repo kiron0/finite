@@ -419,15 +419,15 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
       className="workspace flex h-dvh flex-col overflow-hidden"
       aria-label={t("title")}
     >
-      <header className="grid shrink-0 grid-cols-[auto_1fr_auto] items-center gap-x-2 gap-y-1 border-b bg-background px-3 pt-1 pb-2 min-[33rem]:flex min-[33rem]:py-1 sm:h-14 sm:py-0">
-        <div className="contents min-w-0 flex-1 items-center gap-3 min-[33rem]:flex sm:gap-1">
+      <header className="grid shrink-0 grid-cols-[auto_1fr_auto] items-center gap-2 border-b bg-background px-3 pt-2 pb-3 min-[30rem]:flex min-[30rem]:py-2 min-[30rem]:max-sm:gap-x-1 min-[30rem]:max-sm:px-2 sm:h-14 sm:py-0">
+        <div className="contents min-w-0 flex-1 items-center gap-2 min-[30rem]:flex sm:gap-1">
           <h1 className="sr-only">{t("title")}</h1>
           <Brand />
           <Divider />
           <Button
             size="sm"
             variant="ghost"
-            className="col-start-3 row-start-2 max-lg:min-h-11 max-lg:rounded-lg max-lg:bg-primary max-lg:font-semibold max-lg:text-primary-foreground max-lg:hover:bg-primary/90 max-lg:hover:text-primary-foreground max-lg:aria-expanded:bg-highlight max-lg:aria-expanded:text-accent max-[33rem]:h-full max-[33rem]:w-[clamp(6rem,26vw,7.5rem)] lg:aria-expanded:bg-muted"
+            className="col-start-3 row-start-2 max-lg:h-11 max-lg:rounded-lg max-lg:bg-primary max-lg:text-[13px] max-lg:font-semibold max-lg:text-primary-foreground max-lg:hover:bg-primary/90 max-lg:hover:text-primary-foreground max-lg:aria-expanded:bg-highlight max-lg:aria-expanded:text-accent max-[30rem]:min-w-20 lg:aria-expanded:bg-muted"
             ref={editToggle}
             aria-haspopup={phone ? "dialog" : undefined}
             aria-controls={`${id}-editor`}
@@ -440,7 +440,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
             }
           >
             <PanelLeft className="max-lg:hidden" />
-            <Pencil className="size-4.5 lg:hidden" />
+            <Pencil className="size-4 lg:hidden" />
             {t("edit")}
           </Button>
           <Input
@@ -468,7 +468,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
         </div>
         <ToggleGroup
           aria-label={t("traceView")}
-          className="col-span-2 row-start-2 max-sm:[&>button]:min-h-11"
+          className="col-span-2 row-start-2"
           value={path ? "path" : "machine"}
           onValueChange={(value) => setPath(value === "path")}
         >
@@ -534,7 +534,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-11 lg:hidden"
+                className="size-10 lg:hidden"
                 aria-label={header("menu")}
               >
                 <Menu />
@@ -590,7 +590,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
           aria-label={t("diagram")}
         >
           <PracticeBanner />
-          <div className="relative min-h-0 flex-1 bg-surface">
+          <div className="[container-type:size] relative min-h-0 flex-1 bg-surface">
             {path ? (
               step && result ? (
                 <RuntimeCanvas
@@ -631,9 +631,9 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
               setPath(true)
               run()
             }}
-            className="mx-auto flex max-w-3xl flex-col gap-1.5 sm:gap-2.5"
+            className="mx-auto flex max-w-3xl flex-col gap-1 sm:gap-2.5"
           >
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
               <Label
                 htmlFor={`${id}-input`}
                 className="text-xs font-medium text-secondary"
@@ -655,7 +655,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
                 {t("tokenMode")}
               </Label>
             </div>
-            <div className="flex gap-2 max-sm:[&>button]:min-h-11 max-sm:[&>button]:min-w-11">
+            <div className="flex gap-1.5 sm:gap-2 max-sm:[&>button]:min-h-10 max-sm:[&>button]:min-w-10">
               <Input
                 id={`${id}-input`}
                 value={input}
@@ -668,7 +668,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
                 spellCheck={false}
                 aria-invalid={inputReport?.errors[0] ? true : undefined}
                 aria-describedby={`${id}-symbols`}
-                className="h-11 min-w-0 flex-1 font-mono sm:h-9"
+                className="h-10 min-w-0 flex-1 font-mono lg:h-9"
               />
               <Button
                 type="button"
@@ -687,6 +687,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
                 type="submit"
                 variant="default"
                 size="default"
+                className="max-sm:gap-1.5 max-sm:text-[13px]"
                 disabled={!step}
               >
                 <Play />
@@ -709,7 +710,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
                     symbols: machine.alphabet.join(", ") || "∅",
                   })}
             </p>
-            <div className="workspace-playback flex flex-wrap items-center gap-1 max-sm:gap-0 max-sm:[&>button]:min-h-11 max-sm:[&>button]:min-w-11">
+            <div className="workspace-playback flex flex-wrap items-center gap-1 max-sm:gap-0 max-sm:[&>button]:min-h-10 max-sm:[&>button]:min-w-10">
               <Button
                 type="button"
                 variant="ghost"
@@ -806,12 +807,12 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
               </Select>
             </div>
           </form>
-          <div className="workspace-result mx-auto mt-2 flex max-w-3xl items-center justify-between gap-3 border-t pt-2 sm:mt-3 sm:pt-3">
-            <div className="min-w-0 text-sm break-words text-secondary">
+          <div className="workspace-result mx-auto mt-1.5 flex max-w-3xl items-center justify-between gap-3 border-t pt-1.5 sm:mt-3 sm:pt-3">
+            <div className="min-w-0 text-sm break-words text-secondary max-sm:text-[13px]/[18px]">
               <p
                 role="status"
                 className={cn(
-                  "text-sm font-semibold",
+                  "text-sm font-semibold max-sm:leading-[18px]",
                   verdict === "accepted"
                     ? "text-accent"
                     : verdict === "rejected" || verdict === "limit-exceeded"
@@ -835,7 +836,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
             </div>
             <Button
               size="sm"
-              className="max-sm:h-11"
+              className="max-sm:h-10 max-sm:text-[13px]"
               ref={analysisToggle}
               aria-haspopup={phone ? "dialog" : undefined}
               aria-expanded={right}

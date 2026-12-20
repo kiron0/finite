@@ -45,6 +45,7 @@ export function RuntimeCanvas({
     () => runtimeGraph(machine, result.steps, position, compact, expanded),
     [machine, result, position, compact, expanded],
   )
+  const hasPathControls = start > 0 || canExpand
   return (
     <div ref={container} className="relative h-full">
       <Canvas
@@ -52,10 +53,11 @@ export function RuntimeCanvas({
         active={active}
         traversed={traversed}
         preview={preview}
+        hasPathControls={hasPathControls}
         animate
       />
-      {(start > 0 || canExpand) && (
-        <div className="pointer-events-none absolute top-3 right-3 flex items-center gap-2">
+      {hasPathControls && (
+        <div className="workspace-path-tools pointer-events-none absolute top-3 right-3 flex items-center gap-2">
           {start > 0 && (
             <span className="rounded-md bg-surface/90 px-2 py-1 font-mono text-xs text-secondary tabular-nums backdrop-blur-sm">
               {t("window", { start, end: position })}
@@ -64,7 +66,7 @@ export function RuntimeCanvas({
           {canExpand && (
             <ToggleGroup
               aria-label={t("traceView")}
-              className="pointer-events-auto max-sm:[&>button]:min-h-11"
+              className="pointer-events-auto"
               value={expanded ? "overview" : "recent"}
               onValueChange={(value) => setOverview(value === "overview")}
             >

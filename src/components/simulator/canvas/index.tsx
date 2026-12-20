@@ -32,6 +32,7 @@ type CanvasProps = {
   preview?: boolean
   animate?: boolean
   editable?: boolean
+  hasPathControls?: boolean
   problems?: CanvasProblems
 }
 
@@ -48,6 +49,7 @@ export function Canvas({
   preview = false,
   animate = false,
   editable = false,
+  hasPathControls = false,
   problems = noProblems,
 }: CanvasProps) {
   const t = useTranslations("simulator")
@@ -80,6 +82,7 @@ export function Canvas({
     layout,
     preview,
     editable,
+    editable || hasPathControls,
   )
   const { overlay, handlers } = useGestures(
     machine,
@@ -229,7 +232,7 @@ export function Canvas({
               size="icon"
               title={t(key)}
               aria-label={t(key)}
-              className="max-sm:size-11"
+              className="max-sm:size-10"
               onClick={() => zoom(factor)}
             >
               <Icon />

@@ -15,17 +15,22 @@ export function useViewport(
   layout: string,
   preview: boolean,
   editable: boolean,
+  hasToolbar: boolean,
 ) {
   const pane = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ width: 0, height: 0 })
   const { width, height } = size
   const center = { x: width / 2, y: height / 2 }
-  const [frame, setFrame] = useState({ layout, size })
+  const [frame, setFrame] = useState({ layout, size, hasToolbar })
   const [view, setView] = useState<Viewport>({ x: 0, y: 0, zoom: 1 })
   // Fit before painting a new layout, but keep the user's view during edits.
-  if (frame.layout !== layout || frame.size !== size) {
-    setFrame({ layout, size })
-    setView(fitBounds(bounds, size, preview, editable))
+  if (
+    frame.layout !== layout ||
+    frame.size !== size ||
+    frame.hasToolbar !== hasToolbar
+  ) {
+    setFrame({ layout, size, hasToolbar })
+    setView(fitBounds(bounds, size, preview, hasToolbar))
   }
   useEffect(() => {
     const element = pane.current!
@@ -40,12 +45,12 @@ export function useViewport(
     if (!editable) return
     const store = useEditorStore.getState()
     store.setView({
-      fit: () => setView(fitBounds(bounds, size, preview, editable)),
+      fit: () => setView(fitBounds(bounds, size, preview, hasToolbar)),
       reset: () => setView({ x: width / 2, y: height / 2, zoom: 1 }),
       center: () => world({ x: width / 2, y: height / 2 }, view),
     })
     return () => store.setView(null)
-  }, [editable, bounds, size, preview, width, height, view])
+  }, [editable, bounds, size, preview, width, height, view, hasToolbar])
   useEffect(() => {
     if (preview) return
     const element = pane.current!

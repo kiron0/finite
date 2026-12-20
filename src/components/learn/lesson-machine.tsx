@@ -7,9 +7,10 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Slider } from "@/components/ui/slider"
 import { findExample } from "@/data/examples/library"
+import { useKeptState } from "@/hooks/use-kept-state"
 import { simulate } from "@/lib/automata/engine/simulate"
 import { useTranslations } from "next-intl"
-import { useId, useMemo, useState } from "react"
+import { useId, useMemo } from "react"
 
 export function LessonMachine({
   slug,
@@ -22,7 +23,7 @@ export function LessonMachine({
   const sim = useTranslations("simulator")
   const id = useId()
   const example = findExample(slug)!
-  const [input, setInput] = useState(initial)
+  const [input, setInput] = useKeptState(`lesson.${slug}.${id}`, initial)
   const result = useMemo(
     () => simulate(example.machine, input, { strict: false }),
     [example, input],

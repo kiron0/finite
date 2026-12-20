@@ -32,13 +32,14 @@ export function OpenMachine({
       onClick={() => {
         const store = useMachineStore.getState()
         if (href === "/simulator") store.setProject(null)
+        const id = nanoid()
         store.load({
           ...structuredClone(machine),
-          id: nanoid(),
+          id,
           name: name ?? machine.name,
         })
         if (input !== undefined) store.setInput(input)
-        useEditorStore.getState().setPractice(practice ?? null)
+        useEditorStore.getState().setPractice(practice ?? null, id)
         router.push(href)
       }}
     >

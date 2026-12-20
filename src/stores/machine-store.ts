@@ -2,6 +2,7 @@
 
 import { examples } from "@/data/examples"
 import { movePositions } from "@/lib/automata/edit"
+import { automatonSchema } from "@/lib/automata/validation/schema"
 import type { Automaton, MachineType, Position } from "@/types/automata"
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
@@ -149,6 +150,23 @@ export const useMachineStore = create<Store>()(
         strict,
         projectId,
       }),
+      merge: (persisted, current) => {
+        const saved = (persisted ?? {}) as Partial<Store>
+        const machine = automatonSchema.safeParse(saved.machine)
+        if (!machine.success) return current
+        return {
+          ...current,
+          machine: machine.data,
+          input:
+            typeof saved.input === "string"
+              ? saved.input.slice(0, 10000)
+              : current.input,
+          strict:
+            typeof saved.strict === "boolean" ? saved.strict : current.strict,
+          projectId:
+            typeof saved.projectId === "string" ? saved.projectId : null,
+        }
+      },
     },
   ),
 )

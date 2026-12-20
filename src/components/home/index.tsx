@@ -48,7 +48,10 @@ export function Home() {
                   <ArrowRight />
                 </Link>
               </Button>
-              <a className="text-secondary hover:text-foreground" href="#guide">
+              <a
+                className="inline-flex min-h-11 items-center text-secondary transition-colors hover:text-foreground"
+                href="#guide"
+              >
                 {t("guide")}
               </a>
             </div>

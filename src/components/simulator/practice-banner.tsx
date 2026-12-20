@@ -4,6 +4,7 @@ import { GraduationCap, X } from "@/components/icons"
 import { CheckResult } from "@/components/playground/check-result"
 import { Button } from "@/components/ui/button"
 import { findProblem } from "@/data/problems"
+import { keep } from "@/hooks/use-kept-state"
 import { Link } from "@/i18n/navigation"
 import { verifySolution } from "@/lib/automata/verify"
 import { useEditorStore } from "@/stores/editor-store"
@@ -14,7 +15,10 @@ import { useState } from "react"
 
 export function PracticeBanner() {
   const t = useTranslations("playground")
-  const id = useEditorStore((state) => state.practiceId)
+  const machineId = useMachineStore((state) => state.machine.id)
+  const id = useEditorStore((state) =>
+    state.practiceMachine === machineId ? state.practiceId : null,
+  )
   const setPractice = useEditorStore((state) => state.setPractice)
   const solve = usePreferences((state) => state.solve)
   const [result, setResult] = useState<ReturnType<
@@ -49,7 +53,12 @@ export function PracticeBanner() {
           {t("check")}
         </Button>
         <Button size="sm" variant="ghost" asChild>
-          <Link href="/playground">{t("allProblems")}</Link>
+          <Link
+            href="/playground"
+            onClick={() => keep("playground.selected", problem.id)}
+          >
+            {t("allProblems")}
+          </Link>
         </Button>
         <Button
           size="icon-sm"

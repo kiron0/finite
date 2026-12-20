@@ -1,9 +1,8 @@
-import "katex/dist/katex.min.css"
 import "@/styles/globals.css"
 import { Config } from "@/config"
 import { pageMetadata } from "@/config/metadata"
 import { routing } from "@/i18n/routing"
-import { Providers } from "@/providers"
+import { ThemeScript } from "@/providers/theme"
 import type { Metadata } from "next"
 import { hasLocale, NextIntlClientProvider } from "next-intl"
 import { getTranslations, setRequestLocale } from "next-intl/server"
@@ -22,7 +21,6 @@ const geistMono = Geist_Mono({
 const bengali = Noto_Sans_Bengali({
   subsets: ["bengali"],
   variable: "--font-bengali",
-  preload: false,
 })
 
 type Props = { params: Promise<{ locale: string }> }
@@ -71,10 +69,11 @@ export default async function LocaleLayout({
       suppressHydrationWarning
       className={`${onest.variable} ${geistMono.variable} ${bengali.variable}`}
     >
+      <head>
+        <ThemeScript />
+      </head>
       <body>
-        <NextIntlClientProvider>
-          <Providers>{children}</Providers>
-        </NextIntlClientProvider>
+        <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>
   )

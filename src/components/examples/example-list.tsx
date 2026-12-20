@@ -2,6 +2,7 @@
 
 import { Canvas } from "@/components/simulator/canvas"
 import { library, type AutomataExample } from "@/data/examples/library"
+import { useKeptState } from "@/hooks/use-kept-state"
 import { Link } from "@/i18n/navigation"
 import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState } from "react"
@@ -10,7 +11,10 @@ const groups = ["all", "dfa", "nfa", "epsilon-nfa", "bangla"] as const
 
 export function ExampleList() {
   const t = useTranslations("examples")
-  const [group, setGroup] = useState<(typeof groups)[number]>("all")
+  const [group, setGroup] = useKeptState<(typeof groups)[number]>(
+    "examples.group",
+    "all",
+  )
   const shown = library.filter(
     (example) => group === "all" || example.group === group,
   )

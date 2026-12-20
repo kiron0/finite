@@ -3,6 +3,7 @@
 import { Search } from "@/components/icons"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { usePathname, useRouter } from "@/i18n/navigation"
+import { useTheme } from "@/providers/theme"
 import { useEditorStore } from "@/stores/editor-store"
 import { useMachineStore } from "@/stores/machine-store"
 import { usePreferences } from "@/stores/preferences-store"
@@ -10,7 +11,6 @@ import type { MachineType } from "@/types/automata"
 import { rememberLocale } from "@/utils/locale"
 import { Command } from "cmdk"
 import { useLocale, useTranslations } from "next-intl"
-import { useTheme } from "next-themes"
 import { useCommands } from "../simulator/commands"
 
 type Item = { id: string; label: string; run: () => void; keywords?: string }

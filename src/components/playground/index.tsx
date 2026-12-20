@@ -5,7 +5,8 @@ import { CheckCircle, Circle } from "@/components/icons"
 import { Canvas } from "@/components/simulator/canvas"
 import { Button } from "@/components/ui/button"
 import { problems } from "@/data/problems"
-import { blankMachine } from "@/lib/automata/edit"
+import { useKeptState } from "@/hooks/use-kept-state"
+import { addState, blankMachine } from "@/lib/automata/edit"
 import { verifySolution } from "@/lib/automata/verify"
 import { cn } from "@/lib/utils"
 import { useEditorStore } from "@/stores/editor-store"
@@ -22,9 +23,16 @@ export function Playground() {
   const reset = usePreferences((state) => state.resetProgress)
   const practiceId = useEditorStore((state) => state.practiceId)
   const machine = useMachineStore((state) => state.machine)
-  const [selected, setSelected] = useState(practiceId ?? problems[0].id)
-  const [hints, setHints] = useState(0)
-  const [solution, setSolution] = useState(false)
+  const [chosen, setSelected] = useKeptState<string | null>(
+    "playground.selected",
+    null,
+  )
+  const selected = chosen ?? practiceId ?? problems[0].id
+  const [hints, setHints] = useKeptState(`playground.hints.${selected}`, 0)
+  const [solution, setSolution] = useKeptState(
+    `playground.solution.${selected}`,
+    false,
+  )
   const [result, setResult] = useState<ReturnType<
     typeof verifySolution
   > | null>(null)
@@ -34,8 +42,6 @@ export function Playground() {
   const hintList = t.raw(`${key}.hints`) as string[]
   function chooseProblem(id: string) {
     setSelected(id)
-    setHints(0)
-    setSolution(false)
     setResult(null)
   }
   return (
@@ -130,7 +136,9 @@ export function Playground() {
         <div className="flex flex-wrap gap-2 max-lg:[&>button]:min-h-11 max-sm:[&>button]:grow">
           <OpenMachine
             machine={{
-              ...blankMachine(problem.type, problem.alphabet),
+              ...addState(blankMachine(problem.type, problem.alphabet), {
+                position: { x: 160, y: 160 },
+              }).machine,
               name: t(`${key}.title`),
             }}
             input={problem.samples[0]?.input.join("") ?? ""}

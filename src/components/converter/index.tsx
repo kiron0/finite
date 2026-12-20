@@ -22,6 +22,7 @@ import {
 import { examples } from "@/data/examples"
 import { library } from "@/data/examples/library"
 import { useAlgorithm } from "@/hooks/use-algorithm"
+import { useKeptState } from "@/hooks/use-kept-state"
 import type { EquivalenceResult } from "@/lib/automata/algorithms/equivalence"
 import type { MinimizeResult } from "@/lib/automata/algorithms/minimize-dfa"
 import type { ClosureRow } from "@/lib/automata/algorithms/remove-epsilon"
@@ -377,8 +378,14 @@ export function Converter() {
   const projectId = useMachineStore((state) => state.projectId)
   const fresh =
     !projectId && current.id === examples.dfa.id && current.type === "dfa"
-  const [chosenOperation, setOperation] = useState<Operation | null>(null)
-  const [chosenMachine, setFirst] = useState<string | null>(null)
+  const [chosenOperation, setOperation] = useKeptState<Operation | null>(
+    "converter.operation",
+    null,
+  )
+  const [chosenMachine, setFirst] = useKeptState<string | null>(
+    "converter.first",
+    null,
+  )
   const defaults: Record<Automaton["type"], Operation> = {
     dfa: "minimize",
     nfa: "subset",
@@ -389,7 +396,7 @@ export function Converter() {
   const first =
     chosenMachine ??
     (fresh && operation === "subset" ? "nfa-ends-in-01" : "current")
-  const [second, setSecond] = useState(library[2].slug)
+  const [second, setSecond] = useKeptState("converter.second", library[2].slug)
   const { state, run, stop } = useAlgorithm()
   const pick = (value: string) =>
     value === "current"

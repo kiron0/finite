@@ -51,6 +51,7 @@ import {
 } from "@/components/ui/select"
 import { Slider } from "@/components/ui/slider"
 import { useAutoSave } from "@/hooks/use-auto-save"
+import { useKeptState } from "@/hooks/use-kept-state"
 import { simulate } from "@/lib/automata/engine/simulate"
 import { decodeSnapshot } from "@/lib/automata/serializers/share"
 import { validateInput, validateMachine } from "@/lib/automata/validation"
@@ -156,13 +157,17 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
   const [mobilePanel, setMobilePanel] = useState<"edit" | "analysis" | null>(
     null,
   )
-  const [view, setView] = useState<boolean | null>(null)
+  const [view, setView] = useKeptState<boolean | null>("simulator.view", null)
   function setPath(next: boolean) {
     setMobilePanel(null)
     setView(next)
   }
   // Keep the editor open when the first state is added to a blank project.
-  if (view === null && !machine.states.length) setView(false)
+  const practicing = useEditorStore(
+    (state) =>
+      state.practiceId !== null && state.practiceMachine === machine.id,
+  )
+  if (view === null && (!machine.states.length || practicing)) setView(false)
   const path = view ?? true
   const editorPanel = path ? "pathEditor" : "machineEditor"
   const left = usePreferences((state) =>
@@ -177,7 +182,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
     if (desktop) setPanel("analysisOpen", open)
     else setMobilePanel(open ? "analysis" : null)
   }
-  const [tokenMode, setTokenMode] = useState(false)
+  const [tokenMode, setTokenMode] = useKeptState("simulator.tokens", false)
   const [tableOpen, setTableOpen] = useState(true)
   const [checksOpen, setChecksOpen] = useState(true)
   const mode = tokenMode ? "token" : "character"
@@ -220,6 +225,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
     result?.status === "invalid"
       ? validateInput(input, machine.alphabet, { mode })
       : null
+  const blocker = report.errors[0]
   const verdict = !step
     ? "invalid"
     : !atEnd
@@ -229,11 +235,14 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
         : result?.accepted
           ? "accepted"
           : "rejected"
-  const announcement = verdict
-    ? t(verdict)
-    : step
-      ? t(step.explanationKey)
-      : t("invalid")
+  const announcement =
+    verdict === "invalid" && blocker
+      ? diagnostic(blocker.messageKey, blocker.params ?? {})
+      : verdict
+        ? t(verdict)
+        : step
+          ? t(step.explanationKey)
+          : t("invalid")
   const nameStates = (ids: string[]) =>
     ids.map((id) => labels.get(id) ?? id).join(", ") || "∅"
   const nextSymbol = step?.remainingInput[0]
@@ -271,10 +280,13 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
     }
     return { states, transitions, muted }
   }, [report, diagnostic])
+  const noticeTimer = useRef(0)
   function flash(message: string) {
     setNotice(message)
-    window.setTimeout(() => setNotice(null), 2200)
+    window.clearTimeout(noticeTimer.current)
+    noticeTimer.current = window.setTimeout(() => setNotice(null), 2200)
   }
+  useEffect(() => () => window.clearTimeout(noticeTimer.current), [])
   async function share() {
     const outcome = await commands.shareLink()
     flash(
@@ -808,7 +820,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
                   "text-sm font-semibold",
                   verdict === "accepted"
                     ? "text-accent"
-                    : verdict
+                    : verdict === "rejected" || verdict === "limit-exceeded"
                       ? "text-danger"
                       : "text-foreground",
                 )}

@@ -11,14 +11,15 @@ import { RuntimeCanvas } from "@/components/simulator/canvas/runtime"
 import { usePlayback } from "@/components/simulator/simulation/use-playback"
 import { Button } from "@/components/ui/button"
 import { endsInOne } from "@/data/examples/dfa"
+import { useKeptState } from "@/hooks/use-kept-state"
 import { simulate } from "@/lib/automata/engine/simulate"
 import { useTranslations } from "next-intl"
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
 
 export function DfaPreview() {
   const t = useTranslations("simulator")
   const home = useTranslations("home")
-  const [input, setInput] = useState("101")
+  const [input, setInput] = useKeptState("home.input", "101")
   const result = useMemo(() => simulate(endsInOne, input), [input])
   const { seek, toggle, position, last, playing } = usePlayback(result)
   const done = last === position

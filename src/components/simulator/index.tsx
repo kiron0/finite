@@ -69,6 +69,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react"
 import { Canvas, type CanvasProblems } from "./canvas"
 import { RuntimeCanvas } from "./canvas/runtime"
@@ -82,6 +83,13 @@ import { Analysis } from "./simulation/analysis"
 import { Batch } from "./simulation/batch"
 import { TraceSections, TraceTape } from "./simulation/trace-panel"
 import { usePlayback } from "./simulation/use-playback"
+
+const desktopQuery = "(min-width: 64rem)"
+function subscribeToLayout(change: () => void) {
+  const query = window.matchMedia(desktopQuery)
+  query.addEventListener("change", change)
+  return () => query.removeEventListener("change", change)
+}
 
 const empty: string[] = []
 const repairable = new Set([
@@ -126,16 +134,35 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
   const redo = useMachineStore((state) => state.redo)
   const canUndo = useMachineStore((state) => state.past.length > 0)
   const canRedo = useMachineStore((state) => state.future.length > 0)
-  const [view, setPath] = useState<boolean | null>(null)
+  const desktop = useSyncExternalStore(
+    subscribeToLayout,
+    () => window.matchMedia(desktopQuery).matches,
+    () => false,
+  )
+  const [mobilePanel, setMobilePanel] = useState<"edit" | "analysis" | null>(
+    null,
+  )
+  const [view, setView] = useState<boolean | null>(null)
+  function setPath(next: boolean) {
+    setMobilePanel(null)
+    setView(next)
+  }
   // Keep the editor open when the first state is added to a blank project.
-  if (view === null && !machine.states.length) setPath(false)
+  if (view === null && !machine.states.length) setView(false)
   const path = view ?? true
   const editorPanel = path ? "pathEditor" : "machineEditor"
-  const left = usePreferences((state) => state[editorPanel])
-  const right = usePreferences((state) => state.analysisOpen)
+  const left = usePreferences((state) =>
+    desktop ? state[editorPanel] : mobilePanel === "edit",
+  )
+  const right = usePreferences((state) =>
+    desktop ? state.analysisOpen : mobilePanel === "analysis",
+  )
   const setPanel = usePreferences((state) => state.setPanel)
   const header = useTranslations("header")
-  const [mobileEdit, setMobileEdit] = useState(false)
+  function showAnalysis(open: boolean) {
+    if (desktop) setPanel("analysisOpen", open)
+    else setMobilePanel(open ? "analysis" : null)
+  }
   const [tokenMode, setTokenMode] = useState(false)
   const [checksOpen, setChecksOpen] = useState<boolean | null>(null)
   const mode = tokenMode ? "token" : "character"
@@ -358,32 +385,27 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
 
   return (
     <main
-      className="workspace flex min-h-dvh flex-col lg:h-dvh lg:min-h-[36rem] lg:overflow-hidden"
+      className="workspace flex h-dvh flex-col overflow-hidden"
       aria-label={t("title")}
     >
-      <header className="flex shrink-0 flex-wrap items-center gap-x-1 gap-y-2 border-b bg-background px-2 py-1 sm:gap-2 sm:px-3 sm:py-2 lg:h-14 lg:flex-nowrap lg:py-0">
-        <div className="flex min-w-0 shrink-0 items-center gap-1 lg:flex-1 lg:shrink">
+      <header className="flex shrink-0 flex-wrap items-center gap-x-1 gap-y-2 border-b bg-background px-2 py-1 sm:h-14 sm:flex-nowrap sm:gap-2 sm:px-3 sm:py-0">
+        <div className="flex min-w-0 shrink-0 items-center gap-1 min-[33rem]:flex-1 min-[33rem]:shrink">
           <h1 className="sr-only">{t("title")}</h1>
           <Brand />
           <Divider />
           <Button
             size="sm"
             variant="ghost"
-            className="hidden aria-expanded:bg-muted lg:inline-flex"
+            className="aria-expanded:bg-muted max-lg:min-h-11 max-lg:min-w-11 max-lg:px-1.5"
             aria-expanded={left}
             title={t("left")}
-            onClick={() => setPanel(editorPanel, !left)}
+            onClick={() =>
+              desktop
+                ? setPanel(editorPanel, !left)
+                : setMobilePanel(left ? null : "edit")
+            }
           >
-            <PanelLeft />
-            {t("edit")}
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            className="min-h-11 min-w-11 px-1.5 aria-expanded:bg-muted aria-expanded:text-foreground lg:hidden"
-            aria-expanded={mobileEdit}
-            onClick={() => setMobileEdit(!mobileEdit)}
-          >
+            <PanelLeft className="max-lg:hidden" />
             {t("edit")}
           </Button>
           <input
@@ -412,7 +434,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
         <div
           role="group"
           aria-label={t("traceView")}
-          className="segment order-last w-full lg:order-none lg:w-auto"
+          className="segment order-last w-full min-[33rem]:order-none min-[33rem]:w-auto"
         >
           <button
             type="button"
@@ -429,8 +451,8 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
             {t("path")}
           </button>
         </div>
-        <div className="ms-auto flex items-center justify-end gap-1 lg:flex-1">
-          <div className="hidden items-center gap-1 sm:flex">
+        <div className="ms-auto flex items-center justify-end gap-1 min-[33rem]:flex-1">
+          <div className="hidden items-center gap-1 lg:flex">
             <Button
               variant="ghost"
               size="icon-sm"
@@ -488,7 +510,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-11 sm:hidden"
+                className="size-11 lg:hidden"
                 aria-label={header("menu")}
               >
                 <Menu />
@@ -523,12 +545,11 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
         </div>
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+      <div className="workspace-body min-h-0 flex-1">
         <aside
           className={cn(
-            "workspace-panel flex w-full shrink-0 flex-col border-b bg-background lg:w-72 lg:border-r lg:border-b-0",
-            !mobileEdit && "max-lg:hidden",
-            !left && "lg:hidden",
+            "workspace-editor flex min-h-0 min-w-0 flex-col bg-background sm:w-72 sm:border-r",
+            !left && "hidden",
           )}
           aria-label={t("editMachine")}
         >
@@ -541,23 +562,26 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
                 className="-me-2 lg:hidden"
                 aria-label={t("closeEditor")}
                 title={t("closeEditor")}
-                onClick={() => setMobileEdit(false)}
+                onClick={() => setMobilePanel(null)}
               >
                 <X />
               </Button>
             }
           />
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             <Editor />
           </div>
         </aside>
 
         <section
-          className="flex min-w-0 flex-1 flex-col"
+          className={cn(
+            "workspace-art flex min-h-0 min-w-0 flex-col",
+            (left || right) && "max-sm:hidden",
+          )}
           aria-label={t("diagram")}
         >
           <PracticeBanner />
-          <div className="relative h-[clamp(13rem,35dvh,30rem)] min-h-0 bg-surface lg:h-auto lg:flex-1">
+          <div className="relative min-h-0 flex-1 bg-surface">
             {path ? (
               step && result ? (
                 <RuntimeCanvas
@@ -580,247 +604,246 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
                 editable
               />
             )}
-            <p className="pointer-events-none absolute bottom-14 left-3 max-w-64 rounded-md bg-surface/90 px-2 py-1 text-xs text-secondary backdrop-blur-sm max-md:hidden">
+            <p className="workspace-hint pointer-events-none absolute bottom-14 left-3 max-w-64 rounded-md bg-surface/90 px-2 py-1 text-xs text-secondary backdrop-blur-sm max-md:hidden">
               {path ? t("pathHint") : t("editHint")}
             </p>
-            <div className="pointer-events-none absolute right-3 bottom-3 rounded-md bg-surface/90 px-2 py-1.5 backdrop-blur-sm max-sm:hidden">
+            <div className="workspace-hint pointer-events-none absolute right-3 bottom-3 rounded-md bg-surface/90 px-2 py-1.5 backdrop-blur-sm max-sm:hidden">
               <Legend />
             </div>
           </div>
-
-          <section
-            className="shrink-0 border-t bg-background px-4 py-3"
-            aria-label={t("controls")}
+        </section>
+        <section
+          className="workspace-controls min-w-0 overflow-y-auto overscroll-contain border-t bg-background px-3 pt-2 sm:px-4 sm:pt-3"
+          aria-label={t("controls")}
+        >
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              setPath(true)
+              run()
+            }}
+            className="mx-auto flex max-w-3xl flex-col gap-1.5 sm:gap-2.5"
           >
-            <form
-              onSubmit={(event) => {
-                event.preventDefault()
-                setPath(true)
-                run()
-              }}
-              className="mx-auto flex max-w-3xl flex-col gap-2.5"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                <Label
-                  htmlFor={`${id}-input`}
-                  className="text-xs font-medium text-secondary"
-                >
-                  {t("input")}
-                </Label>
-                <Label
-                  htmlFor={`${id}-tokens`}
-                  className="flex items-center gap-1.5 text-xs font-normal text-secondary"
-                >
-                  <Checkbox
-                    id={`${id}-tokens`}
-                    checked={tokenMode}
-                    onCheckedChange={(value) => {
-                      setTokenMode(value === true)
-                      setPath(true)
-                    }}
-                  />
-                  {t("tokenMode")}
-                </Label>
-              </div>
-              <div className="flex gap-2 max-sm:[&>button]:min-h-11 max-sm:[&>button]:min-w-11">
-                <Input
-                  id={`${id}-input`}
-                  value={input}
-                  onChange={(event) => {
-                    setInput(event.currentTarget.value)
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+              <Label
+                htmlFor={`${id}-input`}
+                className="text-xs font-medium text-secondary"
+              >
+                {t("input")}
+              </Label>
+              <Label
+                htmlFor={`${id}-tokens`}
+                className="flex items-center gap-1.5 text-xs font-normal text-secondary"
+              >
+                <Checkbox
+                  id={`${id}-tokens`}
+                  checked={tokenMode}
+                  onCheckedChange={(value) => {
+                    setTokenMode(value === true)
                     setPath(true)
                   }}
-                  maxLength={10000}
-                  autoComplete="off"
-                  spellCheck={false}
-                  aria-invalid={inputReport?.errors[0] ? true : undefined}
-                  aria-describedby={`${id}-symbols`}
-                  className="h-11 min-w-0 flex-1 font-mono sm:h-9"
                 />
-                <Button
-                  type="button"
-                  size="icon"
-                  className="font-mono"
-                  aria-label={t("emptyInput")}
-                  title={t("emptyInput")}
-                  onClick={() => {
-                    setInput("")
-                    setPath(true)
-                  }}
-                >
-                  ε
-                </Button>
-                <Button
-                  type="submit"
-                  variant="default"
-                  size="default"
-                  disabled={!step}
-                >
-                  <Play />
-                  {t("run")}
-                </Button>
-              </div>
-              <p
-                id={`${id}-symbols`}
-                className={cn(
-                  "text-xs break-words",
-                  inputReport?.errors[0] ? "text-danger" : "text-secondary",
-                )}
-              >
-                {inputReport?.errors[0]
-                  ? diagnostic(
-                      inputReport.errors[0].messageKey,
-                      inputReport.errors[0].params ?? {},
-                    )
-                  : t("symbols", {
-                      symbols: machine.alphabet.join(", ") || "∅",
-                    })}
-              </p>
-              <div className="flex flex-wrap items-center gap-1 max-sm:gap-0 max-sm:[&>button]:min-h-11 max-sm:[&>button]:min-w-11">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  disabled={!step || position === 0}
-                  onClick={() => showStep(0)}
-                  aria-label={t("restart")}
-                  title={t("restart")}
-                >
-                  <RotateCcw />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  disabled={!step || position === 0}
-                  onClick={() => showStep(position - 1)}
-                  aria-label={t("previous")}
-                  title={`${t("previous")} (←)`}
-                >
-                  <ChevronLeft />
-                </Button>
-                <Button
-                  type="button"
-                  size="icon-sm"
-                  disabled={!last}
-                  onClick={() => {
-                    setPath(true)
-                    toggle()
-                  }}
-                  aria-label={playing && !atEnd ? t("pause") : t("play")}
-                  title={playing && !atEnd ? t("pause") : t("play")}
-                >
-                  {playing && !atEnd ? <Pause /> : <Play />}
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  disabled={!step || atEnd}
-                  onClick={() => showStep(position + 1)}
-                  aria-label={t("next")}
-                  title={`${t("next")} (→)`}
-                >
-                  <ChevronRight />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  disabled={!step || atEnd}
-                  aria-label={t("finish")}
-                  title={t("finish")}
-                  onClick={() => result && showStep(result.steps.length - 1)}
-                >
-                  <SkipForward />
-                </Button>
-                <div className="mx-2 flex min-w-24 flex-1 items-center gap-3 max-sm:order-last max-sm:mx-0 max-sm:mt-1 max-sm:basis-full">
-                  <Slider
-                    min={0}
-                    max={Math.max(1, last)}
-                    value={[position]}
-                    disabled={!last}
-                    thumbLabel={t("trace", { position, total: last })}
-                    onValueChange={([value]) => showStep(value)}
-                  />
-                  <span className="shrink-0 font-mono text-xs text-secondary tabular-nums">
-                    {position}/{last}
-                  </span>
-                </div>
-                <Select
-                  value={String(speed)}
-                  onValueChange={(value) => setSpeed(Number(value))}
-                >
-                  <SelectTrigger
-                    size="sm"
-                    aria-label={t("speed")}
-                    title={t("speed")}
-                    className="w-[4.5rem] font-mono text-xs max-sm:ms-auto max-sm:w-16 max-sm:px-1"
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {[0.25, 0.5, 1, 1.5, 2, 4].map((amount) => (
-                      <SelectItem
-                        value={String(amount)}
-                        key={amount}
-                        className="font-mono text-xs"
-                      >
-                        {amount}×
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </form>
-            <div className="mx-auto mt-3 flex max-w-3xl items-center justify-between gap-3 border-t pt-3">
-              <div className="min-w-0 text-sm break-words text-secondary">
-                <p
-                  role="status"
-                  className={cn(
-                    "text-sm font-semibold",
-                    verdict === "accepted"
-                      ? "text-accent"
-                      : verdict
-                        ? "text-danger"
-                        : "text-foreground",
-                  )}
-                >
-                  {announcement}
-                </p>
-                {step && atEnd && result?.accepted != null && (
-                  <p>
-                    {t(
-                      result.accepted
-                        ? "reasonAccepted"
-                        : step.explanationKey === "deadEnd"
-                          ? "reasonDeadEnd"
-                          : "reasonRejected",
-                    )}
-                  </p>
-                )}
-              </div>
+                {t("tokenMode")}
+              </Label>
+            </div>
+            <div className="flex gap-2 max-sm:[&>button]:min-h-11 max-sm:[&>button]:min-w-11">
+              <Input
+                id={`${id}-input`}
+                value={input}
+                onChange={(event) => {
+                  setInput(event.currentTarget.value)
+                  setPath(true)
+                }}
+                maxLength={10000}
+                autoComplete="off"
+                spellCheck={false}
+                aria-invalid={inputReport?.errors[0] ? true : undefined}
+                aria-describedby={`${id}-symbols`}
+                className="h-11 min-w-0 flex-1 font-mono sm:h-9"
+              />
               <Button
-                size="sm"
-                className="max-sm:h-11"
-                ref={analysisToggle}
-                aria-expanded={right}
-                aria-controls={`${id}-analysis`}
-                onClick={() => setPanel("analysisOpen", !right)}
+                type="button"
+                size="icon"
+                className="font-mono"
+                aria-label={t("emptyInput")}
+                title={t("emptyInput")}
+                onClick={() => {
+                  setInput("")
+                  setPath(true)
+                }}
               >
-                <PanelRight />
-                {t("analysis")}
-                {report.errors.length > 0 && (
-                  <CircleAlert className="text-danger" />
-                )}
+                ε
+              </Button>
+              <Button
+                type="submit"
+                variant="default"
+                size="default"
+                disabled={!step}
+              >
+                <Play />
+                {t("run")}
               </Button>
             </div>
-          </section>
+            <p
+              id={`${id}-symbols`}
+              className={cn(
+                "max-h-10 overflow-y-auto text-xs break-words",
+                inputReport?.errors[0] ? "text-danger" : "text-secondary",
+              )}
+            >
+              {inputReport?.errors[0]
+                ? diagnostic(
+                    inputReport.errors[0].messageKey,
+                    inputReport.errors[0].params ?? {},
+                  )
+                : t("symbols", {
+                    symbols: machine.alphabet.join(", ") || "∅",
+                  })}
+            </p>
+            <div className="workspace-playback flex flex-wrap items-center gap-1 max-sm:gap-0 max-sm:[&>button]:min-h-11 max-sm:[&>button]:min-w-11">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                disabled={!step || position === 0}
+                onClick={() => showStep(0)}
+                aria-label={t("restart")}
+                title={t("restart")}
+              >
+                <RotateCcw />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                disabled={!step || position === 0}
+                onClick={() => showStep(position - 1)}
+                aria-label={t("previous")}
+                title={`${t("previous")} (←)`}
+              >
+                <ChevronLeft />
+              </Button>
+              <Button
+                type="button"
+                size="icon-sm"
+                disabled={!last}
+                onClick={() => {
+                  setPath(true)
+                  toggle()
+                }}
+                aria-label={playing && !atEnd ? t("pause") : t("play")}
+                title={playing && !atEnd ? t("pause") : t("play")}
+              >
+                {playing && !atEnd ? <Pause /> : <Play />}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                disabled={!step || atEnd}
+                onClick={() => showStep(position + 1)}
+                aria-label={t("next")}
+                title={`${t("next")} (→)`}
+              >
+                <ChevronRight />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                disabled={!step || atEnd}
+                aria-label={t("finish")}
+                title={t("finish")}
+                onClick={() => result && showStep(result.steps.length - 1)}
+              >
+                <SkipForward />
+              </Button>
+              <div className="workspace-timeline mx-2 flex min-w-24 flex-1 items-center gap-3 max-sm:order-last max-sm:mx-0 max-sm:mt-1 max-sm:basis-full">
+                <Slider
+                  min={0}
+                  max={Math.max(1, last)}
+                  value={[position]}
+                  disabled={!last}
+                  thumbLabel={t("trace", { position, total: last })}
+                  onValueChange={([value]) => showStep(value)}
+                />
+                <span className="shrink-0 font-mono text-xs text-secondary tabular-nums">
+                  {position}/{last}
+                </span>
+              </div>
+              <Select
+                value={String(speed)}
+                onValueChange={(value) => setSpeed(Number(value))}
+              >
+                <SelectTrigger
+                  size="sm"
+                  aria-label={t("speed")}
+                  title={t("speed")}
+                  className="w-[4.5rem] font-mono text-xs max-sm:ms-auto max-sm:w-16 max-sm:px-1"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {[0.25, 0.5, 1, 1.5, 2, 4].map((amount) => (
+                    <SelectItem
+                      value={String(amount)}
+                      key={amount}
+                      className="font-mono text-xs"
+                    >
+                      {amount}×
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </form>
+          <div className="workspace-result mx-auto mt-2 flex max-w-3xl items-center justify-between gap-3 border-t pt-2 sm:mt-3 sm:pt-3">
+            <div className="min-w-0 text-sm break-words text-secondary">
+              <p
+                role="status"
+                className={cn(
+                  "text-sm font-semibold",
+                  verdict === "accepted"
+                    ? "text-accent"
+                    : verdict
+                      ? "text-danger"
+                      : "text-foreground",
+                )}
+              >
+                {announcement}
+              </p>
+              {step && atEnd && result?.accepted != null && (
+                <p>
+                  {t(
+                    result.accepted
+                      ? "reasonAccepted"
+                      : step.explanationKey === "deadEnd"
+                        ? "reasonDeadEnd"
+                        : "reasonRejected",
+                  )}
+                </p>
+              )}
+            </div>
+            <Button
+              size="sm"
+              className="max-sm:h-11"
+              ref={analysisToggle}
+              aria-expanded={right}
+              aria-controls={`${id}-analysis`}
+              onClick={() => showAnalysis(!right)}
+            >
+              <PanelRight />
+              {t("analysis")}
+              {report.errors.length > 0 && (
+                <CircleAlert className="text-danger" />
+              )}
+            </Button>
+          </div>
         </section>
 
         <aside
           className={cn(
-            "workspace-panel flex min-w-0 shrink-0 flex-col border-t bg-background lg:w-80 lg:border-t-0 lg:border-l",
+            "workspace-analysis flex min-h-0 min-w-0 flex-col bg-background sm:w-80 sm:border-l",
             !right && "hidden",
           )}
           id={`${id}-analysis`}
@@ -834,7 +857,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
                 variant="ghost"
                 aria-label={t("closeAnalysis")}
                 onClick={() => {
-                  setPanel("analysisOpen", false)
+                  showAnalysis(false)
                   analysisToggle.current?.focus()
                 }}
               >
@@ -842,7 +865,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
               </Button>
             }
           />
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             <div className="flex flex-col gap-4 border-b p-4 empty:hidden">
               {step && (
                 <div className="space-y-1 text-sm break-words text-secondary">

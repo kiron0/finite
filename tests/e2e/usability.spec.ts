@@ -109,3 +109,66 @@ test("compact Bangla toolbar keeps editing and playback reachable @mobile", asyn
   await menu.click()
   await expect(page.getByRole("menu")).toBeVisible()
 })
+
+test("diagram fills the space above pinned playback controls @mobile", async ({
+  page,
+}) => {
+  await page.goto("/en/simulator")
+  const controls = page.getByRole("region", { name: "Simulation controls" })
+  const pane = page.locator("[data-canvas-pane]")
+  const analysis = page.getByRole("button", { name: "Analysis", exact: true })
+  const previous = page.getByRole("button", { name: "Previous step" })
+  for (const [width, height] of [
+    [390, 844],
+    [768, 1024],
+    [844, 390],
+    [568, 320],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await expect(pane).toBeVisible()
+    const header = await page.locator(".workspace header").boundingBox()
+    const canvas = await pane.boundingBox()
+    const bottom = await controls.boundingBox()
+    expect(canvas!.y).toBeCloseTo(header!.height, 0)
+    expect(canvas!.height).toBeGreaterThan(height * 0.3)
+    expect(canvas!.y + canvas!.height).toBeCloseTo(bottom!.y, 0)
+    expect(bottom!.y + bottom!.height).toBeCloseTo(height, 0)
+    await expect(analysis).toBeInViewport({ ratio: 1 })
+    await expect(previous).toBeInViewport({ ratio: 1 })
+    expect(
+      await page.evaluate(() => document.documentElement.scrollHeight),
+    ).toBe(height)
+  }
+})
+
+test("mobile panels and the transition table scroll independently of playback @mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 740 })
+  await page.goto("/en/simulator")
+  const controls = page.getByRole("region", { name: "Simulation controls" })
+  const start = await controls.boundingBox()
+  await page.getByRole("button", { name: "Previous step" }).click()
+  await expect(page.getByText("2/3", { exact: true })).toBeVisible()
+  await page.getByRole("button", { name: "Edit", exact: true }).click()
+  await page
+    .getByRole("button", { name: "Export JSON" })
+    .scrollIntoViewIfNeeded()
+  await expect(
+    page.getByRole("button", { name: "Export JSON" }),
+  ).toBeInViewport()
+  expect(await controls.boundingBox()).toEqual(start)
+  await page.getByRole("button", { name: "Analysis", exact: true }).click()
+  await page.getByRole("button", { name: "Transition table" }).click()
+  const cell = page.getByRole("button", { name: /^From q₀ on 0:/ })
+  await cell.scrollIntoViewIfNeeded()
+  await expect(cell).toBeInViewport()
+  expect(await controls.boundingBox()).toEqual(start)
+  await page.getByRole("button", { name: "Close analysis" }).click()
+  await expect(page.locator("[data-canvas-pane]")).toBeVisible()
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await page.getByRole("button", { name: "Analysis", exact: true }).click()
+  await expect(page.locator("[data-canvas-pane]")).toBeInViewport()
+  await expect(cell).toBeInViewport()
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+})

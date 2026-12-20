@@ -23,10 +23,10 @@ export function PracticeBanner() {
   const problem = findProblem(id)
   if (!problem) return null
   return (
-    <div className="space-y-2 border-b bg-highlight/50 px-4 py-3 text-sm">
+    <div className="max-h-[30%] shrink-0 space-y-2 overflow-y-auto overscroll-contain border-b bg-highlight/50 px-4 py-3 text-sm">
       <div className="flex flex-wrap items-center gap-2">
         <GraduationCap className="size-4 text-accent" aria-hidden="true" />
-        <p className="min-w-0 flex-1">
+        <p className="min-w-0 flex-1 max-lg:basis-3/4">
           <span className="font-medium">
             {t(`items.${problem.id}.title`)}:{" "}
           </span>

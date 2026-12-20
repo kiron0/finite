@@ -1,5 +1,6 @@
 import { Header } from "@/components/common/header"
 import { JsonLd } from "@/components/common/json-ld"
+import { ScrollTo } from "@/components/common/scroll-to"
 import { SiteFooter } from "@/components/common/site-footer"
 import { ArrowRight } from "@/components/icons"
 import { Button } from "@/components/ui/button"
@@ -48,12 +49,13 @@ export function Home() {
                   <ArrowRight />
                 </Link>
               </Button>
-              <a
-                className="inline-flex min-h-11 items-center text-secondary transition-colors hover:text-foreground"
-                href="#guide"
+              <ScrollTo
+                target="guide"
+                variant="ghost"
+                className="h-11 px-3 font-normal text-secondary"
               >
                 {t("guide")}
-              </a>
+              </ScrollTo>
             </div>
           </div>
           <DfaPreview />

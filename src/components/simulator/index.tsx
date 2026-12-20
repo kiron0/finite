@@ -50,6 +50,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Slider } from "@/components/ui/slider"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { useAutoSave } from "@/hooks/use-auto-save"
 import { useKeptState } from "@/hooks/use-kept-state"
 import { simulate } from "@/lib/automata/engine/simulate"
@@ -438,12 +439,12 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
             <PanelLeft className="max-lg:hidden" />
             {t("edit")}
           </Button>
-          <input
+          <Input
             value={machine.name}
             onChange={(event) => setName(event.target.value)}
             maxLength={120}
             aria-label={t("projectName")}
-            className="hidden h-8 max-w-56 min-w-0 flex-1 truncate rounded-md border border-transparent bg-transparent px-2 text-sm font-medium outline-none hover:border-input focus-visible:border-ring md:block"
+            className="hidden h-8 max-w-56 min-w-0 flex-1 truncate border-transparent bg-transparent! px-2 font-medium shadow-none hover:border-input md:block"
           />
           <span
             role="status"
@@ -461,26 +462,15 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
             {save.status !== "idle" && t(`save-${save.status}`)}
           </span>
         </div>
-        <div
-          role="group"
+        <ToggleGroup
           aria-label={t("traceView")}
-          className="segment order-last w-full min-[33rem]:order-none min-[33rem]:w-auto"
+          className="order-last w-full min-[33rem]:order-none min-[33rem]:w-auto max-sm:[&>button]:min-h-11"
+          value={path ? "path" : "machine"}
+          onValueChange={(value) => setPath(value === "path")}
         >
-          <button
-            type="button"
-            aria-pressed={!path}
-            onClick={() => setPath(false)}
-          >
-            {t("machine")}
-          </button>
-          <button
-            type="button"
-            aria-pressed={path}
-            onClick={() => setPath(true)}
-          >
-            {t("path")}
-          </button>
-        </div>
+          <ToggleGroupItem value="machine">{t("machine")}</ToggleGroupItem>
+          <ToggleGroupItem value="path">{t("path")}</ToggleGroupItem>
+        </ToggleGroup>
         <div className="ms-auto flex items-center justify-end gap-1 min-[33rem]:flex-1">
           <div className="hidden items-center gap-1 lg:flex">
             <Button

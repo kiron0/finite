@@ -60,9 +60,8 @@ test("practice actions and lesson example come before long lists @mobile", async
   await expect(
     page.getByRole("button", { name: "Check current machine" }),
   ).toBeInViewport({ ratio: 1 })
-  await page
-    .getByRole("combobox", { name: "All problems" })
-    .selectOption({ index: 1 })
+  await page.getByRole("combobox", { name: "All problems" }).click()
+  await page.getByRole("option", { name: /^Even number of 0s/ }).click()
   await expect(
     page.getByRole("heading", { name: "Even number of 0s" }),
   ).toBeVisible()

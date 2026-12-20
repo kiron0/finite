@@ -1,6 +1,16 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
+import { Label } from "@/components/ui/label"
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { Textarea } from "@/components/ui/textarea"
 import { simulate } from "@/lib/automata/engine/simulate"
 import { cn } from "@/lib/utils"
@@ -64,12 +74,12 @@ export function Batch({
   return (
     <PanelSection title={t("title")}>
       <div className="space-y-3">
-        <label
-          className="block text-sm text-secondary"
+        <Label
+          className="block text-sm font-normal text-secondary"
           htmlFor="finit-batch-words"
         >
           {t("help")}
-        </label>
+        </Label>
         <Textarea
           id="finit-batch-words"
           className="block w-full font-mono text-sm"
@@ -93,21 +103,21 @@ export function Batch({
         </Button>
         {rows && (
           <div className="max-h-64 overflow-auto rounded-lg border bg-surface">
-            <table className="w-full text-left text-sm">
-              <caption className="sr-only">{t("title")}</caption>
-              <thead className="sticky top-0 bg-surface text-xs">
-                <tr className="border-b">
-                  <th className="px-3 py-2">{t("word")}</th>
-                  <th className="px-3 py-2">{t("result")}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table>
+              <TableCaption className="sr-only">{t("title")}</TableCaption>
+              <TableHeader className="sticky top-0 bg-surface text-xs">
+                <TableRow className="border-b">
+                  <TableHead className="px-3 py-2">{t("word")}</TableHead>
+                  <TableHead className="px-3 py-2">{t("result")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {rows.map((row, index) => (
-                  <tr key={index} className="border-b last:border-b-0">
-                    <td className="px-3 py-1.5 font-mono break-all whitespace-pre-wrap">
+                  <TableRow key={index} className="border-b last:border-b-0">
+                    <TableCell className="px-3 py-1.5 font-mono break-all whitespace-pre-wrap">
                       {row.word || "ε"}
-                    </td>
-                    <td
+                    </TableCell>
+                    <TableCell
                       className={cn(
                         "px-3 py-1.5",
                         row.status === "accepted"
@@ -116,11 +126,11 @@ export function Batch({
                       )}
                     >
                       {t(row.status)}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
       </div>

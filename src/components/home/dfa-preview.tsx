@@ -10,6 +10,7 @@ import {
 import { RuntimeCanvas } from "@/components/simulator/canvas/runtime"
 import { usePlayback } from "@/components/simulator/simulation/use-playback"
 import { Button } from "@/components/ui/button"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { endsInOne } from "@/data/examples/dfa"
 import { useKeptState } from "@/hooks/use-kept-state"
 import { simulate } from "@/lib/automata/engine/simulate"
@@ -35,21 +36,24 @@ export function DfaPreview() {
           <span className="font-mono text-xs text-secondary">DFA</span>
           {home("example")}
         </h2>
-        <div role="group" aria-label={home("try")} className="segment">
+        <ToggleGroup
+          aria-label={home("try")}
+          value={input}
+          onValueChange={setInput}
+        >
           {["101", "10", "111"].map((example) => (
-            <button
+            <ToggleGroupItem
               key={example}
-              aria-pressed={input === example}
+              value={example}
               className="font-mono"
               onClick={() => {
-                setInput(example)
                 if (input === example) seek(last)
               }}
             >
               {example}
-            </button>
+            </ToggleGroupItem>
           ))}
-        </div>
+        </ToggleGroup>
       </div>
       <div className="h-56 sm:h-72">
         <RuntimeCanvas

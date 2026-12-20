@@ -1,6 +1,7 @@
 "use client"
 
 import { Canvas } from "@/components/simulator/canvas"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { library, type AutomataExample } from "@/data/examples/library"
 import { useKeptState } from "@/hooks/use-kept-state"
 import { Link } from "@/i18n/navigation"
@@ -20,18 +21,18 @@ export function ExampleList() {
   )
   return (
     <div className="space-y-6">
-      <div role="group" aria-label={t("filter")} className="segment w-fit">
+      <ToggleGroup
+        aria-label={t("filter")}
+        className="w-fit max-w-full"
+        value={group}
+        onValueChange={setGroup}
+      >
         {groups.map((value) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={group === value}
-            onClick={() => setGroup(value)}
-          >
+          <ToggleGroupItem key={value} value={value}>
             {value === "all" ? t("all") : t(`group-${value}`)}
-          </button>
+          </ToggleGroupItem>
         ))}
-      </div>
+      </ToggleGroup>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((example) => (
           <ExampleCard key={example.slug} example={example} />

@@ -5,6 +5,7 @@ import { RuntimeCanvas } from "@/components/simulator/canvas/runtime"
 import { usePlayback } from "@/components/simulator/simulation/use-playback"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { Slider } from "@/components/ui/slider"
 import { findExample } from "@/data/examples/library"
 import { useKeptState } from "@/hooks/use-kept-state"
@@ -53,9 +54,9 @@ export function LessonMachine({
         )}
       </div>
       <div className="flex flex-wrap items-center gap-2 border-t bg-background p-3">
-        <label htmlFor={id} className="sr-only">
+        <Label htmlFor={id} className="sr-only">
           {t("input")}
-        </label>
+        </Label>
         <Input
           id={id}
           value={input}

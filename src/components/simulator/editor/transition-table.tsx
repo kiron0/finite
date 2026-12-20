@@ -10,6 +10,16 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import {
   addState,
   addSymbol,
@@ -17,12 +27,17 @@ import {
   removeSymbol,
   setCellTargets,
 } from "@/lib/automata/edit"
-import { transitionTable, type TableCell } from "@/lib/automata/serializers"
+import {
+  transitionTable,
+  type TableCell as Cell,
+} from "@/lib/automata/serializers"
 import { cn } from "@/lib/utils"
 import { useMachineStore } from "@/stores/machine-store"
 import { useTranslations } from "next-intl"
 import { useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { useCommands } from "../commands"
+
+const none = "\u2205"
 
 function CellEditor({
   from,
@@ -33,7 +48,7 @@ function CellEditor({
   onKey,
 }: {
   from: string
-  cell: TableCell
+  cell: Cell
   row: number
   column: number
   active: boolean
@@ -57,8 +72,10 @@ function CellEditor({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           data-cell={`${row}:${column}`}
           onKeyDown={onKey}
           aria-label={t("cell", {
@@ -67,7 +84,7 @@ function CellEditor({
             targets: text ?? "∅",
           })}
           className={cn(
-            "flex h-8 w-full min-w-12 items-center justify-center rounded-md px-2 font-mono text-sm break-all transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
+            "w-full min-w-12 px-2 font-mono font-normal break-all whitespace-normal",
             !cell.targets.length && "text-secondary",
             cell.missing &&
               "bg-amber-500/12 text-amber-700 dark:text-amber-300",
@@ -76,31 +93,19 @@ function CellEditor({
           )}
         >
           {text}
-        </button>
+        </Button>
       </PopoverTrigger>
       <PopoverContent className="w-56" align="center">
         <p className="mb-2 font-mono text-xs text-secondary">
           δ({fromLabel}, {symbol})
         </p>
-        <div className="grid max-h-56 gap-1 overflow-auto">
-          {!multiple && (
-            <Label className="flex items-center gap-2 rounded px-1 py-1 font-normal hover:bg-muted">
-              <input
-                type="radio"
-                name={`${from}-${symbol}`}
-                checked={!cell.targets.length}
-                onChange={() => set([])}
-                className="accent-[var(--accent)]"
-              />
-              <span className="font-mono">∅</span>
-            </Label>
-          )}
-          {machine.states.map((state) => (
-            <Label
-              key={state.id}
-              className="flex items-center gap-2 rounded px-1 py-1 font-normal hover:bg-muted"
-            >
-              {multiple ? (
+        {multiple ? (
+          <div className="grid max-h-56 gap-1 overflow-auto">
+            {machine.states.map((state) => (
+              <Label
+                key={state.id}
+                className="flex items-center gap-2 rounded px-1 py-1 font-normal hover:bg-muted"
+              >
                 <Checkbox
                   checked={cell.targets.includes(state.id)}
                   onCheckedChange={(value) =>
@@ -111,21 +116,28 @@ function CellEditor({
                     )
                   }
                 />
-              ) : (
-                <input
-                  type="radio"
-                  name={`${from}-${symbol}`}
-                  checked={
-                    cell.targets.length === 1 && cell.targets[0] === state.id
-                  }
-                  onChange={() => set([state.id])}
-                  className="accent-[var(--accent)]"
-                />
-              )}
-              <span className="font-mono">{state.label}</span>
-            </Label>
-          ))}
-        </div>
+                <span className="font-mono">{state.label}</span>
+              </Label>
+            ))}
+          </div>
+        ) : (
+          <RadioGroup
+            className="max-h-56 gap-1 overflow-auto"
+            aria-label={`δ(${fromLabel}, ${symbol})`}
+            value={cell.targets.length === 1 ? cell.targets[0] : none}
+            onValueChange={(value) => set(value === none ? [] : [value])}
+          >
+            {[{ id: none, label: "∅" }, ...machine.states].map((state) => (
+              <Label
+                key={state.id}
+                className="flex items-center gap-2 rounded px-1 py-1 font-normal hover:bg-muted"
+              >
+                <RadioGroupItem value={state.id} />
+                <span className="font-mono">{state.label}</span>
+              </Label>
+            ))}
+          </RadioGroup>
+        )}
       </PopoverContent>
     </Popover>
   )
@@ -190,15 +202,15 @@ export function TransitionTable({ active }: { active: string[] }) {
       </div>
       {machine.states.length ? (
         <div className="max-h-96 overflow-auto rounded-lg border bg-surface">
-          <table className="w-full text-left text-sm">
-            <caption className="sr-only">{t("caption")}</caption>
-            <thead className="sticky top-0 z-10 bg-surface text-xs">
-              <tr className="border-b">
-                <th scope="col" className="px-2 py-2">
+          <Table>
+            <TableCaption className="sr-only">{t("caption")}</TableCaption>
+            <TableHeader className="sticky top-0 z-10 bg-surface text-xs">
+              <TableRow className="border-b">
+                <TableHead scope="col" className="px-2 py-2">
                   {t("state")}
-                </th>
+                </TableHead>
                 {table.columns.map((column) => (
-                  <th
+                  <TableHead
                     key={column ?? "ε"}
                     scope="col"
                     className="px-1 py-2 text-center font-mono"
@@ -206,42 +218,46 @@ export function TransitionTable({ active }: { active: string[] }) {
                     <span className="inline-flex items-center gap-0.5">
                       {column ?? "ε"}
                       {column !== null && (
-                        <button
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="icon-xs"
                           aria-label={editor("removeSymbol", {
                             symbol: column,
                           })}
                           title={editor("removeSymbol", { symbol: column })}
-                          className="grid size-4 place-items-center rounded text-secondary hover:text-danger"
+                          className="size-4 text-secondary hover:bg-transparent hover:text-danger"
                           onClick={() => edit((m) => removeSymbol(m, column))}
                         >
                           <X className="size-3" />
-                        </button>
+                        </Button>
                       )}
                     </span>
-                  </th>
+                  </TableHead>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {table.rows.map((row, r) => (
-                <tr key={row.state} className="border-b last:border-b-0">
-                  <th
+                <TableRow key={row.state} className="border-b last:border-b-0">
+                  <TableHead
                     scope="row"
                     className="px-2 py-1 font-mono font-normal text-foreground"
                   >
                     <span className="inline-flex items-center gap-1">
-                      <button
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="icon-xs"
                         aria-label={editor("removeState", { state: row.label })}
                         title={editor("removeState", { state: row.label })}
-                        className="grid size-4 place-items-center rounded text-secondary hover:text-danger"
+                        className="size-4 text-secondary hover:bg-transparent hover:text-danger"
                         onClick={() =>
                           edit((m) => removeStates(m, [row.state]))
                         }
                       >
                         <X className="size-3" />
-                      </button>
+                      </Button>
                       <span className="text-secondary" aria-hidden="true">
                         {row.initial ? "→" : ""}
                         {row.accepting ? "*" : ""}
@@ -261,9 +277,9 @@ export function TransitionTable({ active }: { active: string[] }) {
                         {row.label}
                       </span>
                     </span>
-                  </th>
+                  </TableHead>
                   {row.cells.map((cell, c) => (
-                    <td key={cell.symbol ?? "ε"} className="px-1 py-1">
+                    <TableCell key={cell.symbol ?? "ε"} className="px-1 py-1">
                       <CellEditor
                         from={row.state}
                         cell={cell}
@@ -274,12 +290,12 @@ export function TransitionTable({ active }: { active: string[] }) {
                         )}
                         onKey={onKey(r, c)}
                       />
-                    </td>
+                    </TableCell>
                   ))}
-                </tr>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       ) : (
         <p className="text-sm text-secondary">{editor("empty")}</p>

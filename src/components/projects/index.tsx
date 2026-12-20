@@ -244,14 +244,16 @@ export function Projects() {
                     />
                   </form>
                 ) : (
-                  <button
+                  <Button
                     type="button"
-                    className="min-w-0 flex-1 truncate text-left font-medium hover:underline"
+                    variant="ghost"
+                    size="sm"
+                    className="-ms-2 min-w-0 flex-1 justify-start truncate px-2 text-left text-base"
                     onClick={() => setRenaming(record.id)}
                     title={t("rename")}
                   >
-                    {record.name}
-                  </button>
+                    <span className="truncate">{record.name}</span>
+                  </Button>
                 )}
                 <Button
                   size="icon-sm"

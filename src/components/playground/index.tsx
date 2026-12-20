@@ -4,6 +4,13 @@ import { OpenMachine } from "@/components/common/open-machine"
 import { CheckCircle, Circle } from "@/components/icons"
 import { Canvas } from "@/components/simulator/canvas"
 import { Button } from "@/components/ui/button"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { problems } from "@/data/problems"
 import { useKeptState } from "@/hooks/use-kept-state"
 import { addState, blankMachine } from "@/lib/automata/edit"
@@ -51,14 +58,16 @@ export function Playground() {
           <span className="text-secondary">
             {t("progress", { solved, total: problems.length })}
           </span>
-          <button
+          <Button
             type="button"
-            className="min-h-11 text-xs text-secondary hover:text-foreground disabled:hidden lg:min-h-6"
+            variant="ghost"
+            size="xs"
+            className="text-secondary disabled:hidden max-lg:min-h-11"
             disabled={!solved}
             onClick={reset}
           >
             {t("reset")}
-          </button>
+          </Button>
         </div>
         <div
           className="h-1.5 overflow-hidden rounded-full bg-muted"
@@ -73,28 +82,32 @@ export function Playground() {
             style={{ width: `${(solved / problems.length) * 100}%` }}
           />
         </div>
-        <select
-          className="h-11 w-full min-w-0 rounded-lg border border-input bg-surface px-3 lg:hidden"
-          aria-label={t("allProblems")}
-          value={selected}
-          onChange={(event) => chooseProblem(event.target.value)}
-        >
-          {problems.map((entry) => (
-            <option key={entry.id} value={entry.id}>
-              {t(`items.${entry.id}.title`)} · {t(entry.difficulty)}
-              {progress[entry.id] ? " · " + t("solved") : ""}
-            </option>
-          ))}
-        </select>
+        <Select value={selected} onValueChange={chooseProblem}>
+          <SelectTrigger
+            aria-label={t("allProblems")}
+            className="h-11 w-full min-w-0 lg:hidden"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {problems.map((entry) => (
+              <SelectItem key={entry.id} value={entry.id} className="min-h-11">
+                {t(`items.${entry.id}.title`)} · {t(entry.difficulty)}
+                {progress[entry.id] ? " · " + t("solved") : ""}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <ul className="hidden space-y-1 lg:block">
           {problems.map((entry) => (
             <li key={entry.id}>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
                 aria-current={entry.id === selected ? "true" : undefined}
                 onClick={() => chooseProblem(entry.id)}
                 className={cn(
-                  "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-muted",
+                  "h-auto w-full justify-start gap-2 rounded-lg px-3 py-2 text-left font-normal",
                   entry.id === selected && "bg-muted font-medium",
                 )}
               >
@@ -115,7 +128,7 @@ export function Playground() {
                 <span className="text-xs text-secondary">
                   {t(entry.difficulty)}
                 </span>
-              </button>
+              </Button>
             </li>
           ))}
         </ul>

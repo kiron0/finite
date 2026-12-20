@@ -19,6 +19,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { examples } from "@/data/examples"
 import { library } from "@/data/examples/library"
 import { useAlgorithm } from "@/hooks/use-algorithm"
@@ -160,18 +168,18 @@ function SubsetView({
       <Diagram machine={value.machine} />
       <Section title={t("subsets")}>
         <div className="overflow-auto rounded-lg border">
-          <table className="w-full text-left text-sm">
-            <thead className="text-xs">
-              <tr className="border-b">
-                <th className="px-3 py-2">{t("dfaState")}</th>
-                <th className="px-3 py-2">
+          <Table>
+            <TableHeader className="text-xs">
+              <TableRow className="border-b">
+                <TableHead className="px-3 py-2">{t("dfaState")}</TableHead>
+                <TableHead className="px-3 py-2">
                   {t("nfaStates", { type: typeName(source.type) })}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {value.subsets.map((row) => (
-                <tr
+                <TableRow
                   key={row.id}
                   className={cn(
                     "border-b font-mono last:border-b-0",
@@ -180,16 +188,18 @@ function SubsetView({
                       "bg-highlight",
                   )}
                 >
-                  <td className="px-3 py-1.5">
+                  <TableCell className="px-3 py-1.5">
                     {row.id === value.machine.initialStateId ? "→ " : ""}
                     {row.accepting ? "* " : ""}
                     {row.label}
-                  </td>
-                  <td className="px-3 py-1.5">{row.stateLabel}</td>
-                </tr>
+                  </TableCell>
+                  <TableCell className="px-3 py-1.5">
+                    {row.stateLabel}
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </Section>
       {value.steps.length > 0 && (
@@ -244,29 +254,31 @@ function ClosureView({
       <Section title={t("closures")}>
         <p className="text-xs text-secondary">{t("closureFormula")}</p>
         <div className="overflow-auto rounded-lg border">
-          <table className="w-full text-left text-sm">
-            <thead className="text-xs">
-              <tr className="border-b">
-                <th className="px-3 py-2">{t("state")}</th>
-                <th className="px-3 py-2">ε-closure</th>
-                <th className="px-3 py-2">{t("accepting")}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table>
+            <TableHeader className="text-xs">
+              <TableRow className="border-b">
+                <TableHead className="px-3 py-2">{t("state")}</TableHead>
+                <TableHead className="px-3 py-2">ε-closure</TableHead>
+                <TableHead className="px-3 py-2">{t("accepting")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {value.closures.map((row) => (
-                <tr
+                <TableRow
                   key={row.state}
                   className="border-b font-mono last:border-b-0"
                 >
-                  <td className="px-3 py-1.5">{row.label}</td>
-                  <td className="px-3 py-1.5">{row.closureLabel}</td>
-                  <td className="px-3 py-1.5 font-sans">
+                  <TableCell className="px-3 py-1.5">{row.label}</TableCell>
+                  <TableCell className="px-3 py-1.5">
+                    {row.closureLabel}
+                  </TableCell>
+                  <TableCell className="px-3 py-1.5 font-sans">
                     {row.accepting ? t("yes") : t("no")}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </Section>
     </>
@@ -315,25 +327,27 @@ function MinimizeView({ value }: { value: MinimizeResult }) {
       </Section>
       <Section title={t("mapping")}>
         <div className="overflow-auto rounded-lg border">
-          <table className="w-full text-left text-sm">
-            <thead className="text-xs">
-              <tr className="border-b">
-                <th className="px-3 py-2">{t("oldState")}</th>
-                <th className="px-3 py-2">{t("newState")}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table>
+            <TableHeader className="text-xs">
+              <TableRow className="border-b">
+                <TableHead className="px-3 py-2">{t("oldState")}</TableHead>
+                <TableHead className="px-3 py-2">{t("newState")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {value.mapping.map((row) => (
-                <tr
+                <TableRow
                   key={row.state}
                   className="border-b font-mono last:border-b-0"
                 >
-                  <td className="px-3 py-1.5">{row.label}</td>
-                  <td className="px-3 py-1.5">{row.blockLabel}</td>
-                </tr>
+                  <TableCell className="px-3 py-1.5">{row.label}</TableCell>
+                  <TableCell className="px-3 py-1.5">
+                    {row.blockLabel}
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </Section>
     </>

@@ -3,6 +3,15 @@
 import { OpenMachine } from "@/components/common/open-machine"
 import { Canvas } from "@/components/simulator/canvas"
 import { RuntimeCanvas } from "@/components/simulator/canvas/runtime"
+import { Button } from "@/components/ui/button"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import type { AutomataExample } from "@/data/examples/library"
 import { simulate } from "@/lib/automata/engine/simulate"
 import { cn } from "@/lib/utils"
@@ -70,18 +79,18 @@ export function ExampleDetail({ example }: { example: AutomataExample }) {
       <section>
         <h2 className="mb-3 font-medium">{t("tests")}</h2>
         <div className="overflow-hidden rounded-xl border bg-surface">
-          <table className="w-full text-left text-sm">
-            <thead className="text-xs">
-              <tr className="border-b">
-                <th className="px-3 py-2">{t("input")}</th>
-                <th className="px-3 py-2">{t("expected")}</th>
-                <th className="px-3 py-2">{t("actual")}</th>
-                <th className="px-3 py-2">{t("status")}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table>
+            <TableHeader className="text-xs">
+              <TableRow className="border-b">
+                <TableHead className="px-3 py-2">{t("input")}</TableHead>
+                <TableHead className="px-3 py-2">{t("expected")}</TableHead>
+                <TableHead className="px-3 py-2">{t("actual")}</TableHead>
+                <TableHead className="px-3 py-2">{t("status")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((row, index) => (
-                <tr
+                <TableRow
                   key={index}
                   className={cn(
                     "cursor-pointer border-b last:border-b-0 hover:bg-muted/60",
@@ -89,32 +98,35 @@ export function ExampleDetail({ example }: { example: AutomataExample }) {
                   )}
                   onClick={() => setSelected(selected === index ? null : index)}
                 >
-                  <td className="px-3 py-2 font-mono">
-                    <button
+                  <TableCell className="px-3 py-2 font-mono">
+                    <Button
                       type="button"
-                      className="outline-none focus-visible:underline"
+                      variant="link"
+                      size="xs"
+                      className="h-auto p-0 font-mono text-sm font-normal text-current"
+                      aria-pressed={selected === index}
                     >
                       {row.input.join("") || "ε"}
-                    </button>
-                  </td>
-                  <td className="px-3 py-2">
+                    </Button>
+                  </TableCell>
+                  <TableCell className="px-3 py-2">
                     {t(row.expected ? "accepted" : "rejected")}
-                  </td>
-                  <td className="px-3 py-2">
+                  </TableCell>
+                  <TableCell className="px-3 py-2">
                     {t(row.result.accepted ? "accepted" : "rejected")}
-                  </td>
-                  <td
+                  </TableCell>
+                  <TableCell
                     className={cn(
                       "px-3 py-2 font-medium",
                       row.pass ? "text-accent" : "text-danger",
                     )}
                   >
                     {t(row.pass ? "pass" : "fail")}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </section>
     </div>

@@ -20,12 +20,12 @@ test("practice survives reload and leaves other machines alone @mobile", async (
 test("language switch keeps page state and theme @mobile", async ({ page }) => {
   await page.goto("/en/playground")
   await page.getByRole("button", { name: "Switch theme" }).click()
-  const problem = page
-    .getByRole("combobox")
-    .or(page.getByRole("button", { name: /Contains 101/ }))
-  if (await page.getByRole("combobox").isVisible())
-    await page.getByRole("combobox").selectOption("contains-101")
-  else await problem.click()
+  const list = page.getByRole("button", { name: /Contains 101/ })
+  if (await list.isVisible()) await list.click()
+  else {
+    await page.getByRole("combobox", { name: "All problems" }).click()
+    await page.getByRole("option", { name: /Contains 101/ }).click()
+  }
   await page.getByRole("link", { name: "Switch to Bangla" }).click()
   await expect(page).toHaveURL(/\/bn\/playground$/)
   await expect(page.getByRole("heading", { level: 2 })).toHaveText("101 আছে")

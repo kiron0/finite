@@ -1,5 +1,6 @@
 "use client"
 
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { runtimeGraph } from "@/lib/automata/engine/runtime-graph"
 import type { Automaton } from "@/types/automata"
 import type { SimulationResult } from "@/types/simulation"
@@ -61,26 +62,17 @@ export function RuntimeCanvas({
             </span>
           )}
           {canExpand && (
-            <div
-              role="group"
+            <ToggleGroup
               aria-label={t("traceView")}
-              className="segment pointer-events-auto"
+              className="pointer-events-auto max-sm:[&>button]:min-h-11"
+              value={expanded ? "overview" : "recent"}
+              onValueChange={(value) => setOverview(value === "overview")}
             >
-              <button
-                type="button"
-                aria-pressed={!expanded}
-                onClick={() => setOverview(false)}
-              >
-                {t("recent")}
-              </button>
-              <button
-                type="button"
-                aria-pressed={expanded}
-                onClick={() => setOverview(true)}
-              >
+              <ToggleGroupItem value="recent">{t("recent")}</ToggleGroupItem>
+              <ToggleGroupItem value="overview">
                 {t("overview")}
-              </button>
-            </div>
+              </ToggleGroupItem>
+            </ToggleGroup>
           )}
         </div>
       )}

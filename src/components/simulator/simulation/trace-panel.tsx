@@ -1,5 +1,14 @@
 "use client"
 
+import { Button } from "@/components/ui/button"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { computationTree } from "@/lib/automata/engine/computation-tree"
 import { tokenize } from "@/lib/automata/engine/tokenize"
 import { cn } from "@/lib/utils"
@@ -84,22 +93,24 @@ export function TraceTape({
               aria-current={next ? "step" : undefined}
               className="max-w-full"
             >
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="xs"
                 onClick={() => seekTo(pos)}
                 aria-label={t(
                   next ? "nextToken" : read ? "readToken" : "waitingToken",
                   { symbol },
                 )}
                 className={cn(
-                  "grid h-7 min-w-7 place-items-center rounded-md border bg-surface px-2 text-sm break-all transition-colors hover:border-input",
+                  "h-7 min-w-7 px-2 text-sm font-normal break-all whitespace-normal",
                   next &&
                     "border-accent bg-highlight font-semibold text-accent hover:border-accent",
                   read && "bg-muted text-secondary",
                 )}
               >
                 {symbol}
-              </button>
+              </Button>
             </li>
           )
         })}
@@ -144,19 +155,19 @@ export function TraceSections({
     <>
       <PanelSection title={t("history")}>
         <div className="overflow-hidden rounded-lg border bg-surface">
-          <table className="w-full text-left text-sm">
-            <thead className="text-xs">
-              <tr className="border-b">
-                <th className="px-3 py-2">{t("step")}</th>
-                <th className="px-3 py-2">{t("symbol")}</th>
-                <th className="px-3 py-2">{t("states")}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table>
+            <TableHeader className="text-xs">
+              <TableRow className="border-b">
+                <TableHead className="px-3 py-2">{t("step")}</TableHead>
+                <TableHead className="px-3 py-2">{t("symbol")}</TableHead>
+                <TableHead className="px-3 py-2">{t("states")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {visibleRows.map((entry) => {
                 const current = entry.index === position
                 return (
-                  <tr
+                  <TableRow
                     key={entry.index}
                     onClick={() => onSeek(entry.index)}
                     className={cn(
@@ -164,10 +175,12 @@ export function TraceSections({
                       current && "bg-highlight text-accent hover:bg-highlight",
                     )}
                   >
-                    <td className="px-3 py-1.5">
-                      <button
+                    <TableCell className="px-3 py-1.5">
+                      <Button
                         type="button"
-                        className="tabular-nums outline-none focus-visible:underline"
+                        variant="link"
+                        size="xs"
+                        className="h-auto p-0 font-normal text-current tabular-nums"
                         onClick={(event) => {
                           event.stopPropagation()
                           onSeek(entry.index)
@@ -176,19 +189,19 @@ export function TraceSections({
                         aria-label={t("goTo", { number: entry.index })}
                       >
                         {entry.index}
-                      </button>
-                    </td>
-                    <td className="px-3 py-1.5 font-mono break-all">
+                      </Button>
+                    </TableCell>
+                    <TableCell className="px-3 py-1.5 font-mono break-all">
                       {entry.symbol ?? "—"}
-                    </td>
-                    <td className="px-3 py-1.5 font-mono break-all">
+                    </TableCell>
+                    <TableCell className="px-3 py-1.5 font-mono break-all">
                       {names(entry.currentStates)}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 )
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
         {result.steps.length > visibleRows.length && (
           <p className="mt-2 text-xs text-secondary">{t("partialTrace")}</p>

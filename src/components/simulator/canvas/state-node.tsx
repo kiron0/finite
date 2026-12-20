@@ -1,6 +1,7 @@
 "use client"
 
 import { AlertTriangle, ArrowRight } from "@/components/icons"
+import { Input } from "@/components/ui/input"
 import { renameState } from "@/lib/automata/edit"
 import { stateRadius, type Point } from "@/lib/automata/layout/geometry"
 import { cn } from "@/lib/utils"
@@ -30,7 +31,7 @@ function RenameField({ id, label }: { id: string; label: string }) {
     setEditing(null)
   }
   return (
-    <input
+    <Input
       autoFocus
       value={value}
       maxLength={160}
@@ -43,7 +44,7 @@ function RenameField({ id, label }: { id: string; label: string }) {
         if (event.key === "Enter") commit()
         if (event.key === "Escape") setEditing(null)
       }}
-      className="relative w-full bg-transparent px-1 text-center font-mono text-base outline-none"
+      className="relative h-auto w-full rounded-none border-0 bg-transparent! px-1 py-0 text-center font-mono text-base shadow-none focus-visible:ring-0"
     />
   )
 }

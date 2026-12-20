@@ -183,9 +183,11 @@ export function Editor() {
           <ul className="flex flex-wrap gap-1.5">
             {machine.alphabet.map((token) => (
               <li key={token} className="max-w-full">
-                <button
+                <Button
                   type="button"
-                  className="group inline-flex h-7 max-w-full items-center gap-1 rounded-md border bg-surface ps-2.5 pe-1.5 font-mono text-sm transition-colors hover:border-danger/40 hover:text-danger"
+                  variant="outline"
+                  size="xs"
+                  className="group h-7 max-w-full gap-1 ps-2.5 pe-1.5 font-mono text-sm font-normal hover:border-danger/40 hover:bg-surface hover:text-danger"
                   aria-label={t("removeSymbol", { symbol: token })}
                   onClick={() =>
                     edit((previous) => ({
@@ -204,7 +206,7 @@ export function Editor() {
                     aria-hidden="true"
                     className="size-3.5 text-secondary group-hover:text-danger"
                   />
-                </button>
+                </Button>
               </li>
             ))}
           </ul>

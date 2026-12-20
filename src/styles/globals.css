@@ -117,32 +117,6 @@
   width: min(100% - 3rem, 69rem);
   margin-inline: auto;
 }
-.segment {
-  display: flex;
-  align-items: stretch;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--muted);
-}
-.segment button {
-  flex: 1;
-  white-space: nowrap;
-  font-size: 0.875rem;
-  font-weight: 500;
-  padding: 5px 12px;
-  border-radius: 6px;
-  color: var(--secondary);
-}
-.segment button:hover {
-  color: var(--foreground);
-}
-.segment button[aria-pressed="true"] {
-  background: var(--surface);
-  color: var(--foreground);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
-}
 .workspace {
   font-size: 14px;
 }
@@ -196,12 +170,6 @@
 @media (max-width: 639px) {
   .home-width {
     width: calc(100% - 2rem);
-  }
-  .workspace .segment button {
-    min-height: 44px;
-  }
-  .segment button {
-    padding-inline: 6px;
   }
 }
 

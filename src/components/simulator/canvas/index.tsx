@@ -1,6 +1,7 @@
 "use client"
 
 import { Minus, Plus } from "@/components/icons"
+import { Button } from "@/components/ui/button"
 import { diagramLayout } from "@/lib/automata/layout/diagram"
 import { cn } from "@/lib/utils"
 import { useEditorStore } from "@/stores/editor-store"
@@ -221,16 +222,18 @@ export function Canvas({
               ["zoomOut", Minus, 1 / 1.2],
             ] as const
           ).map(([key, Icon, factor]) => (
-            <button
+            <Button
               key={key}
               type="button"
+              variant="ghost"
+              size="icon"
               title={t(key)}
               aria-label={t(key)}
-              className="grid size-11 place-items-center rounded-md hover:bg-muted sm:size-9"
+              className="max-sm:size-11"
               onClick={() => zoom(factor)}
             >
-              <Icon className="size-4" />
-            </button>
+              <Icon />
+            </Button>
           ))}
         </div>
       )}

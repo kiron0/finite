@@ -1,6 +1,7 @@
 "use client"
 
 import { ChevronRight } from "@/components/icons"
+import { Button } from "@/components/ui/button"
 import type { ComputationNode } from "@/lib/automata/engine/computation-tree"
 import { cn } from "@/lib/utils"
 import { useTranslations } from "next-intl"
@@ -52,8 +53,10 @@ export function ComputationTree({
           )}
         >
           {kids.length ? (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-xs"
               aria-label={t(open ? "collapse" : "expand")}
               onClick={() =>
                 setClosed((current) => {
@@ -63,7 +66,7 @@ export function ComputationTree({
                   return next
                 })
               }
-              className="grid size-4 place-items-center rounded text-secondary hover:text-foreground"
+              className="size-4 text-secondary hover:bg-transparent"
             >
               <ChevronRight
                 className={cn(
@@ -71,7 +74,7 @@ export function ComputationTree({
                   open && "rotate-90",
                 )}
               />
-            </button>
+            </Button>
           ) : (
             <span className="size-4" />
           )}

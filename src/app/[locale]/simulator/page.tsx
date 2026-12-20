@@ -1,6 +1,6 @@
 import { Simulator } from "@/components/simulator"
 import { pageMetadata } from "@/config/metadata"
-import { getTranslations, setRequestLocale } from "next-intl/server"
+import { getTranslations } from "next-intl/server"
 
 type Props = { params: Promise<{ locale: string }> }
 
@@ -10,8 +10,6 @@ export async function generateMetadata({ params }: Props) {
   return pageMetadata(locale, "/simulator", t("title"), t("description"))
 }
 
-export default async function Page({ params }: Props) {
-  const { locale } = await params
-  setRequestLocale(locale)
+export default function Page() {
   return <Simulator />
 }

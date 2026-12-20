@@ -6,7 +6,7 @@ import { pageMetadata } from "@/config/metadata"
 import { findExample, library } from "@/data/examples/library"
 import { Link } from "@/i18n/navigation"
 import { routing } from "@/i18n/routing"
-import { getTranslations, setRequestLocale } from "next-intl/server"
+import { getTranslations } from "next-intl/server"
 import { notFound } from "next/navigation"
 
 type Props = { params: Promise<{ locale: string; slug: string }> }
@@ -32,7 +32,6 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function Page({ params }: Props) {
   const { locale, slug } = await params
-  setRequestLocale(locale)
   const example = findExample(slug)
   if (!example) notFound()
   const t = await getTranslations({ locale, namespace: "examples" })

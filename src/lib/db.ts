@@ -17,7 +17,6 @@ export interface ProjectRecord {
 class FiniteDatabase extends Dexie {
   projects!: EntityTable<ProjectRecord, "id">
   constructor() {
-    // Keep the original database name so existing projects remain available.
     super("finit")
     this.version(1).stores({
       projects: "id, name, updatedAt, openedAt, favorite",

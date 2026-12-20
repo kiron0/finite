@@ -3,7 +3,7 @@ import { PageShell } from "@/components/common/page-shell"
 import { Reveal } from "@/components/common/reveal"
 import { Config, siteUrl } from "@/config"
 import { pageMetadata } from "@/config/metadata"
-import { getTranslations, setRequestLocale } from "next-intl/server"
+import { getTranslations } from "next-intl/server"
 
 type Props = { params: Promise<{ locale: string }> }
 
@@ -15,7 +15,6 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function Page({ params }: Props) {
   const { locale } = await params
-  setRequestLocale(locale)
   const t = await getTranslations({ locale, namespace: "about" })
   return (
     <PageShell title={t("title")} description={t("description")}>

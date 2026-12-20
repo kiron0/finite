@@ -2,7 +2,7 @@ import { Simulator } from "@/components/simulator"
 import { pageMetadata } from "@/config/metadata"
 import { routing } from "@/i18n/routing"
 import type { MachineType } from "@/types/automata"
-import { getTranslations, setRequestLocale } from "next-intl/server"
+import { getTranslations } from "next-intl/server"
 import { notFound } from "next/navigation"
 
 const types = ["dfa", "nfa", "epsilon-nfa"] as const
@@ -28,8 +28,7 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function Page({ params }: Props) {
-  const { locale, type } = await params
+  const { type } = await params
   if (!types.includes(type as MachineType)) notFound()
-  setRequestLocale(locale)
   return <Simulator type={type as MachineType} />
 }

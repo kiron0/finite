@@ -5,11 +5,9 @@ import { createElement, type HTMLAttributes } from "react"
 
 let observer: IntersectionObserver | undefined
 
-// Wait until the first line is in view, even when scrolling slowly.
 const inset = 32
 
 function observeSection(node: HTMLElement | null) {
-  // Visible sections start in CSS on first paint, even without JavaScript.
   if (
     !node ||
     !("IntersectionObserver" in window) ||

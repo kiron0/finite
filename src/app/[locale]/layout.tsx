@@ -5,7 +5,7 @@ import { routing } from "@/i18n/routing"
 import { ThemeScript } from "@/providers/theme"
 import type { Metadata } from "next"
 import { hasLocale, NextIntlClientProvider } from "next-intl"
-import { getTranslations, setRequestLocale } from "next-intl/server"
+import { getTranslations } from "next-intl/server"
 import { Geist_Mono, Onest } from "next/font/google"
 import localFont from "next/font/local"
 import { notFound } from "next/navigation"
@@ -59,7 +59,6 @@ export default async function LocaleLayout({
 }: Props & { children: ReactNode }) {
   const { locale } = await params
   if (!hasLocale(routing.locales, locale)) notFound()
-  setRequestLocale(locale)
   return (
     <html
       lang={locale}
@@ -69,7 +68,6 @@ export default async function LocaleLayout({
       <head>
         <ThemeScript />
       </head>
-      {/* Browser extensions can add cz-shortcut-listen to body before hydration. */}
       <body suppressHydrationWarning>
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>

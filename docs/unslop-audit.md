@@ -1,10 +1,10 @@
-# Finit interface audit
+# Finite interface audit
 
 The revised homepage and simulator follow [GraphViz](https://graph.kiron.dev) and [RecViz](https://recviz.kiron.dev). The original review used [Unslop by Damir Sokolovsky](https://heydamir.design/unslop) and Impeccable.
 
 ## Homepage follow-up
 
-This review used the Unslop skill in [polish mode](https://heydamir.design/unslop). At 1366 × 840 in Chrome, Finit originally ended after 1,236 px. GraphViz continued into editor modes and a worked graph. RecViz explained execution and memoization. The revised Finit page takes 3,174 px at that width.
+This review used the Unslop skill in [polish mode](https://heydamir.design/unslop). At 1366 × 840 in Chrome, Finite originally ended after 1,236 px. GraphViz continued into editor modes and a worked graph. RecViz explained execution and memoization. The revised Finite page takes 3,174 px at that width.
 
 ### Direction
 
@@ -21,7 +21,7 @@ This review used the Unslop skill in [polish mode](https://heydamir.design/unslo
 | Spacing | The first screen left a large gap before the guide. At 320 px the two actions wrapped. | Reduce the hero height and use a smaller gap between actions on narrow screens. |
 | Color | A broad shadow under the diagram and a halo around the active state competed with the path. | Keep a fine border and the teal state fill. Use opaque surfaces for the sticky header and canvas toolbar. |
 | Icons | A replay icon also appeared for empty input. | Disable playback when there are no steps. Keep the existing arrow and playback icons. |
-| Copy | The browser tab said only “Finit” and the heading invited typing without a field. | Name the simulator in the tab and social previews. Explain the rule and let visitors enter a binary string. |
+| Copy | The browser tab showed only the product name and the heading invited typing without a field. | Name the simulator in the tab and social previews. Explain the rule and let visitors enter a binary string. |
 | Type | The original English heading broke across three lines. | Use two short lines and preserve Onest, Geist Mono and Kalpurush. |
 | Layout | The homepage ended before students could compare machines or try a problem. | Add a DFA, NFA and ε-NFA comparison, an exercise and direct links to the tools. |
 | Details | The preview had two toolbar-like strips. No imitation macOS window buttons were present. | Remove the header strip and inset shadow. Keep real input presets, stepping and replay. |

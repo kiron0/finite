@@ -107,7 +107,7 @@ export function Canvas({
       ref={container}
       role="group"
       aria-label={t("diagram")}
-      className="finit-canvas relative h-full min-w-0 overflow-hidden bg-surface"
+      className="finite-canvas relative h-full min-w-0 overflow-hidden bg-surface"
     >
       <div
         ref={pane}

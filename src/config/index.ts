@@ -1,4 +1,4 @@
-const title = "Finit"
+const title = "Finite"
 
 export const Config = {
   title,
@@ -10,7 +10,7 @@ export const Config = {
     url: "https://github.com/kiron0",
   },
   social: {
-    github: "https://github.com/kiron0/finit",
+    github: "https://github.com/kiron0/finite",
   },
   defaultLocale: "en",
   locales: ["en", "bn"],
@@ -30,6 +30,10 @@ export const Config = {
     "থিওরি অফ কম্পিউটেশন",
   ],
 } as const
+
+export function appName(locale: string) {
+  return locale === "bn" ? "ফাইনাইট" : Config.title
+}
 
 export function siteUrl() {
   return (

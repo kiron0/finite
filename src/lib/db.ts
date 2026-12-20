@@ -14,9 +14,10 @@ export interface ProjectRecord {
   schemaVersion: 1
 }
 
-class FinitDatabase extends Dexie {
+class FiniteDatabase extends Dexie {
   projects!: EntityTable<ProjectRecord, "id">
   constructor() {
+    // Keep the original database name so existing projects remain available.
     super("finit")
     this.version(1).stores({
       projects: "id, name, updatedAt, openedAt, favorite",
@@ -24,11 +25,11 @@ class FinitDatabase extends Dexie {
   }
 }
 
-let instance: FinitDatabase | null = null
+let instance: FiniteDatabase | null = null
 
 function database() {
   if (typeof indexedDB === "undefined") throw new Error("storage-unavailable")
-  instance ??= new FinitDatabase()
+  instance ??= new FiniteDatabase()
   return instance
 }
 

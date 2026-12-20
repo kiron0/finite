@@ -1,4 +1,4 @@
-# Finit
+# Finite
 
 ## Platform
 
@@ -10,4 +10,4 @@ Students learning finite automata. A student can start by playing a worked examp
 
 ## Product
 
-Finit simulates DFA, NFA and ε-NFA machines locally in the browser. Keep diagram, playback, trace, table, validation, batch testing and JSON transfer available. Preserve keyboard access, readable math, and the distinction between start, active and accepting states.
+Finite simulates DFA, NFA and ε-NFA machines locally in the browser. Keep diagram, playback, trace, table, validation, batch testing and JSON transfer available. Preserve keyboard access, readable math, and the distinction between start, active and accepting states.

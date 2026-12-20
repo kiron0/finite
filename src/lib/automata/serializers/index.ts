@@ -232,7 +232,7 @@ export function toDot(machine: Automaton) {
     groups.set(key, [...(groups.get(key) ?? []), edge.symbol ?? "ε"])
   }
   return [
-    "digraph finit {",
+    "digraph finite {",
     "  rankdir=LR;",
     '  node [shape=circle, fontname="Helvetica"];',
     '  __start [shape=point, label=""];',

@@ -41,6 +41,6 @@ export function fileName(name: string, extension: string) {
       .normalize("NFKD")
       .replace(/[^\p{L}\p{N}]+/gu, "-")
       .replace(/^-+|-+$/g, "")
-      .toLowerCase() || "finit-machine"
+      .toLowerCase() || "finite-machine"
   return `${base}.${extension}`
 }

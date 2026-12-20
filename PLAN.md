@@ -1,4 +1,4 @@
-# Finit — Advanced Finite Automata Simulator
+# Finite — Advanced Finite Automata Simulator
 
 > Build. Visualize. Simulate.
 
@@ -10,9 +10,9 @@ and ε-NFA machines.
 
 | Property | Details |
 | --- | --- |
-| Project Name | Finit |
-| Repository | kiron0/finit (proposed) |
-| Website | finit.kiron.dev (proposed) |
+| Project Name | Finite |
+| Repository | kiron0/finite |
+| Website | finite.kiron.dev (proposed) |
 | Author | Toufiq Hasan Kiron |
 | Framework | Next.js 16 |
 | Language | TypeScript |
@@ -173,7 +173,7 @@ The following structure extends DevKit's existing organization with
 simulator-specific modules.
 
 ```text
-finit/
+finite/
 ├── public/
 │   ├── images/
 │   ├── icons/
@@ -514,7 +514,7 @@ An accepting state must retain its double circle while active or selected.
 
 #### Header
 
-- Finit logo
+- Finite logo
 - Machine type selector
 - Editable project name
 - Save status
@@ -786,7 +786,7 @@ Use native SVG transitions and HTML states with Pointer Events.
 
 ## 11. Advanced Validation Engine
 
-Validation is one of the most important features of Finit.
+Validation is one of the most important features of Finite.
 
 Build a dedicated, framework-independent validation engine.
 
@@ -1463,7 +1463,7 @@ Metadata
 
 Use native Bangla terms. Keep an English loanword only where it is the
 established word and no clear Bangla term exists (ইনপুট, স্ট্রিং, টোকেন,
-সিমুলেটর, সিমুলেশন). Keep the brand name Finit in Latin script.
+সিমুলেটর, সিমুলেশন). Keep Finite as the wordmark and use ফাইনাইট in Bangla titles.
 
 | English | Bangla |
 | --- | --- |
@@ -2060,7 +2060,7 @@ Never misclassify a machine or input because a computation was stopped.
 Follow DevKit's centralized configuration approach.
 
 ```ts
-const title = "Finit"
+const title = "Finite"
 
 export const Config = {
   title,
@@ -2072,7 +2072,7 @@ export const Config = {
     url: "https://github.com/kiron0",
   },
   social: {
-    github: "https://github.com/kiron0/finit",
+    github: "https://github.com/kiron0/finite",
   },
   defaultLocale: "en",
   locales: ["en", "bn"],
@@ -2495,7 +2495,7 @@ When implementing this project:
 ## 34. Future Scope
 
 After completing the finite automata platform, consider extending
-Finit with:
+Finite with:
 
 - Pushdown Automata (PDA).
 - Turing Machine simulator.
@@ -2518,7 +2518,7 @@ rewriting the finite automata engine.
 
 ## 35. Product Vision
 
-Finit should become an accessible, mathematically accurate,
+Finite should become an accessible, mathematically accurate,
 visually intuitive, and bilingual Theory of Computation platform.
 
 A student should be able to construct an automaton, understand

@@ -20,7 +20,7 @@
     "title": "Finite automata",
     "description": "Build a DFA, NFA or ε-NFA and watch it read a string. Follow the arrows to see why the machine accepts one input and rejects another.",
     "action": "Open simulator",
-    "socialImageAlt": "Finit, a DFA, NFA, and epsilon-NFA simulator with step-by-step state diagrams.",
+    "socialImageAlt": "Finite shows a DFA reading 101 and ending in the accepting state q₁.",
     "guide": "How it works",
     "arrows": "Start at q₀",
     "arrowsAnswer": "The arrow from outside marks the start state. The machine starts at q₀ and stays there until it reads a 1.",
@@ -259,7 +259,7 @@
     "reading": "Reading the project…",
     "size": "Choose a JSON file smaller than 5 MB.",
     "syntax": "This file could not be read as JSON.",
-    "schema": "This is not a supported Finit project file.",
+    "schema": "This is not a supported Finite project file.",
     "references": "The file contains duplicate IDs or missing state references.",
     "loaded": "Machine opened.",
     "saved": "JSON download requested."
@@ -1095,7 +1095,7 @@
     "privacy": "Projects stay in this browser's IndexedDB. Clearing site data removes them."
   },
   "about": {
-    "title": "About Finit",
+    "title": "About Finite",
     "description": "A bilingual finite automata simulator for Theory of Computation students.",
     "privacyTitle": "Privacy",
     "privacy": "Every simulation, conversion and check runs in your browser. Machines and inputs are never uploaded, there is no account, and projects are stored only in this browser.",

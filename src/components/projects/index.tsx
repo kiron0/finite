@@ -158,7 +158,7 @@ export function Projects() {
                       null,
                       2,
                     ),
-                    "finit-backup.json",
+                    "finite-backup.json",
                     "application/json",
                   )
                 }

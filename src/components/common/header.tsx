@@ -9,6 +9,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import { Config } from "@/config"
 import { Link, usePathname } from "@/i18n/navigation"
 import { cn } from "@/lib/utils"
 import { useTheme } from "@/providers/theme"
@@ -20,7 +21,7 @@ export function Brand() {
   return (
     <Link
       href="/"
-      className="inline-flex h-9 shrink-0 items-center gap-2 text-lg font-semibold tracking-tight"
+      className="inline-flex h-9 shrink-0 items-center gap-2 text-lg font-semibold tracking-tight max-[22.5rem]:gap-1.5 max-[22.5rem]:text-base"
     >
       <svg viewBox="0 0 512 512" className="size-7" aria-hidden="true">
         <rect width="512" height="512" rx="116" className="fill-accent" />
@@ -43,7 +44,7 @@ export function Brand() {
           />
         </g>
       </svg>
-      Finit
+      {Config.title}
     </Link>
   )
 }

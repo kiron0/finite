@@ -1,5 +1,5 @@
 import "@/styles/globals.css"
-import { Config } from "@/config"
+import { appName, Config } from "@/config"
 import { pageMetadata } from "@/config/metadata"
 import { routing } from "@/i18n/routing"
 import { ThemeScript } from "@/providers/theme"
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const base = await pageMetadata(locale, "/", t("pageTitle"), t("description"))
   return {
     ...base,
-    applicationName: Config.title,
+    applicationName: appName(locale),
     authors: [{ name: Config.author.name, url: Config.author.url }],
     icons: {
       icon: [
@@ -49,12 +49,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
       ],
       apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
-    },
-    openGraph: {
-      ...base.openGraph,
-      images: [
-        { url: "/og.png", width: 1200, height: 630, alt: t("socialImageAlt") },
-      ],
     },
   }
 }

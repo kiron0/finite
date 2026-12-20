@@ -62,7 +62,7 @@ export function ProjectTransfer() {
     )
     const anchor = document.createElement("a")
     anchor.href = url
-    anchor.download = "finit-machine.json"
+    anchor.download = "finite-machine.json"
     anchor.click()
     window.setTimeout(() => URL.revokeObjectURL(url), 1000)
     setState("saved")

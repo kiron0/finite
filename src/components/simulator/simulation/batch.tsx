@@ -76,12 +76,12 @@ export function Batch({
       <div className="space-y-3">
         <Label
           className="block text-sm font-normal text-secondary"
-          htmlFor="finit-batch-words"
+          htmlFor="finite-batch-words"
         >
           {t("help")}
         </Label>
         <Textarea
-          id="finit-batch-words"
+          id="finite-batch-words"
           className="block w-full font-mono text-sm"
           rows={4}
           value={input}

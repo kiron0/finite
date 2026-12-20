@@ -2,7 +2,7 @@
   <img src="./public/icon.svg" width="56" height="56" alt="" />
 </p>
 
-<h1 align="center">Finit</h1>
+<h1 align="center">Finite</h1>
 
 <p align="center">
   <strong>See why a string is accepted or rejected.</strong><br />
@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <img src="./docs/simulator-preview.png" width="100%" alt="Finit in light mode. The path for 101 visits q₀, q₁, q₀ and q₁. The result below the input explains why it is accepted." />
+  <img src="./docs/simulator-preview.png" width="100%" alt="Finite in light mode. The path for 101 visits q₀, q₁, q₀ and q₁. The result below the input explains why it is accepted." />
 </p>
 
 ## Walk through a match
@@ -47,6 +47,8 @@ bun run dev
 ```
 
 Open [localhost:3000](http://localhost:3000) and select **Open simulator**.
+
+For deployment, set `NEXT_PUBLIC_SITE_URL` to the public origin before building so canonical links and social previews use the correct domain. On Vercel, the production URL is used by default.
 
 ## Scripts
 

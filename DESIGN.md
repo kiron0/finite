@@ -1,5 +1,5 @@
 ---
-name: Finit
+name: Finite
 description: A bilingual finite automata simulator with a live input path.
 colors:
   background: "#fafafa"
@@ -130,7 +130,7 @@ components:
     size: "3.5rem"
 ---
 
-# Finit
+# Finite
 
 ## Overview
 

@@ -99,9 +99,17 @@ test("compact Bangla toolbar keeps editing and playback reachable @mobile", asyn
   await page.goto("/bn/simulator")
   const edit = page.getByRole("button", { name: "সম্পাদনা", exact: true })
   const menu = page.getByRole("button", { name: "মেনু", exact: true })
-  await expect(edit).toBeVisible()
-  await expect(menu).toBeVisible()
-  expect((await edit.boundingBox())?.y).toBe((await menu.boundingBox())?.y)
+  await expect(edit).toBeInViewport({ ratio: 1 })
+  await expect(edit.locator('[data-icon="pencil"]')).toBeVisible()
+  await expect(menu).toBeInViewport({ ratio: 1 })
+  const views = await page
+    .locator('header [data-slot="toggle-group"]')
+    .boundingBox()
+  const action = await edit.boundingBox()
+  expect(action!.height).toBeGreaterThanOrEqual(44)
+  expect(action!.y).toBe(views!.y)
+  expect(action!.x).toBeGreaterThan(views!.x + views!.width)
+  expect(action!.y).toBeGreaterThan((await menu.boundingBox())!.y)
   await expect(
     page.getByRole("button", { name: "বিশ্লেষণ", exact: true }),
   ).toBeInViewport({ ratio: 1 })

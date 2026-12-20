@@ -17,6 +17,7 @@ import {
   PanelLeft,
   PanelRight,
   Pause,
+  Pencil,
   Play,
   Redo,
   RotateCcw,
@@ -418,15 +419,15 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
       className="workspace flex h-dvh flex-col overflow-hidden"
       aria-label={t("title")}
     >
-      <header className="flex shrink-0 flex-wrap items-center gap-x-1 gap-y-2 border-b bg-background px-2 py-1 sm:h-14 sm:flex-nowrap sm:gap-2 sm:px-3 sm:py-0">
-        <div className="flex min-w-0 shrink-0 items-center gap-1 min-[33rem]:flex-1 min-[33rem]:shrink">
+      <header className="grid shrink-0 grid-cols-[auto_1fr_auto] items-center gap-x-2 gap-y-1 border-b bg-background px-3 pt-1 pb-2 min-[33rem]:flex min-[33rem]:py-1 sm:h-14 sm:py-0">
+        <div className="contents min-w-0 flex-1 items-center gap-3 min-[33rem]:flex sm:gap-1">
           <h1 className="sr-only">{t("title")}</h1>
           <Brand />
           <Divider />
           <Button
             size="sm"
             variant="ghost"
-            className="aria-expanded:bg-muted max-lg:min-h-11 max-lg:min-w-11 max-lg:px-1.5"
+            className="col-start-3 row-start-2 max-lg:min-h-11 max-lg:rounded-lg max-lg:bg-primary max-lg:font-semibold max-lg:text-primary-foreground max-lg:hover:bg-primary/90 max-lg:hover:text-primary-foreground max-lg:aria-expanded:bg-highlight max-lg:aria-expanded:text-accent max-[33rem]:h-full max-[33rem]:w-[clamp(6rem,26vw,7.5rem)] lg:aria-expanded:bg-muted"
             ref={editToggle}
             aria-haspopup={phone ? "dialog" : undefined}
             aria-controls={`${id}-editor`}
@@ -439,6 +440,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
             }
           >
             <PanelLeft className="max-lg:hidden" />
+            <Pencil className="size-4.5 lg:hidden" />
             {t("edit")}
           </Button>
           <Input
@@ -466,14 +468,14 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
         </div>
         <ToggleGroup
           aria-label={t("traceView")}
-          className="order-last w-full min-[33rem]:order-none min-[33rem]:w-auto max-sm:[&>button]:min-h-11"
+          className="col-span-2 row-start-2 max-sm:[&>button]:min-h-11"
           value={path ? "path" : "machine"}
           onValueChange={(value) => setPath(value === "path")}
         >
           <ToggleGroupItem value="machine">{t("machine")}</ToggleGroupItem>
           <ToggleGroupItem value="path">{t("path")}</ToggleGroupItem>
         </ToggleGroup>
-        <div className="ms-auto flex items-center justify-end gap-1 min-[33rem]:flex-1">
+        <div className="col-start-2 col-end-4 row-start-1 ms-auto flex items-center justify-end gap-1 lg:flex-1">
           <div className="hidden items-center gap-1 lg:flex">
             <Button
               variant="ghost"

@@ -2,6 +2,7 @@
 
 import { OpenMachine } from "@/components/common/open-machine"
 import { Pause, Play, RotateCcw } from "@/components/icons"
+import { Canvas } from "@/components/simulator/canvas"
 import { RuntimeCanvas } from "@/components/simulator/canvas/runtime"
 import { usePlayback } from "@/components/simulator/simulation/use-playback"
 import { Button } from "@/components/ui/button"
@@ -11,6 +12,7 @@ import { Slider } from "@/components/ui/slider"
 import { findExample } from "@/data/examples/library"
 import { useKeptState } from "@/hooks/use-kept-state"
 import { simulate } from "@/lib/automata/engine/simulate"
+import { validateInput } from "@/lib/automata/validation"
 import { useTranslations } from "next-intl"
 import { useId, useMemo } from "react"
 
@@ -26,6 +28,7 @@ export function LessonMachine({
   const t = useTranslations("lessons")
   const examples = useTranslations("examples")
   const sim = useTranslations("simulator")
+  const diagnostic = useTranslations("validation")
   const id = useId()
   const example = findExample(slug)!
   const [input, setInput] = useKeptState(`lesson.${lesson}`, initial)
@@ -39,11 +42,17 @@ export function LessonMachine({
     result.status === "invalid" || result.status === "limit-exceeded"
       ? result.status
       : null
-  const status = issue
-    ? sim(issue)
-    : done
-      ? sim(result.accepted ? "accepted" : "rejected")
-      : sim("trace", { position, total: last })
+  const inputError =
+    result.status === "invalid"
+      ? validateInput(input, example.machine.alphabet).errors[0]
+      : undefined
+  const status = inputError
+    ? diagnostic(inputError.messageKey, inputError.params ?? {})
+    : issue
+      ? sim(issue)
+      : done
+        ? sim(result.accepted ? "accepted" : "rejected")
+        : sim("trace", { position, total: last })
   return (
     <>
       <div className="overflow-hidden rounded-xl border bg-surface">
@@ -56,9 +65,7 @@ export function LessonMachine({
               preview
             />
           ) : (
-            <div className="grid h-full place-items-center p-6 text-sm text-secondary">
-              {status}
-            </div>
+            <Canvas machine={example.machine} preview />
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2 border-t bg-background p-3">
@@ -67,6 +74,8 @@ export function LessonMachine({
           </Label>
           <Input
             id={id}
+            aria-invalid={inputError ? true : undefined}
+            aria-describedby={issue ? `${id}-status` : undefined}
             value={input}
             onChange={(event) => setInput(event.target.value)}
             className="h-11 w-28 font-mono sm:h-8 sm:w-32"
@@ -95,10 +104,11 @@ export function LessonMachine({
             />
           </div>
           <span
+            id={`${id}-status`}
             role="status"
             className={
               issue
-                ? "text-sm text-danger"
+                ? "min-w-0 basis-full text-sm [overflow-wrap:anywhere] text-danger"
                 : done
                   ? result.accepted
                     ? "text-sm font-medium text-accent"

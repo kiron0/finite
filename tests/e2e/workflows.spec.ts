@@ -1,5 +1,42 @@
 import { expect, test } from "@playwright/test"
 
+test("a lesson identifies the invalid symbol and clears the error on correction @mobile", async ({
+  page,
+}) => {
+  await page.goto("/en/learn/introduction")
+  const field = page.getByRole("article").getByRole("textbox")
+  const feedback = page.getByRole("status")
+  for (const [input, message] of [
+    ["2", "2 at position 1 is not in the alphabet."],
+    ["01x2", "x at position 3 is not in the alphabet."],
+    ["ε", "Leave the input empty instead of typing ε."],
+  ]) {
+    await field.fill(input)
+    await expect(feedback).toHaveText(message)
+    await expect(field).toHaveAttribute("aria-invalid", "true")
+    await expect(field).toHaveAccessibleDescription(message)
+  }
+  await field.fill("")
+  await expect(feedback).toHaveText("Rejected")
+  await expect(field).not.toHaveAttribute("aria-invalid", "true")
+  await expect(field).toHaveAccessibleDescription("")
+  await field.fill("01")
+  await expect(feedback).toHaveText("Accepted")
+})
+
+test("lesson diagnostics use the Bangla alphabet message and grapheme position @mobile", async ({
+  page,
+}) => {
+  await page.goto("/bn/learn/introduction")
+  const field = page.getByRole("article").getByRole("textbox")
+  await field.fill("1কি")
+  await expect(field).toHaveAccessibleDescription(
+    /ইনপুটের [২2] নম্বর প্রতীক কি বর্ণমালায় নেই।/,
+  )
+  await field.fill("101")
+  await expect(page.getByRole("status")).toHaveText("গৃহীত")
+})
+
 for (const locale of ["en", "bn"]) {
   test(`${locale} example fits a narrow phone and previews a test case`, async ({
     page,

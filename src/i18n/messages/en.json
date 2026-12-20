@@ -90,6 +90,8 @@
     "rejected": "Rejected",
     "invalid": "Fix the machine or input to see the path.",
     "formal": "Formal definition",
+    "panZoom": "Pan & zoom",
+    "doneExploring": "Done",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "fit": "Fit diagram",
@@ -231,7 +233,7 @@
     "IN002": "The input exceeds the length limit.",
     "IN003": "Separate multi-character symbols into explicit tokens.",
     "IN004": "The token delimiter is invalid.",
-    "IN005": "Use the empty input control instead of typing ε.",
+    "IN005": "Leave the input empty instead of typing ε.",
     "IN006": "The input contains invalid Unicode."
   },
   "batch": {

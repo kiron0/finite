@@ -25,8 +25,10 @@ function Slider({
     [value, defaultValue, min, max],
   )
 
+  const fieldName = React.useId()
   return (
     <SliderPrimitive.Root
+      name={fieldName}
       data-slot="slider"
       defaultValue={defaultValue}
       value={value}

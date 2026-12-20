@@ -214,6 +214,7 @@ export function Editor() {
         <form className="flex gap-2" onSubmit={addSymbol}>
           <Input
             className="h-8 font-mono placeholder:font-sans"
+            name="alphabet-symbol"
             value={symbolInput}
             onChange={(event) => setSymbolInput(event.target.value)}
             maxLength={256}
@@ -236,6 +237,7 @@ export function Editor() {
         <form className="flex gap-2" onSubmit={addState}>
           <Input
             className="h-8 font-mono placeholder:font-sans"
+            name="new-state"
             value={stateLabel}
             onChange={(event) => setStateLabel(event.target.value)}
             maxLength={160}
@@ -359,7 +361,7 @@ export function Editor() {
               >
                 {t("source")}
               </Label>
-              <Select value={source} onValueChange={setFrom}>
+              <Select name="from" value={source} onValueChange={setFrom}>
                 <SelectTrigger
                   id={`${id}-from`}
                   size="sm"
@@ -388,6 +390,7 @@ export function Editor() {
                 {t("symbol")}
               </Label>
               <Select
+                name="symbol"
                 value={
                   symbol === null
                     ? "epsilon"
@@ -431,7 +434,7 @@ export function Editor() {
               >
                 {t("destination")}
               </Label>
-              <Select value={destination} onValueChange={setTo}>
+              <Select name="to" value={destination} onValueChange={setTo}>
                 <SelectTrigger
                   id={`${id}-to`}
                   size="sm"

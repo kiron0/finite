@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils"
 import { useTheme } from "@/providers/theme"
 import { rememberLocale } from "@/utils/locale"
 import { useLocale, useTranslations } from "next-intl"
-import { useState, useSyncExternalStore } from "react"
+import { useEffect, useState, useSyncExternalStore } from "react"
 
 export function Brand() {
   return (
@@ -120,6 +120,13 @@ export function Header() {
   const pathname = usePathname()
   const scrolled = useScrolled()
   const [open, setOpen] = useState(false)
+  useEffect(() => {
+    if (!open) return
+    const wide = window.matchMedia("(min-width: 48rem)")
+    const close = () => setOpen(false)
+    wide.addEventListener("change", close)
+    return () => wide.removeEventListener("change", close)
+  }, [open])
   const current = (href: string) =>
     pathname === href || pathname.startsWith(`${href}/`)
   return (

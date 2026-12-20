@@ -1,6 +1,6 @@
 import type { Point } from "@/lib/automata/layout/geometry"
 import { useEditorStore } from "@/stores/editor-store"
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import {
   fitBounds,
   local,
@@ -13,9 +13,17 @@ import {
 export function useViewport(
   bounds: Bounds,
   layout: string,
-  preview: boolean,
-  editable: boolean,
-  hasToolbar: boolean,
+  {
+    preview,
+    editable,
+    interactive,
+    hasToolbar,
+  }: {
+    preview: boolean
+    editable: boolean
+    interactive: boolean
+    hasToolbar: boolean
+  },
 ) {
   const pane = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ width: 0, height: 0 })
@@ -41,18 +49,22 @@ export function useViewport(
     observer.observe(element)
     return () => observer.disconnect()
   }, [])
+  const fit = useCallback(
+    () => setView(fitBounds(bounds, size, preview, hasToolbar)),
+    [bounds, size, preview, hasToolbar],
+  )
   useEffect(() => {
     if (!editable) return
     const store = useEditorStore.getState()
     store.setView({
-      fit: () => setView(fitBounds(bounds, size, preview, hasToolbar)),
+      fit,
       reset: () => setView({ x: width / 2, y: height / 2, zoom: 1 }),
       center: () => world({ x: width / 2, y: height / 2 }, view),
     })
     return () => store.setView(null)
-  }, [editable, bounds, size, preview, width, height, view, hasToolbar])
+  }, [editable, fit, width, height, view])
   useEffect(() => {
-    if (preview) return
+    if (!interactive) return
     const element = pane.current!
     function wheel(event: WheelEvent) {
       event.preventDefault()
@@ -64,9 +76,9 @@ export function useViewport(
     }
     element.addEventListener("wheel", wheel, { passive: false })
     return () => element.removeEventListener("wheel", wheel)
-  }, [preview])
+  }, [interactive])
   function zoom(factor: number, at: Point = center) {
     setView((current) => zoomAt(current, at, factor))
   }
-  return { pane, view, setView, zoom, size, center }
+  return { pane, view, setView, zoom, size, center, fit }
 }

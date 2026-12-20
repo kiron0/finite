@@ -1,6 +1,12 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@custom-variant split {
+  @media (min-width: 64rem), (min-width: 56rem) and (min-height: 33rem) {
+    @slot;
+  }
+}
+
 @theme inline {
   --font-sans:
     var(--font-onest), var(--font-bengali), system-ui, "Segoe UI", sans-serif;
@@ -132,6 +138,45 @@
   width: min(100% - 3rem, 69rem);
   margin-inline: auto;
 }
+@media (pointer: coarse) and (min-width: 37.5rem) and (min-height: 33rem) {
+  header a,
+  .page-gradient main a.inline-flex,
+  footer a {
+    min-height: 2.5rem;
+  }
+  header nav {
+    column-gap: 1rem;
+  }
+  header nav a,
+  footer a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+  }
+  [role="menu"] {
+    max-height: var(--radix-dropdown-menu-content-available-height);
+    overflow-y: auto;
+  }
+  [role="menu"] [role^="menuitem"],
+  [role="dialog"] label:has(button),
+  [data-slot="input"]:not(.sr-only),
+  [data-slot="select-trigger"],
+  [data-slot="select-item"],
+  [data-slot="slider"][data-orientation="horizontal"],
+  .workspace aside label:has(button) {
+    min-height: 2.5rem;
+  }
+  .workspace aside [data-size="xs"],
+  .workspace aside [data-size="icon-xs"] {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+  }
+  [data-slot="input"]:not(.sr-only) {
+    font-size: 1rem;
+  }
+}
+
 .workspace {
   font-size: 14px;
 }
@@ -177,6 +222,11 @@
     content: "";
     position: absolute;
     inset: -6px 0;
+  }
+}
+@container (width < 24rem) {
+  .workspace-legend {
+    display: none;
   }
 }
 @container (width >= 480px) and (height < 260px) {
@@ -240,6 +290,9 @@
   .workspace-controls {
     padding-block: 0.375rem calc(0.375rem + env(safe-area-inset-bottom));
   }
+}
+@media (min-width: 30rem) and (max-height: 32rem),
+  (pointer: coarse) and (min-width: 48rem) and (width < 64rem) and (max-height: 42rem) {
   .workspace-controls form {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -259,6 +312,8 @@
     margin-top: 0.375rem;
     padding-top: 0.375rem;
   }
+}
+@media (min-width: 30rem) and (max-height: 32rem) {
   .workspace-result > div {
     min-height: 0;
     display: flex;

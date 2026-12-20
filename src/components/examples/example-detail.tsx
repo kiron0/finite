@@ -40,7 +40,7 @@ export function ExampleDetail({ example }: { example: AutomataExample }) {
   const name = t(example.titleKey)
   const router = useRouter()
   return (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid grid-cols-1 gap-8 split:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="space-y-6">
         <Reveal className="h-80 overflow-hidden rounded-xl border bg-surface">
           {active?.result.steps.length ? (

@@ -74,8 +74,8 @@ export default async function Page({ params }: Props) {
           about: "Theory of Computation",
         }}
       />
-      <article className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
-        <div className="max-lg:contents lg:space-y-8">
+      <article className="grid grid-cols-1 gap-6 lg:gap-10 split:grid-cols-2">
+        <div className="contents split:block split:space-y-8">
           <p className="font-mono text-xs text-accent">
             {t("lesson", { number: index + 1 })}
           </p>
@@ -127,7 +127,7 @@ export default async function Page({ params }: Props) {
         </div>
         <Reveal
           as="aside"
-          className="space-y-3 lg:top-20 lg:self-start lg:[@media(min-height:36rem)]:sticky"
+          className="space-y-3 split:top-20 split:self-start split:[@media(min-height:36rem)]:sticky"
         >
           <h2 className="font-medium">{t("example")}</h2>
           <p className="text-sm text-secondary">{examples(example.titleKey)}</p>

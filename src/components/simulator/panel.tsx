@@ -13,7 +13,7 @@ import { useRef, type ReactNode, type RefObject } from "react"
 
 export function WorkspacePanel({
   id,
-  phone,
+  layout,
   open,
   title,
   label = title,
@@ -24,7 +24,7 @@ export function WorkspacePanel({
   className,
 }: {
   id: string
-  phone: boolean
+  layout: "phone" | "tablet" | "desktop"
   open: boolean
   title: string
   label?: string
@@ -34,7 +34,7 @@ export function WorkspacePanel({
   children: ReactNode
   className: string
 }) {
-  if (phone) {
+  if (layout === "phone") {
     return (
       <Drawer.Root
         open={open}
@@ -93,7 +93,7 @@ export function WorkspacePanel({
         <Button
           size="icon-sm"
           variant="ghost"
-          className="-me-2 size-11 lg:hidden"
+          className={cn("-me-2 size-11", layout === "desktop" && "hidden")}
           aria-label={closeLabel}
           onClick={() => {
             onClose()

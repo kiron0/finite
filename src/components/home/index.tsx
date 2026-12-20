@@ -37,7 +37,7 @@ const tools = [
 const sectionTitle =
   "text-balance text-3xl font-medium tracking-tight sm:text-4xl"
 const split =
-  "home-width grid items-center gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16"
+  "home-width grid items-center gap-10 split:grid-cols-[5fr_7fr] lg:gap-16"
 const textLink =
   "inline-flex min-h-11 items-center gap-2 text-sm font-medium text-accent underline-offset-4 hover:underline"
 
@@ -60,10 +60,10 @@ export function Home() {
       <main>
         <Reveal
           as="section"
-          className="home-width grid items-center gap-10 pt-10 pb-16 sm:py-20 lg:min-h-[min(82svh,43rem)] lg:grid-cols-[5fr_7fr] lg:gap-16"
+          className="home-width grid items-center gap-10 pt-10 pb-16 sm:py-20 lg:min-h-[min(82svh,43rem)] lg:gap-16 split:grid-cols-[5fr_7fr]"
         >
           <div>
-            <h1 className="text-[clamp(2rem,9vw,3.5rem)] leading-[1.06] font-medium tracking-[-0.015em] lg:text-[clamp(2.5rem,4vw,3.5rem)]">
+            <h1 className="text-[clamp(2rem,9vw,3.5rem)] leading-[1.06] font-medium tracking-[-0.015em] split:text-[clamp(2.5rem,4vw,3.5rem)]">
               {t("title")} <br />
               <span className="text-accent">{t("line")}</span>
             </h1>

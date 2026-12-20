@@ -143,7 +143,7 @@ function Diagram({ machine }: { machine: Automaton }) {
   return (
     <Section title={t("result")}>
       <div className="h-72 overflow-hidden rounded-lg border">
-        <Canvas machine={machine} />
+        <Canvas machine={machine} embedded />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-secondary">
@@ -449,73 +449,75 @@ export function Converter() {
   const response = state.status === "done" ? state.response : null
   const value = response?.ok ? response.value : null
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
-      <Reveal className="min-w-0 space-y-4 lg:top-20 lg:self-start lg:[@media(min-height:44rem)]:sticky">
-        <div className="grid grid-cols-1 gap-1.5">
-          <Label htmlFor={id} className="text-xs font-medium text-secondary">
-            {t("operation")}
-          </Label>
-          <Select
-            value={operation}
-            onValueChange={(value) => {
-              stop()
-              setFirst(first)
-              setOperation(value as Operation)
-            }}
-          >
-            <SelectTrigger id={id} className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent position="popper">
-              {operations.map((entry) => (
-                <SelectItem key={entry} value={entry}>
-                  {t(`op-${entry}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <p className="text-xs text-secondary">{t(`about-${operation}`)}</p>
-        </div>
-        <MachinePicker
-          label={t(binary.has(operation) ? "machineA" : "machine")}
-          value={first}
-          onChange={(value) => {
-            stop()
-            setOperation(operation)
-            setFirst(value)
-          }}
-          current={current}
-        />
-        {binary.has(operation) && (
+    <div className="grid grid-cols-1 gap-6 split:grid-cols-[20rem_minmax(0,1fr)]">
+      <Reveal className="grid min-w-0 grid-cols-1 gap-4 lg:top-20 split:self-start sm:max-[56rem]:[@media(min-height:33rem)]:grid-cols-2 lg:[@media(min-height:44rem)]:sticky">
+        <div className="min-w-0 space-y-4">
+          <div className="grid grid-cols-1 gap-1.5">
+            <Label htmlFor={id} className="text-xs font-medium text-secondary">
+              {t("operation")}
+            </Label>
+            <Select
+              value={operation}
+              onValueChange={(value) => {
+                stop()
+                setFirst(first)
+                setOperation(value as Operation)
+              }}
+            >
+              <SelectTrigger id={id} className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent position="popper">
+                {operations.map((entry) => (
+                  <SelectItem key={entry} value={entry}>
+                    {t(`op-${entry}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-secondary">{t(`about-${operation}`)}</p>
+          </div>
           <MachinePicker
-            label={t("machineB")}
-            value={second}
+            label={t(binary.has(operation) ? "machineA" : "machine")}
+            value={first}
             onChange={(value) => {
               stop()
-              setSecond(value)
+              setOperation(operation)
+              setFirst(value)
             }}
             current={current}
           />
-        )}
-        {binary.has(operation) && (
-          <p className="text-xs text-secondary">{t("alphabetNote")}</p>
-        )}
-        {state.status === "running" ? (
-          <Button className="w-full" onClick={stop}>
-            <Square />
-            {t("cancel")}
-          </Button>
-        ) : (
-          <Button
-            className="w-full"
-            variant="default"
-            onClick={() => run(request())}
-          >
-            <Play />
-            {t("run")}
-          </Button>
-        )}
-        <div className="h-44 overflow-hidden rounded-xl border bg-surface">
+          {binary.has(operation) && (
+            <MachinePicker
+              label={t("machineB")}
+              value={second}
+              onChange={(value) => {
+                stop()
+                setSecond(value)
+              }}
+              current={current}
+            />
+          )}
+          {binary.has(operation) && (
+            <p className="text-xs text-secondary">{t("alphabetNote")}</p>
+          )}
+          {state.status === "running" ? (
+            <Button className="w-full" onClick={stop}>
+              <Square />
+              {t("cancel")}
+            </Button>
+          ) : (
+            <Button
+              className="w-full"
+              variant="default"
+              onClick={() => run(request())}
+            >
+              <Play />
+              {t("run")}
+            </Button>
+          )}
+        </div>
+        <div className="grid min-h-44 overflow-hidden rounded-xl border bg-surface">
           <Canvas machine={a} preview />
         </div>
       </Reveal>

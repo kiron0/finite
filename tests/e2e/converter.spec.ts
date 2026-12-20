@@ -1,4 +1,105 @@
-import { expect, test } from "@playwright/test"
+import { expect, test, type Page } from "@playwright/test"
+
+test.describe("embedded converter graph", () => {
+  test.use({
+    viewport: { width: 394, height: 853 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  })
+
+  async function openResult(page: Page, gesture: "wheel" | "touch") {
+    const button = (name: string) =>
+      page.getByRole("button", { name, exact: true })
+    await page.goto("/en/converter")
+    await page.getByRole("combobox", { name: "Operation" }).click()
+    await page.getByRole("option", { name: "Minimize DFA" }).click()
+    await page.getByRole("combobox", { name: "Machine" }).click()
+    await page.getByRole("option", { name: /Exactly two 0s/ }).click()
+    await button("Run").click()
+    const pane = page
+      .locator("section")
+      .filter({
+        has: page.getByRole("heading", { name: "Result", exact: true }),
+      })
+      .locator("[data-canvas-pane]")
+    const node = pane.locator("[data-state-id]").first()
+    await expect(node).toBeVisible()
+    await pane.evaluate((el) =>
+      el.scrollIntoView({ behavior: "instant", block: "center" }),
+    )
+    await expect(pane).toBeInViewport({ ratio: 1 })
+    const scroll = () => page.evaluate(() => window.scrollY)
+    const transform = () =>
+      pane
+        .locator(":scope > div")
+        .evaluate((el) => getComputedStyle(el).transform)
+    const session = await page.context().newCDPSession(page)
+    async function drag() {
+      const box = (await pane.boundingBox())!
+      const x = box.x + box.width / 2
+      const y = box.y + box.height / 2
+      if (gesture === "wheel") {
+        await page.mouse.move(x, y)
+        await page.mouse.wheel(0, 240)
+        return
+      }
+      for (let i = 0; i <= 8; i++) {
+        await session.send("Input.dispatchTouchEvent", {
+          type: i === 0 ? "touchStart" : "touchMove",
+          touchPoints: [{ x, y: y - i * 14 }],
+        })
+      }
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      })
+    }
+    return { button, pane, scroll, transform, drag }
+  }
+  for (const gesture of ["wheel", "touch"] as const) {
+    test(`${gesture} over a minimized DFA scrolls the page by default`, async ({
+      page,
+    }) => {
+      const { drag, scroll, transform } = await openResult(page, gesture)
+      const initial = await transform()
+      const before = await scroll()
+      await drag()
+      await expect.poll(scroll).toBeGreaterThan(before + 40)
+      expect(await transform()).toBe(initial)
+    })
+
+    test(`${gesture} controls the graph on request and fit restores page navigation`, async ({
+      page,
+    }) => {
+      const { button, pane, drag, scroll, transform } = await openResult(
+        page,
+        gesture,
+      )
+      const initial = await transform()
+      await button("Zoom in").tap()
+      await expect.poll(transform).not.toBe(initial)
+      await button("Fit diagram").tap()
+      await expect.poll(transform).toBe(initial)
+      await button("Pan & zoom").tap()
+      await expect(pane).toHaveCSS("touch-action", "none")
+      const exploring = await scroll()
+      await drag()
+      await expect.poll(transform).not.toBe(initial)
+      expect(await scroll()).toBe(exploring)
+      await button("Done").tap()
+      await expect(pane).toHaveCSS("touch-action", "auto")
+      await button("Pan & zoom").tap()
+      await button("Fit diagram").tap()
+      await expect.poll(transform).toBe(initial)
+      await expect(button("Pan & zoom")).toBeVisible()
+      const restored = await scroll()
+      await drag()
+      await expect.poll(scroll).toBeGreaterThan(restored + 40)
+      expect(await transform()).toBe(initial)
+    })
+  }
+})
 
 test("all operations clear stale results and render their output @mobile", async ({
   page,

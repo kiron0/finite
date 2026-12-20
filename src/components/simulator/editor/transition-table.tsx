@@ -311,6 +311,7 @@ export function TransitionTable({ active }: { active: string[] }) {
           }}
         >
           <Input
+            name="table-state"
             value={state}
             onChange={(event) => setState(event.target.value)}
             aria-label={editor("newState")}
@@ -336,6 +337,7 @@ export function TransitionTable({ active }: { active: string[] }) {
           }}
         >
           <Input
+            name="table-symbol"
             value={symbol}
             onChange={(event) => setSymbol(event.target.value)}
             aria-label={editor("symbol")}

@@ -1,6 +1,6 @@
 "use client"
 
-import { Minus, Plus } from "@/components/icons"
+import { Crosshair, Minus, Plus } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { diagramLayout } from "@/lib/automata/layout/diagram"
 import { cn } from "@/lib/utils"
@@ -8,7 +8,7 @@ import { useEditorStore } from "@/stores/editor-store"
 import { usePreferences } from "@/stores/preferences-store"
 import type { Automaton } from "@/types/automata"
 import { useTranslations } from "next-intl"
-import { useId, useMemo, useRef } from "react"
+import { useId, useMemo, useRef, useState } from "react"
 import { CanvasToolbar } from "./canvas-toolbar"
 import { CanvasMenu } from "./context-menu"
 import { Minimap } from "./minimap"
@@ -30,6 +30,7 @@ type CanvasProps = {
   active?: string[]
   traversed?: string[]
   preview?: boolean
+  embedded?: boolean
   animate?: boolean
   editable?: boolean
   hasPathControls?: boolean
@@ -47,6 +48,7 @@ export function Canvas({
   active = noItems,
   traversed = noItems,
   preview = false,
+  embedded = false,
   animate = false,
   editable = false,
   hasPathControls = false,
@@ -55,6 +57,8 @@ export function Canvas({
   const t = useTranslations("simulator")
   const container = useRef<HTMLDivElement>(null)
   const marker = useId()
+  const [exploring, setExploring] = useState(false)
+  const interactive = !preview && (!embedded || exploring)
   const selected = useEditorStore((state) => state.selected)
   const locked = useEditorStore((state) => state.locked)
   const symbolTarget = useEditorStore((state) => state.symbolTarget)
@@ -77,13 +81,12 @@ export function Canvas({
   const layout = editable
     ? JSON.stringify([machine.id, !!machine.states.length])
     : JSON.stringify(bounds)
-  const { pane, view, size, zoom, setView } = useViewport(
-    bounds,
-    layout,
+  const { pane, view, size, zoom, setView, fit } = useViewport(bounds, layout, {
     preview,
     editable,
-    editable || hasPathControls,
-  )
+    interactive,
+    hasToolbar: editable || hasPathControls,
+  })
   const { overlay, handlers } = useGestures(
     machine,
     view,
@@ -117,9 +120,10 @@ export function Canvas({
         data-canvas-pane
         className={cn(
           "absolute inset-0 overflow-hidden select-none",
-          !preview && "touch-none active:cursor-grabbing",
+          interactive && "touch-none active:cursor-grabbing",
+          embedded && exploring && "cursor-grab",
         )}
-        {...(preview ? {} : handlers)}
+        {...(interactive ? handlers : {})}
         style={
           !preview && grid && gridStep >= 5
             ? {
@@ -238,6 +242,33 @@ export function Canvas({
               <Icon />
             </Button>
           ))}
+          {embedded && (
+            <>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                title={t("fit")}
+                aria-label={t("fit")}
+                className="max-sm:size-10"
+                onClick={() => {
+                  fit()
+                  setExploring(false)
+                }}
+              >
+                <Crosshair />
+              </Button>
+              <Button
+                type="button"
+                variant={exploring ? "default" : "ghost"}
+                size="sm"
+                className="h-9 px-2 text-xs max-sm:h-10"
+                onClick={() => setExploring(!exploring)}
+              >
+                {t(exploring ? "doneExploring" : "panZoom")}
+              </Button>
+            </>
+          )}
         </div>
       )}
       {editable && minimap && (

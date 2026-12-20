@@ -89,7 +89,8 @@ import { TraceSections, TraceTape } from "./simulation/trace-panel"
 import { usePlayback } from "./simulation/use-playback"
 
 const tabletQuery = "(min-width: 40rem)"
-const desktopQuery = "(min-width: 64rem)"
+const desktopQuery =
+  "(min-width: 75rem), (min-width: 64rem) and (pointer: fine)"
 
 function getLayout() {
   if (window.matchMedia(desktopQuery).matches) return "desktop"
@@ -154,7 +155,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
   const layout = useSyncExternalStore(
     subscribeToLayout,
     getLayout,
-    () => "tablet",
+    () => "tablet" as const,
   )
   const desktop = layout === "desktop"
   const phone = layout === "phone"
@@ -163,7 +164,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
   )
   const [view, setView] = useKeptState<boolean | null>("simulator.view", null)
   function setPath(next: boolean) {
-    setMobilePanel(null)
+    if (phone) setMobilePanel(null)
     setView(next)
   }
   // Keep the editor open when the first state is added to a blank project.
@@ -577,14 +578,14 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
         <WorkspacePanel
           id={`${id}-editor`}
           className="workspace-editor w-72 border-r"
-          phone={phone}
+          layout={layout}
           open={left}
           title={t("editMachine")}
           closeLabel={t("closeEditor")}
           triggerRef={editToggle}
           onClose={() => setMobilePanel(null)}
         >
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
             <Editor />
           </div>
         </WorkspacePanel>
@@ -620,7 +621,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
             <p className="workspace-hint pointer-events-none absolute bottom-14 left-3 max-w-64 rounded-md bg-surface/90 px-2 py-1 text-xs text-secondary backdrop-blur-sm max-md:hidden">
               {path ? t("pathHint") : t("editHint")}
             </p>
-            <div className="workspace-hint pointer-events-none absolute right-3 bottom-3 rounded-md bg-surface/90 px-2 py-1.5 backdrop-blur-sm max-sm:hidden">
+            <div className="workspace-hint workspace-legend pointer-events-none absolute right-3 bottom-3 rounded-md bg-surface/90 px-2 py-1.5 backdrop-blur-sm max-sm:hidden">
               <Legend />
             </div>
           </div>
@@ -859,7 +860,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
         <WorkspacePanel
           id={`${id}-analysis`}
           className="workspace-analysis w-80 border-l"
-          phone={phone}
+          layout={layout}
           open={right}
           title={phone ? t("analysis") : t("tools")}
           label={t("inspector")}
@@ -867,7 +868,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
           triggerRef={analysisToggle}
           onClose={() => showAnalysis(false)}
         >
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
             <div className="flex flex-col gap-4 border-b p-4 empty:hidden">
               {step && (
                 <div className="space-y-1 text-sm break-words text-secondary">

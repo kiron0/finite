@@ -8,7 +8,8 @@ import * as React from "react"
 function Select({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Root>) {
-  return <SelectPrimitive.Root data-slot="select" {...props} />
+  const fieldName = React.useId()
+  return <SelectPrimitive.Root name={fieldName} data-slot="select" {...props} />
 }
 
 function SelectGroup({

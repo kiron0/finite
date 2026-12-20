@@ -9,8 +9,10 @@ function RadioGroup({
   className,
   ...props
 }: React.ComponentProps<typeof RadioGroupPrimitive.Root>) {
+  const fieldName = React.useId()
   return (
     <RadioGroupPrimitive.Root
+      name={fieldName}
       data-slot="radio-group"
       className={cn("grid gap-3", className)}
       {...props}

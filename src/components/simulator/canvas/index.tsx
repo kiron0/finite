@@ -55,8 +55,10 @@ const previewFit = {
   minZoom: 0.05,
   maxZoom: 1,
 } as const
-const nodeTypes = { finit: StateShape }
-const edgeTypes = { finit: TransitionShape }
+const flowTypes = {
+  nodeTypes: { finit: StateShape },
+  edgeTypes: { finit: TransitionShape },
+}
 const noItems: string[] = []
 const noProblems: CanvasProblems = {
   states: new Map(),
@@ -170,6 +172,8 @@ function CanvasInner({
 }: CanvasProps) {
   const t = useTranslations("simulator")
   const container = useRef<HTMLDivElement>(null)
+  // Keep renderer identities stable for this canvas across Fast Refresh.
+  const [{ nodeTypes, edgeTypes }] = useState(flowTypes)
   const flow = useReactFlow()
   const commands = useCommands()
   const moveMany = useMachineStore((state) => state.moveMany)

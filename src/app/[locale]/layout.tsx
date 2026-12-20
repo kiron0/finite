@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   if (!hasLocale(routing.locales, locale)) notFound()
   const t = await getTranslations({ locale, namespace: "home" })
-  const base = await pageMetadata(locale, "/", Config.title, t("description"))
+  const base = await pageMetadata(locale, "/", t("pageTitle"), t("description"))
   return {
     ...base,
     applicationName: Config.title,

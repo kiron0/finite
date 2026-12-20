@@ -8,7 +8,8 @@ export async function pageMetadata(
   description: string,
 ): Promise<Metadata> {
   const suffix = path === "/" ? "" : path
-  const fullTitle = path === "/" ? Config.title : `${title} · ${Config.title}`
+  const fullTitle =
+    path === "/" ? `${Config.title} – ${title}` : `${title} · ${Config.title}`
   return {
     title: fullTitle,
     description,

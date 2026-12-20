@@ -77,8 +77,7 @@ export const StateShape = memo(function StateShape({
           "cursor-grab focus-visible:outline-2 focus-visible:outline-accent active:cursor-grabbing",
         data.muted && "opacity-55",
         data.problem && "border-danger",
-        data.active &&
-          "border-accent bg-highlight text-accent shadow-[0_0_0_5px_color-mix(in_oklch,var(--accent)_16%,transparent)]",
+        data.active && "border-accent bg-highlight text-accent",
         target && "ring-4 ring-accent/40",
         selected && "outline-2 outline-offset-4 outline-accent outline-dashed",
       )}

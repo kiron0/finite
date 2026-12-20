@@ -3,11 +3,42 @@ import { JsonLd } from "@/components/common/json-ld"
 import { ScrollTo } from "@/components/common/scroll-to"
 import { SiteFooter } from "@/components/common/site-footer"
 import { ArrowRight } from "@/components/icons"
+import { Canvas } from "@/components/simulator/canvas"
 import { Button } from "@/components/ui/button"
 import { Config } from "@/config"
+import { examples } from "@/data/examples"
+import { findExample } from "@/data/examples/library"
 import { Link } from "@/i18n/navigation"
+import { simulate } from "@/lib/automata/engine/simulate"
 import { useTranslations } from "next-intl"
 import { DfaPreview } from "./dfa-preview"
+import { Practice } from "./practice"
+
+const evenZeros = findExample("even-zeros")!.machine
+const samples = ["101", "1001", "000", ""].map((input) => ({
+  input,
+  accepted: simulate(evenZeros, input).status === "accepted",
+}))
+
+const machines = [
+  ["DFA", "dfa", "even-zeros"],
+  ["NFA", "nfa", "nfa-ends-in-01"],
+  ["ε-NFA", "epsilon", "optional-prefix"],
+] as const
+
+const tools = [
+  ["build", "/simulator"],
+  ["convert", "/converter"],
+  ["study", "/learn"],
+  ["save", "/projects"],
+] as const
+
+const sectionTitle =
+  "text-balance text-3xl font-medium tracking-tight sm:text-4xl"
+const split =
+  "home-width grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-[5fr_7fr] lg:gap-16"
+const textLink =
+  "inline-flex min-h-11 items-center gap-2 text-sm font-medium text-accent underline-offset-4 hover:underline"
 
 export function Home() {
   const t = useTranslations("home")
@@ -26,19 +57,16 @@ export function Home() {
         }}
       />
       <main>
-        <section className="home-width grid items-center gap-10 pt-10 pb-16 sm:py-20 lg:min-h-[min(90svh,46rem)] lg:grid-cols-[5fr_7fr] lg:gap-14">
+        <section className="home-width grid items-center gap-10 pt-10 pb-16 sm:py-20 lg:min-h-[min(82svh,43rem)] lg:grid-cols-[5fr_7fr] lg:gap-16">
           <div>
-            <h1 className="text-[clamp(2.5rem,4.25vw,3.625rem)] leading-[1.06] font-medium tracking-[-0.015em]">
-              {t("title")}
-              <br />
-              <span className="inline-block text-balance text-accent">
-                {t("line")}
-              </span>
+            <h1 className="text-[clamp(2rem,9vw,3.5rem)] leading-[1.06] font-medium tracking-[-0.015em] lg:text-[clamp(2.5rem,4vw,3.5rem)]">
+              {t("title")} <br />
+              <span className="text-accent">{t("line")}</span>
             </h1>
             <p className="mt-6 max-w-[42ch] text-base leading-relaxed text-pretty text-secondary sm:text-lg">
               {t("description")}
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+            <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm sm:gap-x-6">
               <Button
                 asChild
                 variant="default"
@@ -52,7 +80,7 @@ export function Home() {
               <ScrollTo
                 target="guide"
                 variant="ghost"
-                className="h-11 px-3 font-normal text-secondary"
+                className="h-11 px-2 font-normal text-secondary sm:px-3"
               >
                 {t("guide")}
               </ScrollTo>
@@ -61,26 +89,103 @@ export function Home() {
           <DfaPreview />
         </section>
         <section id="guide" className="border-y bg-surface">
-          <div className="home-width py-14 sm:py-20">
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-              {t("guide")}
-            </h2>
-            <ol className="mt-8 grid gap-8 md:grid-cols-3 md:gap-12">
-              {(["arrows", "loop", "double"] as const).map((key, index) => (
-                <li key={key}>
-                  <div className="flex items-center gap-3">
-                    <span className="font-mono text-sm text-accent">
-                      0{index + 1}
-                    </span>
+          <div className={split}>
+            <div>
+              <h2 className={sectionTitle}>{t("guide")}</h2>
+              <ol className="mt-8 space-y-6">
+                {(["arrows", "loop", "double"] as const).map((key) => (
+                  <li key={key}>
                     <h3 className="font-medium">{t(key)}</h3>
-                  </div>
-                  <p className="mt-3 text-sm leading-6 text-secondary">
-                    {t(`${key}Answer`)}
-                  </p>
-                </li>
-              ))}
-            </ol>
+                    <p className="mt-1 leading-relaxed text-pretty text-secondary">
+                      {t(`${key}Answer`)}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+              <Link
+                href="/learn/states-and-transitions"
+                className={`mt-4 ${textLink}`}
+              >
+                {t("guideLink")}
+                <ArrowRight className="size-4" />
+              </Link>
+            </div>
+            <figure className="min-w-0 text-center">
+              <div className="h-44 sm:h-56">
+                <Canvas machine={examples.dfa} preview />
+              </div>
+              <figcaption className="mx-auto max-w-sm text-sm text-secondary">
+                {t("machineCaption")}
+              </figcaption>
+            </figure>
           </div>
+        </section>
+
+        <section className="home-width py-16 sm:py-24">
+          <h2 className={sectionTitle}>{t("kinds")}</h2>
+          <p className="mt-4 max-w-xl leading-relaxed text-secondary">
+            {t("kindsIntro")}
+          </p>
+          <ul className="mt-10 divide-y border-y">
+            {machines.map(([type, key, slug]) => (
+              <li
+                key={key}
+                className="grid items-baseline gap-x-8 gap-y-2 py-6 md:grid-cols-[7rem_1fr_14rem] lg:grid-cols-[10rem_1fr_16rem]"
+              >
+                <h3 className="font-mono text-xl font-medium">{type}</h3>
+                <p className="max-w-xl leading-relaxed text-secondary">
+                  {t(key)}
+                </p>
+                <Link
+                  href={`/examples/${slug}`}
+                  className={`${textLink} md:justify-self-end`}
+                >
+                  {t(`${key}Link`)}
+                  <ArrowRight className="size-4 shrink-0" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link href="/examples" className={`mt-4 ${textLink}`}>
+            {t("allExamples")}
+            <ArrowRight className="size-4" />
+          </Link>
+        </section>
+
+        <section className="border-y bg-surface">
+          <div className={split}>
+            <div>
+              <h2 className={sectionTitle} id="practice-title">
+                {t("practiceTitle")}
+              </h2>
+              <p className="mt-4 max-w-lg leading-relaxed text-pretty text-secondary">
+                {t("practiceIntro")}
+              </p>
+            </div>
+            <Practice samples={samples} />
+          </div>
+        </section>
+
+        <section className="home-width py-16 sm:py-24">
+          <h2 className={sectionTitle}>{t("tools")}</h2>
+          <ul className="mt-10 grid gap-x-16 gap-y-8 md:grid-cols-2">
+            {tools.map(([key, href]) => (
+              <li key={key} className="border-t pt-4">
+                <h3>
+                  <Link
+                    className="inline-flex min-h-11 items-center gap-2 text-lg font-medium transition-colors hover:text-accent"
+                    href={href}
+                  >
+                    {t(key)}
+                    <ArrowRight className="size-4 text-accent" />
+                  </Link>
+                </h3>
+                <p className="mt-1 max-w-lg leading-relaxed text-secondary">
+                  {t(`${key}Text`)}
+                </p>
+              </li>
+            ))}
+          </ul>
         </section>
       </main>
       <SiteFooter />

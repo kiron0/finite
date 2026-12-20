@@ -67,7 +67,7 @@ export function CanvasToolbar({
     <div
       role="toolbar"
       aria-label={t("toolbar")}
-      className="absolute top-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-0.5 rounded-lg border bg-surface/95 p-1 shadow-sm backdrop-blur-sm"
+      className="absolute top-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-0.5 rounded-lg border bg-surface p-1"
     >
       <Button
         size="icon-sm"

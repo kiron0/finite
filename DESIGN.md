@@ -134,7 +134,7 @@ components:
 
 ## Overview
 
-The homepage pairs a short introduction with a working DFA. The simulator opens on the input path with the result below playback. Machine opens the desktop editor on the left. Analysis reveals the input tape, transition table and checks on the right. Both use a plain canvas.
+The homepage pairs a short introduction with a working DFA. Show the input path first, then the two-state diagram, a comparison of machine types, a practice problem and links to the tools. The simulator opens on the input path with the result below playback. Machine opens the desktop editor on the left. Analysis reveals the input tape, transition table and checks on the right. Both use a plain canvas.
 
 ## Colors
 

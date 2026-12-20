@@ -22,7 +22,6 @@ import {
   RotateCcw,
   SkipForward,
   Undo,
-  X,
 } from "@/components/icons"
 import {
   AlertDialog,
@@ -77,18 +76,30 @@ import { useCommands } from "./commands"
 import { Editor } from "./editor"
 import { FormalDefinition } from "./editor/formal-definition"
 import { TransitionTable } from "./editor/transition-table"
-import { PanelHeader, PanelSection } from "./panel"
+import { PanelSection, WorkspacePanel } from "./panel"
 import { PracticeBanner } from "./practice-banner"
 import { Analysis } from "./simulation/analysis"
 import { Batch } from "./simulation/batch"
 import { TraceSections, TraceTape } from "./simulation/trace-panel"
 import { usePlayback } from "./simulation/use-playback"
 
+const tabletQuery = "(min-width: 40rem)"
 const desktopQuery = "(min-width: 64rem)"
+
+function getLayout() {
+  if (window.matchMedia(desktopQuery).matches) return "desktop"
+  return window.matchMedia(tabletQuery).matches ? "tablet" : "phone"
+}
+
 function subscribeToLayout(change: () => void) {
-  const query = window.matchMedia(desktopQuery)
-  query.addEventListener("change", change)
-  return () => query.removeEventListener("change", change)
+  const queries = [
+    window.matchMedia(tabletQuery),
+    window.matchMedia(desktopQuery),
+  ]
+  for (const query of queries) query.addEventListener("change", change)
+  return () => {
+    for (const query of queries) query.removeEventListener("change", change)
+  }
 }
 
 const empty: string[] = []
@@ -116,6 +127,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
   const t = useTranslations("simulator")
   const diagnostic = useTranslations("validation")
   const id = useId()
+  const editToggle = useRef<HTMLButtonElement>(null)
   const analysisToggle = useRef<HTMLButtonElement>(null)
   const machine = useMachineStore((state) => state.machine)
   const edit = useMachineStore((state) => state.edit)
@@ -134,11 +146,13 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
   const redo = useMachineStore((state) => state.redo)
   const canUndo = useMachineStore((state) => state.past.length > 0)
   const canRedo = useMachineStore((state) => state.future.length > 0)
-  const desktop = useSyncExternalStore(
+  const layout = useSyncExternalStore(
     subscribeToLayout,
-    () => window.matchMedia(desktopQuery).matches,
-    () => false,
+    getLayout,
+    () => "tablet",
   )
+  const desktop = layout === "desktop"
+  const phone = layout === "phone"
   const [mobilePanel, setMobilePanel] = useState<"edit" | "analysis" | null>(
     null,
   )
@@ -164,7 +178,8 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
     else setMobilePanel(open ? "analysis" : null)
   }
   const [tokenMode, setTokenMode] = useState(false)
-  const [checksOpen, setChecksOpen] = useState<boolean | null>(null)
+  const [tableOpen, setTableOpen] = useState(true)
+  const [checksOpen, setChecksOpen] = useState(true)
   const mode = tokenMode ? "token" : "character"
   const report = useMemo(
     () => validateMachine(machine, { strict, tokenMode }),
@@ -397,6 +412,9 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
             size="sm"
             variant="ghost"
             className="aria-expanded:bg-muted max-lg:min-h-11 max-lg:min-w-11 max-lg:px-1.5"
+            ref={editToggle}
+            aria-haspopup={phone ? "dialog" : undefined}
+            aria-controls={`${id}-editor`}
             aria-expanded={left}
             title={t("left")}
             onClick={() =>
@@ -546,38 +564,23 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
       </header>
 
       <div className="workspace-body min-h-0 flex-1">
-        <aside
-          className={cn(
-            "workspace-editor flex min-h-0 min-w-0 flex-col bg-background sm:w-72 sm:border-r",
-            !left && "hidden",
-          )}
-          aria-label={t("editMachine")}
+        <WorkspacePanel
+          id={`${id}-editor`}
+          className="workspace-editor w-72 border-r"
+          phone={phone}
+          open={left}
+          title={t("editMachine")}
+          closeLabel={t("closeEditor")}
+          triggerRef={editToggle}
+          onClose={() => setMobilePanel(null)}
         >
-          <PanelHeader
-            title={t("editMachine")}
-            meta={
-              <Button
-                size="icon-sm"
-                variant="ghost"
-                className="-me-2 lg:hidden"
-                aria-label={t("closeEditor")}
-                title={t("closeEditor")}
-                onClick={() => setMobilePanel(null)}
-              >
-                <X />
-              </Button>
-            }
-          />
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             <Editor />
           </div>
-        </aside>
+        </WorkspacePanel>
 
         <section
-          className={cn(
-            "workspace-art flex min-h-0 min-w-0 flex-col",
-            (left || right) && "max-sm:hidden",
-          )}
+          className="workspace-art flex min-h-0 min-w-0 flex-col"
           aria-label={t("diagram")}
         >
           <PracticeBanner />
@@ -779,7 +782,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
                   size="sm"
                   aria-label={t("speed")}
                   title={t("speed")}
-                  className="w-[4.5rem] font-mono text-xs max-sm:ms-auto max-sm:w-16 max-sm:px-1"
+                  className="w-20 shrink-0 gap-1 px-1.5 font-mono text-xs max-sm:ms-auto max-[21rem]:w-[4.75rem]"
                 >
                   <SelectValue />
                 </SelectTrigger>
@@ -828,6 +831,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
               size="sm"
               className="max-sm:h-11"
               ref={analysisToggle}
+              aria-haspopup={phone ? "dialog" : undefined}
               aria-expanded={right}
               aria-controls={`${id}-analysis`}
               onClick={() => showAnalysis(!right)}
@@ -841,30 +845,17 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
           </div>
         </section>
 
-        <aside
-          className={cn(
-            "workspace-analysis flex min-h-0 min-w-0 flex-col bg-background sm:w-80 sm:border-l",
-            !right && "hidden",
-          )}
+        <WorkspacePanel
           id={`${id}-analysis`}
-          aria-label={t("inspector")}
+          className="workspace-analysis w-80 border-l"
+          phone={phone}
+          open={right}
+          title={phone ? t("analysis") : t("tools")}
+          label={t("inspector")}
+          closeLabel={t("closeAnalysis")}
+          triggerRef={analysisToggle}
+          onClose={() => showAnalysis(false)}
         >
-          <PanelHeader
-            title={t("tools")}
-            meta={
-              <Button
-                size="icon-sm"
-                variant="ghost"
-                aria-label={t("closeAnalysis")}
-                onClick={() => {
-                  showAnalysis(false)
-                  analysisToggle.current?.focus()
-                }}
-              >
-                <X />
-              </Button>
-            }
-          />
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             <div className="flex flex-col gap-4 border-b p-4 empty:hidden">
               {step && (
@@ -903,13 +894,17 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
                 onSeek={showStep}
               />
             )}
-            <PanelSection title={t("table")}>
+            <PanelSection
+              title={t("table")}
+              open={tableOpen}
+              onOpenChange={setTableOpen}
+            >
               <TransitionTable active={traversed} />
             </PanelSection>
             <Batch valid={report.isValid} tokenMode={tokenMode} />
             <PanelSection
               title={t("diagnostics", { count: issues.length })}
-              open={checksOpen ?? report.errors.length > 0}
+              open={checksOpen}
               onOpenChange={setChecksOpen}
               meta={
                 report.errors.length > 0 && (
@@ -1003,7 +998,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
               <Analysis machine={machine} />
             </PanelSection>
           </div>
-        </aside>
+        </WorkspacePanel>
       </div>
       {save.status === "conflict" && (
         <div

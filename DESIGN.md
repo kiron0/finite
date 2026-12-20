@@ -146,7 +146,7 @@ Use Onest for display text and interface copy, Geist Mono for symbols and Noto S
 
 ## Layout
 
-Limit the homepage to 69rem. At 1024px the simulator uses a 56px toolbar and two collapsible panels around a flexible canvas. Controls stay at the bottom of the viewport. On tablets Edit and Analysis open beside the diagram. On phones either panel can take the diagram’s place while the controls stay available.
+Limit the homepage to 69rem. At 1024px the simulator uses a 56px toolbar and two collapsible panels around a flexible canvas. Controls stay at the bottom of the viewport. On tablets Edit and Analysis open beside the diagram. On phones Edit and Analysis open as swipeable bottom drawers over the full-height workspace.
 
 ## Components
 

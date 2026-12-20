@@ -141,34 +141,125 @@ test("diagram fills the space above pinned playback controls @mobile", async ({
   }
 })
 
-test("mobile panels and the transition table scroll independently of playback @mobile", async ({
+test("phone speed selector fits the longest speed beside playback @mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto("/en/simulator")
+  const speed = page.getByRole("combobox", { name: "Playback speed" })
+  await speed.click()
+  await page.getByRole("option", { name: "0.25×" }).click()
+  const value = speed.locator('[data-slot="select-value"]')
+  await expect(value).toHaveText("0.25×")
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 640 })
+    await expect(speed).toBeInViewport({ ratio: 1 })
+    expect(await value.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+      true,
+    )
+    const previous = await page
+      .getByRole("button", { name: "Previous step" })
+      .boundingBox()
+    expect((await speed.boundingBox())!.y).toBeCloseTo(previous!.y, 0)
+  }
+})
+
+test("phone drawers keep the diagram and playback in place @mobile", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 740 })
   await page.goto("/en/simulator")
-  const controls = page.getByRole("region", { name: "Simulation controls" })
-  const start = await controls.boundingBox()
+  const controls = page.locator(".workspace-controls")
+  const canvas = page.locator("[data-canvas-pane]")
+  const edit = page.getByRole("button", { name: "Edit", exact: true })
+  const analysis = page.getByRole("button", { name: "Analysis", exact: true })
   await page.getByRole("button", { name: "Previous step" }).click()
   await expect(page.getByText("2/3", { exact: true })).toBeVisible()
-  await page.getByRole("button", { name: "Edit", exact: true }).click()
-  await page
-    .getByRole("button", { name: "Export JSON" })
-    .scrollIntoViewIfNeeded()
+  const start = await controls.boundingBox()
+  const diagram = await canvas.boundingBox()
+  await edit.click()
+  const editor = page.getByRole("dialog", { name: "Edit machine" })
+  await expect(editor).toBeInViewport({ ratio: 1 })
+  await editor.getByRole("combobox").first().click()
+  await expect(page.getByRole("listbox")).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("listbox")).toBeHidden()
+  const exportButton = editor.getByRole("button", { name: "Export JSON" })
+  await exportButton.scrollIntoViewIfNeeded()
+  await expect(exportButton).toBeInViewport()
+  expect(await controls.boundingBox()).toEqual(start)
+  expect(await canvas.boundingBox()).toEqual(diagram)
+  await expect(editor.locator("button[aria-label='Close editor']")).toHaveCount(
+    0,
+  )
+  await page.keyboard.press("Escape")
+  await expect(edit).toBeFocused()
+
+  await analysis.click()
+  const drawer = page.getByRole("dialog", { name: "Analysis" })
+  const sections = drawer.locator('[data-slot="collapsible-trigger"]')
+  await expect(sections).toHaveCount(6)
   await expect(
-    page.getByRole("button", { name: "Export JSON" }),
-  ).toBeInViewport()
-  expect(await controls.boundingBox()).toEqual(start)
-  await page.getByRole("button", { name: "Analysis", exact: true }).click()
-  await page.getByRole("button", { name: "Transition table" }).click()
+    drawer.locator('[data-slot="collapsible-trigger"][aria-expanded="false"]'),
+  ).toHaveCount(0)
+  const table = drawer.getByRole("button", { name: "Transition table" })
+  await table.click()
+  await expect(table).toHaveAttribute("aria-expanded", "false")
+  await table.click()
   const cell = page.getByRole("button", { name: /^From q₀ on 0:/ })
-  await cell.scrollIntoViewIfNeeded()
-  await expect(cell).toBeInViewport()
+  await cell.click()
+  await expect(page.getByRole("radio").first()).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(cell).toBeFocused()
+  await expect(drawer).toBeVisible()
   expect(await controls.boundingBox()).toEqual(start)
-  await page.getByRole("button", { name: "Close analysis" }).click()
-  await expect(page.locator("[data-canvas-pane]")).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(analysis).toBeFocused()
+  await expect(page.getByText("2/3", { exact: true })).toBeVisible()
+
+  await analysis.click()
+  await expect(cell).toBeInViewport()
+  await page.mouse.click(12, 20)
+  await expect(drawer).toBeHidden()
   await page.setViewportSize({ width: 768, height: 1024 })
-  await page.getByRole("button", { name: "Analysis", exact: true }).click()
-  await expect(page.locator("[data-canvas-pane]")).toBeInViewport()
+  await expect(analysis).not.toHaveAttribute("aria-haspopup", "dialog")
+  await analysis.click()
+  await expect(page.getByRole("dialog")).toBeHidden()
+  await expect(canvas).toBeInViewport()
   await expect(cell).toBeInViewport()
   expect(await page.evaluate(() => window.scrollY)).toBe(0)
+})
+
+test("swipe down from the drawer handle to dismiss @mobile", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile)
+  await page.goto("/en/simulator")
+  const edit = page.getByRole("button", { name: "Edit", exact: true })
+  await edit.tap()
+  const drawer = page.getByRole("dialog", { name: "Edit machine" })
+  await expect(drawer).toBeInViewport({ ratio: 1 })
+  const box = (await drawer.boundingBox())!
+  const session = await page.context().newCDPSession(page)
+  const point = (fraction: number) => ({
+    x: box.width / 2,
+    y: box.y + 10 + box.height * fraction,
+  })
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [point(0)],
+  })
+  for (let i = 1; i <= 8; i++) {
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [point(i / 10)],
+    })
+  }
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  })
+  await expect(drawer).toBeHidden()
+  await expect(edit).toBeFocused()
 })

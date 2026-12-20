@@ -49,18 +49,18 @@ export function FormalDefinition() {
   return (
     <div className="space-y-3 text-sm">
       <MathExpression source={String.raw`M = (Q, \Sigma, \delta, q_0, F)`} />
-      <dl className="grid gap-2">
+      <div className="grid gap-2">
         {rows.map(([name, value, about]) => (
           <div key={name} className="rounded-lg border bg-surface p-2.5">
-            <div className="flex gap-3 font-mono">
+            <dl className="flex gap-3 font-mono">
               <dt className="w-6 shrink-0 text-secondary">{name}</dt>
               <dd className="min-w-0 break-words">{value}</dd>
-            </div>
+            </dl>
             <p className="mt-1 text-xs text-secondary">{about}</p>
           </div>
         ))}
         <div className="rounded-lg border bg-surface p-2.5">
-          <div className="flex gap-3 font-mono">
+          <dl className="flex gap-3 font-mono">
             <dt className="w-6 shrink-0 text-secondary">δ</dt>
             <dd className="min-w-0 flex-1">
               {definition.delta.length ? (
@@ -88,7 +88,7 @@ export function FormalDefinition() {
                 <span className="text-secondary">∅</span>
               )}
             </dd>
-          </div>
+          </dl>
           <p className="mt-1 text-xs text-secondary">
             {t(
               machine.type === "dfa"
@@ -99,7 +99,7 @@ export function FormalDefinition() {
             )}
           </p>
         </div>
-      </dl>
+      </div>
       <div className="flex flex-wrap gap-2">
         {(["text", "latex", "markdown"] as const).map((kind) => (
           <Button

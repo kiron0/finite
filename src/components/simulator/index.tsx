@@ -53,6 +53,7 @@ import { Slider } from "@/components/ui/slider"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { useAutoSave } from "@/hooks/use-auto-save"
 import { useKeptState } from "@/hooks/use-kept-state"
+import { useMachineName } from "@/hooks/use-machine-name"
 import { simulate } from "@/lib/automata/engine/simulate"
 import { decodeSnapshot } from "@/lib/automata/serializers/share"
 import { validateInput, validateMachine } from "@/lib/automata/validation"
@@ -127,6 +128,7 @@ function Divider() {
 
 export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
   const t = useTranslations("simulator")
+  const machineName = useMachineName()
   const diagnostic = useTranslations("validation")
   const id = useId()
   const editToggle = useRef<HTMLButtonElement>(null)
@@ -440,7 +442,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
             {t("edit")}
           </Button>
           <Input
-            value={machine.name}
+            value={machineName(machine)}
             onChange={(event) => setName(event.target.value)}
             maxLength={120}
             aria-label={t("projectName")}
@@ -1032,7 +1034,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
           <AlertDialogTitle>{t("sharedTitle")}</AlertDialogTitle>
           <AlertDialogDescription>
             {t("sharedDescription", {
-              name: shared?.name ?? "",
+              name: shared ? machineName(shared) : "",
               count: shared?.states.length ?? 0,
             })}
           </AlertDialogDescription>

@@ -42,7 +42,11 @@ export default async function Page({ params }: Props) {
   const example = findExample(lesson.example)!
   const examples = await getTranslations({ locale, namespace: "examples" })
   const key = `items.${slug}`
-  const list = (name: string) => t.raw(`${key}.${name}`) as string[]
+  const list = (name: string) => {
+    const path = `${key}.${name}`
+    // Format each entry so ICU escapes in set notation are resolved.
+    return (t.raw(path) as string[]).map((_, i) => t(`${path}.${i}`))
+  }
   const previous = lessons[index - 1]
   const next = lessons[index + 1]
   return (

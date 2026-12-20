@@ -17,6 +17,18 @@ test("practice survives reload and leaves other machines alone @mobile", async (
   await expect(banner).toBeHidden()
 })
 
+test("Bangla lessons render set notation and preserve input symbols @mobile", async ({
+  page,
+}) => {
+  await page.goto("/bn/learn/alphabets-and-strings")
+  const lesson = page.getByRole("article")
+  await expect(lesson).toContainText("Σ = {0, 1}")
+  await expect(lesson).toContainText("Σ = {ক, খ}")
+  await expect(lesson).not.toContainText("'{'")
+  await page.goto("/bn/playground")
+  await expect(page.getByText("এখন যে মেশিনটি খোলা আছে: শেষে 1")).toBeVisible()
+})
+
 test("language switch keeps page state and theme @mobile", async ({ page }) => {
   await page.goto("/en/playground")
   await page.getByRole("button", { name: "Switch theme" }).click()
@@ -28,6 +40,8 @@ test("language switch keeps page state and theme @mobile", async ({ page }) => {
   }
   await page.getByRole("link", { name: "Switch to Bangla" }).click()
   await expect(page).toHaveURL(/\/bn\/playground$/)
-  await expect(page.getByRole("heading", { level: 2 })).toHaveText("101 আছে")
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(
+    "কোথাও 101 আছে",
+  )
   await expect(page.locator("html")).toHaveClass(/dark/)
 })

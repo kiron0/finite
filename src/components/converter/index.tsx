@@ -31,6 +31,7 @@ import { examples } from "@/data/examples"
 import { library } from "@/data/examples/library"
 import { useAlgorithm } from "@/hooks/use-algorithm"
 import { useKeptState } from "@/hooks/use-kept-state"
+import { useMachineName } from "@/hooks/use-machine-name"
 import type { EquivalenceResult } from "@/lib/automata/algorithms/equivalence"
 import type { MinimizeResult } from "@/lib/automata/algorithms/minimize-dfa"
 import type { ClosureRow } from "@/lib/automata/algorithms/remove-epsilon"
@@ -86,6 +87,7 @@ function MachinePicker({
   current: Automaton
 }) {
   const t = useTranslations("converter")
+  const machineName = useMachineName()
   const examples = useTranslations("examples")
   const id = useId()
   return (
@@ -99,7 +101,10 @@ function MachinePicker({
         </SelectTrigger>
         <SelectContent position="popper" className="max-h-80">
           <SelectItem value="current">
-            {t("current", { name: current.name, type: typeName(current.type) })}
+            {t("current", {
+              name: machineName(current),
+              type: typeName(current.type),
+            })}
           </SelectItem>
           <SelectGroup>
             {library.map((example) => (
@@ -388,6 +393,7 @@ function Trace({
 
 export function Converter() {
   const t = useTranslations("converter")
+  const exampleText = useTranslations("examples")
   const current = useMachineStore((state) => state.machine)
   const projectId = useMachineStore((state) => state.projectId)
   const fresh =
@@ -412,10 +418,12 @@ export function Converter() {
     (fresh && operation === "subset" ? "nfa-ends-in-01" : "current")
   const [second, setSecond] = useKeptState("converter.second", library[2].slug)
   const { state, run, stop } = useAlgorithm()
-  const pick = (value: string) =>
-    value === "current"
-      ? current
-      : (library.find((example) => example.slug === value)?.machine ?? current)
+  const pick = (value: string) => {
+    const example = library.find((entry) => entry.slug === value)
+    return example
+      ? { ...example.machine, name: exampleText(example.titleKey) }
+      : current
+  }
   const a = pick(first)
   const b = pick(second)
   const id = useId()

@@ -36,6 +36,11 @@
     "try": "Try another input",
     "example": "Ends in 1"
   },
+  "samples": {
+    "dfa": "Ends in 1",
+    "nfa": "Contains 10",
+    "epsilon-nfa": "Zero or more ones"
+  },
   "simulator": {
     "title": "Simulator",
     "description": "Build a machine, then follow each transition to see why it accepts or rejects an input.",

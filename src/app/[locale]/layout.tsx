@@ -6,7 +6,8 @@ import { ThemeScript } from "@/providers/theme"
 import type { Metadata } from "next"
 import { hasLocale, NextIntlClientProvider } from "next-intl"
 import { getTranslations, setRequestLocale } from "next-intl/server"
-import { Geist_Mono, Noto_Sans_Bengali, Onest } from "next/font/google"
+import { Geist_Mono, Onest } from "next/font/google"
+import localFont from "next/font/local"
 import { notFound } from "next/navigation"
 import type { ReactNode } from "react"
 
@@ -18,8 +19,10 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-geist-mono",
 })
-const bengali = Noto_Sans_Bengali({
-  subsets: ["bengali"],
+const bengali = localFont({
+  src: "../fonts/Kalpurush.ttf",
+  adjustFontFallback: false,
+  declarations: [{ prop: "size-adjust", value: "106%" }],
   variable: "--font-bengali",
 })
 

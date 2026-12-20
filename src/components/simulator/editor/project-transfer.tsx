@@ -3,6 +3,7 @@
 import { Download, Upload } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { useMachineName } from "@/hooks/use-machine-name"
 import { parseProject } from "@/lib/automata/validation/schema"
 import { useMachineStore } from "@/stores/machine-store"
 import type { AutomatonProject } from "@/types/automata"
@@ -12,6 +13,7 @@ import { FieldGroup } from "../panel"
 
 export function ProjectTransfer() {
   const t = useTranslations("project")
+  const machineName = useMachineName()
   const picker = useRef<HTMLInputElement>(null)
   const machine = useMachineStore((state) => state.machine)
   const edit = useMachineStore((state) => state.edit)
@@ -98,7 +100,7 @@ export function ProjectTransfer() {
         <div className="rounded-lg border bg-surface p-3">
           <p className="text-sm break-words">
             {t("preview", {
-              name: draft.machine.name,
+              name: machineName(draft.machine),
               count: draft.machine.states.length,
             })}
           </p>

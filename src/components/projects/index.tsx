@@ -27,6 +27,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
+import { useMachineName } from "@/hooks/use-machine-name"
 import { useRouter } from "@/i18n/navigation"
 import { blankMachine } from "@/lib/automata/edit"
 import {
@@ -46,6 +47,7 @@ import { useEffect, useRef, useState } from "react"
 
 export function Projects() {
   const t = useTranslations("projects")
+  const machineName = useMachineName()
   const format = useFormatter()
   const now = useNow({ updateInterval: 60_000 })
   const router = useRouter()
@@ -95,6 +97,7 @@ export function Projects() {
     router.push("/simulator")
   }
   const shown = (records ?? [])
+    .map((record) => ({ ...record, name: machineName(record.machine) }))
     .filter((record) =>
       record.name.toLowerCase().includes(query.trim().toLowerCase()),
     )
@@ -228,7 +231,7 @@ export function Projects() {
                         new FormData(event.currentTarget).get("name") ?? "",
                       ).trim()
                       setRenaming(null)
-                      if (name)
+                      if (name && name !== record.name)
                         void run(() => updateProject(record.id, { name }))
                     }}
                   >

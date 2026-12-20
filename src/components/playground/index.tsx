@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select"
 import { problems } from "@/data/problems"
 import { useKeptState } from "@/hooks/use-kept-state"
+import { useMachineName } from "@/hooks/use-machine-name"
 import { addState, blankMachine } from "@/lib/automata/edit"
 import { verifySolution } from "@/lib/automata/verify"
 import { cn } from "@/lib/utils"
@@ -25,6 +26,7 @@ import { CheckResult } from "./check-result"
 
 export function Playground() {
   const t = useTranslations("playground")
+  const machineName = useMachineName()
   const progress = usePreferences((state) => state.progress)
   const solve = usePreferences((state) => state.solve)
   const reset = usePreferences((state) => state.resetProgress)
@@ -171,7 +173,7 @@ export function Playground() {
           </Button>
         </div>
         <p className="text-xs text-secondary">
-          {t("currentMachine", { name: machine.name })}
+          {t("currentMachine", { name: machineName(machine) })}
         </p>
         {result && (
           <CheckResult result={result} hidden={problem.hidden.length} />

@@ -486,7 +486,7 @@ Preserve the current machine and workspace when switching languages.
 | Usage | Font |
 | --- | --- |
 | English UI and social preview | Onest |
-| Bangla UI | Noto Sans Bengali |
+| Bangla UI | Kalpurush |
 | Code and Latin symbols | Geist Mono |
 | Mathematical notation | Math-capable system fallback |
 
@@ -2259,7 +2259,7 @@ enabling those scripts.
 - [x] Initialize shadcn/ui.
 - [x] Match DevKit's styling conventions.
 - [x] Configure Onest and Geist Mono.
-- [x] Configure Noto Sans Bengali.
+- [x] Configure Kalpurush for Bengali text.
 - [x] Configure next-themes.
 - [x] Configure next-intl.
 - [x] Implement locale routing.

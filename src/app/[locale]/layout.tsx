@@ -69,7 +69,8 @@ export default async function LocaleLayout({
       <head>
         <ThemeScript />
       </head>
-      <body>
+      {/* Browser extensions can add cz-shortcut-listen to body before hydration. */}
+      <body suppressHydrationWarning>
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>

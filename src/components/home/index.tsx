@@ -1,5 +1,6 @@
 import { Header } from "@/components/common/header"
 import { JsonLd } from "@/components/common/json-ld"
+import { Reveal } from "@/components/common/reveal"
 import { ScrollTo } from "@/components/common/scroll-to"
 import { SiteFooter } from "@/components/common/site-footer"
 import { ArrowRight } from "@/components/icons"
@@ -36,7 +37,7 @@ const tools = [
 const sectionTitle =
   "text-balance text-3xl font-medium tracking-tight sm:text-4xl"
 const split =
-  "home-width grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-[5fr_7fr] lg:gap-16"
+  "home-width grid items-center gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16"
 const textLink =
   "inline-flex min-h-11 items-center gap-2 text-sm font-medium text-accent underline-offset-4 hover:underline"
 
@@ -57,7 +58,10 @@ export function Home() {
         }}
       />
       <main>
-        <section className="home-width grid items-center gap-10 pt-10 pb-16 sm:py-20 lg:min-h-[min(82svh,43rem)] lg:grid-cols-[5fr_7fr] lg:gap-16">
+        <Reveal
+          as="section"
+          className="home-width grid items-center gap-10 pt-10 pb-16 sm:py-20 lg:min-h-[min(82svh,43rem)] lg:grid-cols-[5fr_7fr] lg:gap-16"
+        >
           <div>
             <h1 className="text-[clamp(2rem,9vw,3.5rem)] leading-[1.06] font-medium tracking-[-0.015em] lg:text-[clamp(2.5rem,4vw,3.5rem)]">
               {t("title")} <br />
@@ -87,9 +91,9 @@ export function Home() {
             </div>
           </div>
           <DfaPreview />
-        </section>
-        <section id="guide" className="border-y bg-surface">
-          <div className={split}>
+        </Reveal>
+        <section id="guide" className="border-y bg-surface py-16 sm:py-24">
+          <Reveal className={split}>
             <div>
               <h2 className={sectionTitle}>{t("guide")}</h2>
               <ol className="mt-8 space-y-6">
@@ -118,42 +122,44 @@ export function Home() {
                 {t("machineCaption")}
               </figcaption>
             </figure>
-          </div>
+          </Reveal>
         </section>
 
         <section className="home-width py-16 sm:py-24">
-          <h2 className={sectionTitle}>{t("kinds")}</h2>
-          <p className="mt-4 max-w-xl leading-relaxed text-secondary">
-            {t("kindsIntro")}
-          </p>
-          <ul className="mt-10 divide-y border-y">
-            {machines.map(([type, key, slug]) => (
-              <li
-                key={key}
-                className="grid items-baseline gap-x-8 gap-y-2 py-6 md:grid-cols-[7rem_1fr_14rem] lg:grid-cols-[10rem_1fr_16rem]"
-              >
-                <h3 className="font-mono text-xl font-medium">{type}</h3>
-                <p className="max-w-xl leading-relaxed text-secondary">
-                  {t(key)}
-                </p>
-                <Link
-                  href={`/examples/${slug}`}
-                  className={`${textLink} md:justify-self-end`}
+          <Reveal>
+            <h2 className={sectionTitle}>{t("kinds")}</h2>
+            <p className="mt-4 max-w-xl leading-relaxed text-secondary">
+              {t("kindsIntro")}
+            </p>
+            <ul className="mt-10 divide-y border-y">
+              {machines.map(([type, key, slug]) => (
+                <li
+                  key={key}
+                  className="grid items-baseline gap-x-8 gap-y-2 py-6 md:grid-cols-[7rem_1fr_14rem] lg:grid-cols-[10rem_1fr_16rem]"
                 >
-                  {t(`${key}Link`)}
-                  <ArrowRight className="size-4 shrink-0" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <Link href="/examples" className={`mt-4 ${textLink}`}>
-            {t("allExamples")}
-            <ArrowRight className="size-4" />
-          </Link>
+                  <h3 className="font-mono text-xl font-medium">{type}</h3>
+                  <p className="max-w-xl leading-relaxed text-secondary">
+                    {t(key)}
+                  </p>
+                  <Link
+                    href={`/examples/${slug}`}
+                    className={`${textLink} md:justify-self-end`}
+                  >
+                    {t(`${key}Link`)}
+                    <ArrowRight className="size-4 shrink-0" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link href="/examples" className={`mt-4 ${textLink}`}>
+              {t("allExamples")}
+              <ArrowRight className="size-4" />
+            </Link>
+          </Reveal>
         </section>
 
-        <section className="border-y bg-surface">
-          <div className={split}>
+        <section className="border-y bg-surface py-16 sm:py-24">
+          <Reveal className={split}>
             <div>
               <h2 className={sectionTitle} id="practice-title">
                 {t("practiceTitle")}
@@ -163,29 +169,31 @@ export function Home() {
               </p>
             </div>
             <Practice samples={samples} />
-          </div>
+          </Reveal>
         </section>
 
         <section className="home-width py-16 sm:py-24">
-          <h2 className={sectionTitle}>{t("tools")}</h2>
-          <ul className="mt-10 grid gap-x-16 gap-y-8 md:grid-cols-2">
-            {tools.map(([key, href]) => (
-              <li key={key} className="border-t pt-4">
-                <h3>
-                  <Link
-                    className="inline-flex min-h-11 items-center gap-2 text-lg font-medium transition-colors hover:text-accent"
-                    href={href}
-                  >
-                    {t(key)}
-                    <ArrowRight className="size-4 text-accent" />
-                  </Link>
-                </h3>
-                <p className="mt-1 max-w-lg leading-relaxed text-secondary">
-                  {t(`${key}Text`)}
-                </p>
-              </li>
-            ))}
-          </ul>
+          <Reveal>
+            <h2 className={sectionTitle}>{t("tools")}</h2>
+            <ul className="mt-10 grid gap-x-16 gap-y-8 md:grid-cols-2">
+              {tools.map(([key, href]) => (
+                <li key={key} className="border-t pt-4">
+                  <h3>
+                    <Link
+                      className="inline-flex min-h-11 items-center gap-2 text-lg font-medium transition-colors hover:text-accent"
+                      href={href}
+                    >
+                      {t(key)}
+                      <ArrowRight className="size-4 text-accent" />
+                    </Link>
+                  </h3>
+                  <p className="mt-1 max-w-lg leading-relaxed text-secondary">
+                    {t(`${key}Text`)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
         </section>
       </main>
       <SiteFooter />

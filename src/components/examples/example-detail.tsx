@@ -1,6 +1,7 @@
 "use client"
 
 import { OpenMachine } from "@/components/common/open-machine"
+import { Reveal } from "@/components/common/reveal"
 import { Canvas } from "@/components/simulator/canvas"
 import { RuntimeCanvas } from "@/components/simulator/canvas/runtime"
 import { Button } from "@/components/ui/button"
@@ -34,7 +35,7 @@ export function ExampleDetail({ example }: { example: AutomataExample }) {
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="space-y-6">
-        <div className="h-80 overflow-hidden rounded-xl border bg-surface">
+        <Reveal className="h-80 overflow-hidden rounded-xl border bg-surface">
           {active?.result.steps.length ? (
             <RuntimeCanvas
               machine={example.machine}
@@ -45,14 +46,14 @@ export function ExampleDetail({ example }: { example: AutomataExample }) {
           ) : (
             <Canvas machine={example.machine} preview />
           )}
-        </div>
-        <section>
+        </Reveal>
+        <Reveal as="section">
           <h2 className="font-medium">{t("explanation")}</h2>
           <p className="mt-2 leading-relaxed text-secondary">
             {t(example.explanationKey)}
           </p>
-        </section>
-        <div className="flex flex-wrap gap-2">
+        </Reveal>
+        <Reveal className="flex flex-wrap gap-2">
           <OpenMachine
             machine={example.machine}
             name={name}
@@ -74,9 +75,9 @@ export function ExampleDetail({ example }: { example: AutomataExample }) {
           >
             {t("convert")}
           </OpenMachine>
-        </div>
+        </Reveal>
       </div>
-      <section>
+      <Reveal as="section">
         <h2 className="mb-3 font-medium">{t("tests")}</h2>
         <div className="overflow-hidden rounded-xl border bg-surface">
           <Table>
@@ -128,7 +129,7 @@ export function ExampleDetail({ example }: { example: AutomataExample }) {
             </TableBody>
           </Table>
         </div>
-      </section>
+      </Reveal>
     </div>
   )
 }

@@ -1,6 +1,7 @@
 "use client"
 
 import { OpenMachine } from "@/components/common/open-machine"
+import { Reveal } from "@/components/common/reveal"
 import {
   ChevronLeft,
   ChevronRight,
@@ -127,10 +128,10 @@ function Section({
   children: ReactNode
 }) {
   return (
-    <section className="space-y-3 rounded-xl border bg-surface p-4">
+    <Reveal as="section" className="space-y-3 rounded-xl border bg-surface p-4">
       <h3 className="text-sm font-medium">{title}</h3>
       {children}
-    </section>
+    </Reveal>
   )
 }
 
@@ -446,7 +447,7 @@ export function Converter() {
   const value = response?.ok ? response.value : null
   return (
     <div className="grid gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
-      <div className="space-y-4 lg:sticky lg:top-6 lg:self-start">
+      <Reveal className="space-y-4 lg:sticky lg:top-6 lg:self-start">
         <div className="grid gap-1.5">
           <Label htmlFor={id} className="text-xs font-medium text-secondary">
             {t("operation")}
@@ -503,12 +504,12 @@ export function Converter() {
         <div className="h-44 overflow-hidden rounded-xl border bg-surface">
           <Canvas machine={a} preview />
         </div>
-      </div>
+      </Reveal>
       <div className="min-w-0 space-y-4" aria-live="polite">
         {state.status === "idle" && (
-          <div className="rounded-xl border border-dashed p-10 text-center text-sm text-secondary">
+          <Reveal className="rounded-xl border border-dashed p-10 text-center text-sm text-secondary">
             {t("empty")}
-          </div>
+          </Reveal>
         )}
         {state.status === "running" && (
           <div className="flex items-center gap-2 rounded-xl border p-6 text-sm text-secondary">

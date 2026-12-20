@@ -1,5 +1,6 @@
 import { JsonLd } from "@/components/common/json-ld"
 import { PageShell } from "@/components/common/page-shell"
+import { Reveal } from "@/components/common/reveal"
 import { Config, siteUrl } from "@/config"
 import { pageMetadata } from "@/config/metadata"
 import { getTranslations, setRequestLocale } from "next-intl/server"
@@ -36,19 +37,19 @@ export default async function Page({ params }: Props) {
         }}
       />
       <div className="grid max-w-3xl gap-8">
-        <section>
+        <Reveal as="section">
           <h2 className="font-medium">{t("featuresTitle")}</h2>
           <ul className="mt-2 list-disc space-y-1.5 ps-5 text-secondary">
             {(t.raw("features") as string[]).map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
-        </section>
-        <section>
+        </Reveal>
+        <Reveal as="section">
           <h2 className="font-medium">{t("privacyTitle")}</h2>
           <p className="mt-2 leading-relaxed text-secondary">{t("privacy")}</p>
-        </section>
-        <p className="text-sm text-secondary">
+        </Reveal>
+        <Reveal className="text-sm text-secondary">
           {t("author", { name: Config.author.name })}{" "}
           <a
             href={Config.social.github}
@@ -56,7 +57,7 @@ export default async function Page({ params }: Props) {
           >
             {t("source")}
           </a>
-        </p>
+        </Reveal>
       </div>
     </PageShell>
   )

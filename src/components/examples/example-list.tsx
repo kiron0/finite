@@ -1,5 +1,6 @@
 "use client"
 
+import { Reveal } from "@/components/common/reveal"
 import { Canvas } from "@/components/simulator/canvas"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { library, type AutomataExample } from "@/data/examples/library"
@@ -23,7 +24,7 @@ export function ExampleList() {
     <div className="space-y-6">
       <ToggleGroup
         aria-label={t("filter")}
-        className="w-fit max-w-full"
+        className="reveal w-fit max-w-full"
         value={group}
         onValueChange={setGroup}
       >
@@ -59,7 +60,10 @@ function ExampleCard({ example }: { example: AutomataExample }) {
     return () => observer.disconnect()
   }, [])
   return (
-    <li className="group relative overflow-hidden rounded-xl border bg-surface transition-colors hover:border-input has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
+    <Reveal
+      as="li"
+      className="group relative overflow-hidden rounded-xl border bg-surface transition-colors hover:border-input has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+    >
       <div ref={preview} className="pointer-events-none h-36 border-b">
         {visible && <Canvas machine={example.machine} preview />}
       </div>
@@ -82,6 +86,6 @@ function ExampleCard({ example }: { example: AutomataExample }) {
         </h2>
         <p className="text-sm text-secondary">{t(example.descriptionKey)}</p>
       </div>
-    </li>
+    </Reveal>
   )
 }

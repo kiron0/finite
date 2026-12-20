@@ -36,7 +36,7 @@ const config: NextConfig = {
           {
             key: "Permissions-Policy",
             value:
-              "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+              "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
           },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
         ],

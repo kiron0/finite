@@ -1,6 +1,7 @@
 "use client"
 
 import { OpenMachine } from "@/components/common/open-machine"
+import { Reveal } from "@/components/common/reveal"
 import { CheckCircle, Circle } from "@/components/icons"
 import { Canvas } from "@/components/simulator/canvas"
 import { Button } from "@/components/ui/button"
@@ -55,7 +56,7 @@ export function Playground() {
   }
   return (
     <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
-      <div className="space-y-3">
+      <Reveal className="space-y-3">
         <div className="flex items-center justify-between text-sm">
           <span className="text-secondary">
             {t("progress", { solved, total: problems.length })}
@@ -134,9 +135,9 @@ export function Playground() {
             </li>
           ))}
         </ul>
-      </div>
+      </Reveal>
       <section className="space-y-5">
-        <div>
+        <Reveal>
           <p className="font-mono text-xs text-secondary">
             {problem.type === "epsilon-nfa"
               ? "ε-NFA"
@@ -147,7 +148,7 @@ export function Playground() {
           <p className="mt-2 leading-relaxed text-secondary">
             {t(`${key}.statement`)}
           </p>
-        </div>
+        </Reveal>
         <div className="flex flex-wrap gap-2 max-lg:[&>button]:min-h-11 max-sm:[&>button]:grow">
           <OpenMachine
             machine={{
@@ -178,7 +179,7 @@ export function Playground() {
         {result && (
           <CheckResult result={result} hidden={problem.hidden.length} />
         )}
-        <div>
+        <Reveal>
           <h3 className="text-sm font-medium">{t("samples")}</h3>
           <ul className="mt-2 flex flex-wrap gap-2">
             {problem.samples.map((sample, i) => (
@@ -197,8 +198,8 @@ export function Playground() {
               </li>
             ))}
           </ul>
-        </div>
-        <div className="space-y-2">
+        </Reveal>
+        <Reveal className="space-y-2">
           <h3 className="text-sm font-medium">{t("hints")}</h3>
           <ol className="list-decimal space-y-1 ps-5 text-sm text-secondary">
             {hintList.slice(0, hints).map((hint) => (
@@ -213,8 +214,8 @@ export function Playground() {
           >
             {t("showHint", { shown: hints, total: hintList.length })}
           </Button>
-        </div>
-        <div className="space-y-2">
+        </Reveal>
+        <Reveal className="space-y-2">
           <Button
             size="sm"
             variant="ghost"
@@ -233,7 +234,7 @@ export function Playground() {
               </div>
             </div>
           )}
-        </div>
+        </Reveal>
       </section>
     </div>
   )

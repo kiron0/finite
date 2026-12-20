@@ -1,4 +1,5 @@
 import { Brand } from "@/components/common/header"
+import { Reveal } from "@/components/common/reveal"
 import { Config } from "@/config"
 import { Link } from "@/i18n/navigation"
 import { useTranslations } from "next-intl"
@@ -15,7 +16,7 @@ const links = [
 export function SiteFooter() {
   const t = useTranslations("header")
   return (
-    <footer className="mt-auto border-t">
+    <Reveal as="footer" className="mt-auto border-t">
       <div className="home-width flex flex-col gap-6 py-8 text-sm text-secondary sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
           <Brand />
@@ -43,6 +44,6 @@ export function SiteFooter() {
           ))}
         </nav>
       </div>
-    </footer>
+    </Reveal>
   )
 }

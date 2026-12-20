@@ -1,4 +1,5 @@
 import { PageShell } from "@/components/common/page-shell"
+import { Reveal } from "@/components/common/reveal"
 import { pageMetadata } from "@/config/metadata"
 import { lessons } from "@/data/lessons"
 import { Link } from "@/i18n/navigation"
@@ -20,7 +21,7 @@ export default async function Page({ params }: Props) {
     <PageShell title={t("title")} description={t("description")}>
       <ol className="grid gap-3 sm:grid-cols-2">
         {lessons.map((lesson, index) => (
-          <li key={lesson.slug}>
+          <Reveal as="li" key={lesson.slug}>
             <Link
               href={`/learn/${lesson.slug}`}
               className="flex h-full gap-4 rounded-xl border bg-surface p-4 transition-colors hover:border-input"
@@ -37,7 +38,7 @@ export default async function Page({ params }: Props) {
                 </span>
               </span>
             </Link>
-          </li>
+          </Reveal>
         ))}
       </ol>
     </PageShell>

@@ -2,6 +2,7 @@ import { JsonLd } from "@/components/common/json-ld"
 import { MathExpression } from "@/components/common/math"
 import { OpenMachine } from "@/components/common/open-machine"
 import { PageShell } from "@/components/common/page-shell"
+import { Reveal } from "@/components/common/reveal"
 import { ArrowLeft, ArrowRight } from "@/components/icons"
 import { LessonMachine } from "@/components/learn/lesson-machine"
 import { pageMetadata } from "@/config/metadata"
@@ -80,36 +81,36 @@ export default async function Page({ params }: Props) {
           <p className="font-mono text-xs text-accent">
             {t("lesson", { number: index + 1 })}
           </p>
-          <section>
+          <Reveal as="section">
             <h2 className="font-medium">{t("definition")}</h2>
             <p className="mt-2 leading-relaxed text-secondary">
               {t(`${key}.definition`)}
             </p>
-          </section>
+          </Reveal>
           <div className="order-last space-y-8">
-            <section>
+            <Reveal as="section">
               <h2 className="font-medium">{t("notation")}</h2>
               <div className="mt-2 overflow-x-auto rounded-lg border bg-surface px-4 py-3">
                 <MathExpression source={lesson.notation} />
               </div>
-            </section>
-            <section>
+            </Reveal>
+            <Reveal as="section">
               <h2 className="font-medium">{t("steps")}</h2>
               <ol className="mt-2 list-decimal space-y-1.5 ps-5 text-secondary">
                 {list("steps").map((step) => (
                   <li key={step}>{step}</li>
                 ))}
               </ol>
-            </section>
-            <section>
+            </Reveal>
+            <Reveal as="section">
               <h2 className="font-medium">{t("mistakes")}</h2>
               <ul className="mt-2 list-disc space-y-1.5 ps-5 text-secondary">
                 {list("mistakes").map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>
-            </section>
-            <section>
+            </Reveal>
+            <Reveal as="section">
               <h2 className="font-medium">{t("practice")}</h2>
               <ul className="mt-2 list-disc space-y-1.5 ps-5 text-secondary">
                 {list("practice").map((item) => (
@@ -123,10 +124,13 @@ export default async function Page({ params }: Props) {
                 {t("playground")}
                 <ArrowRight className="size-4" />
               </Link>
-            </section>
+            </Reveal>
           </div>
         </div>
-        <aside className="space-y-3 lg:sticky lg:top-6 lg:self-start">
+        <Reveal
+          as="aside"
+          className="space-y-3 lg:sticky lg:top-6 lg:self-start"
+        >
           <h2 className="font-medium">{t("example")}</h2>
           <p className="text-sm text-secondary">{examples(example.titleKey)}</p>
           <LessonMachine slug={example.slug} initial={lesson.input} />
@@ -139,9 +143,12 @@ export default async function Page({ params }: Props) {
           >
             {t("open")}
           </OpenMachine>
-        </aside>
+        </Reveal>
       </article>
-      <nav className="mt-12 flex flex-wrap justify-between gap-4 border-t pt-6 text-sm">
+      <Reveal
+        as="nav"
+        className="mt-12 flex flex-wrap justify-between gap-4 border-t pt-6 text-sm"
+      >
         {previous ? (
           <Link
             href={`/learn/${previous.slug}`}
@@ -162,7 +169,7 @@ export default async function Page({ params }: Props) {
             <ArrowRight className="size-4" />
           </Link>
         )}
-      </nav>
+      </Reveal>
     </PageShell>
   )
 }

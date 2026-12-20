@@ -1,5 +1,6 @@
 "use client"
 
+import { Reveal } from "@/components/common/reveal"
 import {
   ChevronDown,
   Copy,
@@ -112,7 +113,7 @@ export function Projects() {
           {t("storageError")}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-2">
+      <Reveal className="flex flex-wrap items-center gap-2">
         <Input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -204,17 +205,18 @@ export function Projects() {
             </AlertDialogContent>
           </AlertDialog>
         </div>
-      </div>
+      </Reveal>
       {records === null ? (
         <p className="text-sm text-secondary">{t("loading")}</p>
       ) : shown.length === 0 ? (
-        <div className="rounded-xl border border-dashed p-10 text-center text-sm text-secondary">
+        <Reveal className="rounded-xl border border-dashed p-10 text-center text-sm text-secondary">
           {records.length ? t("noMatch") : t("empty")}
-        </div>
+        </Reveal>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((record) => (
-            <li
+            <Reveal
+              as="li"
               key={record.id}
               className={cn(
                 "flex flex-col gap-3 rounded-xl border bg-surface p-4",
@@ -342,7 +344,7 @@ export function Projects() {
                   </AlertDialogContent>
                 </AlertDialog>
               </div>
-            </li>
+            </Reveal>
           ))}
         </ul>
       )}

@@ -30,7 +30,7 @@ This review used the Unslop skill in [polish mode](https://heydamir.design/unslo
 
 ### Verification
 
-Chrome checks covered English and Bangla, light and dark themes, and widths of 320, 390, 768, 1024 and 1366 px. The homepage tests check tab and social titles, binary input, empty and invalid strings, playback, guide focus and exercise scoring.
+Chrome checks covered English and Bangla, light and dark themes, and widths of 320, 390, 768, 1024 and 1366 px. The homepage tests check tab and social titles, sample selection, playback, guide focus and exercise scoring.
 
 ## Earlier simulator review
 

@@ -10,22 +10,17 @@ import {
 import { RuntimeCanvas } from "@/components/simulator/canvas/runtime"
 import { usePlayback } from "@/components/simulator/simulation/use-playback"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { endsInOne } from "@/data/examples/dfa"
 import { useKeptState } from "@/hooks/use-kept-state"
 import { simulate } from "@/lib/automata/engine/simulate"
 import { useTranslations } from "next-intl"
-import { useId, useMemo } from "react"
+import { useMemo } from "react"
 
 export function DfaPreview() {
   const t = useTranslations("simulator")
   const home = useTranslations("home")
   const [input, setInput] = useKeptState("home.input", "101")
-  const id = useId()
-  const result = useMemo(
-    () => (/^[01]*$/.test(input) ? simulate(endsInOne, input) : null),
-    [input],
-  )
+  const result = useMemo(() => simulate(endsInOne, input), [input])
   const { seek, toggle, position, last, playing } = usePlayback(result)
   const done = last === position
   const label = done ? home("replay") : playing ? t("pause") : t("play")
@@ -56,46 +51,22 @@ export function DfaPreview() {
         </div>
       </div>
       <div className="grid h-52 items-stretch sm:h-64">
-        {result ? (
-          <RuntimeCanvas
-            machine={endsInOne}
-            result={result}
-            position={position}
-            preview
-          />
-        ) : (
-          <p id={id} role="alert" className="place-self-center text-danger">
-            {home("invalid")}
-          </p>
-        )}
+        <RuntimeCanvas
+          machine={endsInOne}
+          result={result}
+          position={position}
+          preview
+        />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-        <label className="flex min-w-0 items-center gap-2 text-sm text-secondary max-sm:basis-full">
-          <span className="shrink-0">{home("binary")}</span>
-          <Input
-            className="h-11 font-mono text-foreground shadow-none sm:w-28"
-            inputMode="numeric"
-            autoComplete="off"
-            value={input}
-            maxLength={64}
-            placeholder="ε"
-            aria-invalid={!result}
-            aria-describedby={result ? undefined : id}
-            onChange={(event) => setInput(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && last) toggle()
-            }}
-          />
-        </label>
         <div className="text-sm font-medium" role="status">
-          {result &&
-            (done ? (
-              <span className={result.accepted ? "text-accent" : "text-danger"}>
-                {t(result.accepted ? "accepted" : "rejected")}
-              </span>
-            ) : (
-              t("trace", { position, total: last })
-            ))}
+          {done ? (
+            <span className={result.accepted ? "text-accent" : "text-danger"}>
+              {t(result.accepted ? "accepted" : "rejected")}
+            </span>
+          ) : (
+            t("trace", { position, total: last })
+          )}
         </div>
         <div className="flex items-center gap-1 max-sm:[&>button]:size-11">
           <Button
@@ -107,13 +78,7 @@ export function DfaPreview() {
           >
             <ArrowLeft />
           </Button>
-          <Button
-            size="icon"
-            disabled={!last}
-            aria-label={label}
-            title={label}
-            onClick={toggle}
-          >
+          <Button size="icon" aria-label={label} title={label} onClick={toggle}>
             {done ? <RotateCcw /> : playing ? <Pause /> : <Play />}
           </Button>
           <Button

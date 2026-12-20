@@ -1,6 +1,5 @@
 import { JsonLd } from "@/components/common/json-ld"
 import { MathExpression } from "@/components/common/math"
-import { OpenMachine } from "@/components/common/open-machine"
 import { PageShell } from "@/components/common/page-shell"
 import { Reveal } from "@/components/common/reveal"
 import { ArrowLeft, ArrowRight } from "@/components/icons"
@@ -75,7 +74,7 @@ export default async function Page({ params }: Props) {
           about: "Theory of Computation",
         }}
       />
-      <article className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
+      <article className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
         <div className="max-lg:contents lg:space-y-8">
           <p className="font-mono text-xs text-accent">
             {t("lesson", { number: index + 1 })}
@@ -128,20 +127,15 @@ export default async function Page({ params }: Props) {
         </div>
         <Reveal
           as="aside"
-          className="space-y-3 lg:sticky lg:top-6 lg:self-start"
+          className="space-y-3 lg:top-20 lg:self-start lg:[@media(min-height:36rem)]:sticky"
         >
           <h2 className="font-medium">{t("example")}</h2>
           <p className="text-sm text-secondary">{examples(example.titleKey)}</p>
-          <LessonMachine slug={example.slug} initial={lesson.input} />
-          <OpenMachine
-            machine={example.machine}
-            name={examples(example.titleKey)}
-            input={lesson.input}
-            variant="default"
-            size="sm"
-          >
-            {t("open")}
-          </OpenMachine>
+          <LessonMachine
+            lesson={slug}
+            slug={example.slug}
+            initial={lesson.input}
+          />
         </Reveal>
       </article>
       <Reveal

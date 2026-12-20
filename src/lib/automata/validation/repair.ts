@@ -16,7 +16,7 @@ export function previewRepair(
           edge.id !== id &&
           edge.from === transition.from &&
           edge.to === transition.to &&
-          edge.symbol === transition.symbol,
+          edge.symbol?.normalize("NFC") === transition.symbol?.normalize("NFC"),
       )
     )
       return null

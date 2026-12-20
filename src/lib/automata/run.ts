@@ -15,6 +15,8 @@ import {
   subsetConstruction,
   type ProductOperation,
 } from "./algorithms"
+import { validateMachine } from "./validation"
+import { automatonSchema } from "./validation/schema"
 
 export type AlgorithmRequest =
   | { op: "subset"; machine: Automaton }
@@ -36,17 +38,26 @@ export type AlgorithmRequest =
 
 export type AlgorithmResponse =
   | { ok: true; value: unknown }
-  | { ok: false; error: "limit" | "determinism" | "unknown" }
+  | { ok: false; error: "limit" | "determinism" | "invalid" | "unknown" }
 
 export function runAlgorithm(request: AlgorithmRequest): AlgorithmResponse {
   try {
+    const inputs =
+      "other" in request ? [request.machine, request.other] : [request.machine]
+    if (
+      inputs.some(
+        (machine) =>
+          !validateMachine(machine, { strict: false, tokenMode: true }).isValid,
+      )
+    )
+      return { ok: false, error: "invalid" }
     const value = (() => {
       switch (request.op) {
         case "subset":
         case "epsilon-to-dfa":
-          return subsetConstruction(request.machine)
+          return subsetConstruction(request.machine, { limit: 500 })
         case "remove-epsilon":
-          return removeEpsilon(request.machine)
+          return removeEpsilon(request.machine, 5000)
         case "minimize":
           return minimizeDfa(request.machine)
         case "equivalence":
@@ -70,6 +81,8 @@ export function runAlgorithm(request: AlgorithmRequest): AlgorithmResponse {
           }
       }
     })()
+    if ("machine" in value && !automatonSchema.safeParse(value.machine).success)
+      return { ok: false, error: "limit" }
     return { ok: true, value }
   } catch (error) {
     if (error instanceof LimitError) return { ok: false, error: "limit" }

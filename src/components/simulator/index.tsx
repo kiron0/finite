@@ -52,6 +52,7 @@ import {
 } from "@/components/ui/select"
 import { Slider } from "@/components/ui/slider"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { examples } from "@/data/examples"
 import { useAutoSave } from "@/hooks/use-auto-save"
 import { useKeptState } from "@/hooks/use-kept-state"
 import { useMachineName } from "@/hooks/use-machine-name"
@@ -146,7 +147,6 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
   const strict = useMachineStore((state) => state.strict)
   const setName = useMachineStore((state) => state.setName)
   const load = useMachineStore((state) => state.load)
-  const setProject = useMachineStore((state) => state.setProject)
   const undo = useMachineStore((state) => state.undo)
   const redo = useMachineStore((state) => state.redo)
   const canUndo = useMachineStore((state) => state.past.length > 0)
@@ -230,12 +230,12 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
       ? validateInput(input, machine.alphabet, { mode })
       : null
   const blocker = report.errors[0]
-  const verdict = !step
-    ? "invalid"
-    : !atEnd
-      ? null
-      : result?.status === "limit-exceeded"
-        ? "limit-exceeded"
+  const verdict = !atEnd
+    ? null
+    : result?.status === "limit-exceeded"
+      ? "limit-exceeded"
+      : !step
+        ? "invalid"
         : result?.accepted
           ? "accepted"
           : "rejected"
@@ -256,8 +256,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
   useEffect(() => {
     const store = useMachineStore.getState()
     if (!type || store.machine.type === type) return
-    store.setProject(null)
-    store.loadExample(type)
+    store.load(examples[type], null, type === "epsilon-nfa" ? "111" : "101")
   }, [type])
   const save = useAutoSave()
   const setPalette = useEditorStore((state) => state.setPaletteOpen)
@@ -326,8 +325,9 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
     }
     if (mod && key === "s") {
       event.preventDefault()
-      save.saveNow()
-      flash(t("savedNow"))
+      void save.saveNow().then((saved) => {
+        if (saved) flash(t("savedNow"))
+      })
       return
     }
     if (
@@ -419,7 +419,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
       className="workspace flex h-dvh flex-col overflow-hidden"
       aria-label={t("title")}
     >
-      <header className="grid shrink-0 grid-cols-[auto_1fr_auto] items-center gap-2 border-b bg-background px-3 pt-2 pb-3 min-[30rem]:flex min-[30rem]:py-2 min-[30rem]:max-sm:gap-x-1 min-[30rem]:max-sm:px-2 sm:h-14 sm:py-0">
+      <header className="relative grid shrink-0 grid-cols-[auto_1fr_auto] items-center gap-2 border-b bg-background px-3 pt-2 pb-3 min-[30rem]:flex min-[30rem]:py-2 min-[30rem]:max-sm:gap-x-1 min-[30rem]:max-sm:px-2 sm:h-14 sm:py-0">
         <div className="contents min-w-0 flex-1 items-center gap-2 min-[30rem]:flex sm:gap-1">
           <h1 className="sr-only">{t("title")}</h1>
           <Brand />
@@ -446,13 +446,17 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
           <Input
             value={machineName(machine)}
             onChange={(event) => setName(event.target.value)}
-            maxLength={120}
+            maxLength={1024}
             aria-label={t("projectName")}
             className="hidden h-8 max-w-56 min-w-0 flex-1 truncate border-transparent bg-transparent! px-2 font-medium shadow-none hover:border-input md:block"
           />
           <span
             role="status"
-            className="hidden shrink-0 items-center gap-1 text-xs text-secondary md:inline-flex"
+            className={cn(
+              "hidden shrink-0 items-center gap-1 text-xs text-secondary md:inline-flex",
+              (save.status === "failed" || save.status === "unavailable") &&
+                "max-md:absolute max-md:top-full max-md:left-1/2 max-md:z-20 max-md:mt-1 max-md:inline-flex max-md:-translate-x-1/2 max-md:rounded-lg max-md:border max-md:bg-surface max-md:px-2 max-md:py-1 max-md:whitespace-nowrap",
+            )}
           >
             {save.status === "saving" && (
               <Loader className="size-3.5 animate-spin" />
@@ -1010,7 +1014,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
       {save.status === "conflict" && (
         <div
           role="alert"
-          className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 flex-wrap items-center gap-3 rounded-lg border bg-surface px-4 py-3 text-sm shadow-lg"
+          className="fixed bottom-4 left-1/2 z-40 flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 flex-wrap items-center gap-3 rounded-lg border bg-surface px-4 py-3 text-sm shadow-lg"
         >
           <span>{t("conflict")}</span>
           <Button size="sm" variant="outline" onClick={save.takeTheirs}>
@@ -1046,8 +1050,7 @@ export function Simulator({ type }: { type?: Automaton["type"] } = {}) {
             <AlertDialogAction
               onClick={() => {
                 if (!shared) return
-                setProject(null)
-                load(shared)
+                load(shared, null)
                 setShared(null)
               }}
             >

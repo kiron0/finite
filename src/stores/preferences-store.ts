@@ -2,6 +2,7 @@
 
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
+import { browserStorage } from "./storage"
 
 type Store = {
   pathEditor: boolean
@@ -46,7 +47,36 @@ export const usePreferences = create<Store>()(
     }),
     {
       name: "finit-preferences-v1",
-      storage: createJSONStorage(() => localStorage),
+      merge: (persisted, current) => {
+        const saved = persisted as Partial<Store> | undefined
+        if (!saved) return current
+        const next = { ...current }
+        for (const key of [
+          "pathEditor",
+          "machineEditor",
+          "analysisOpen",
+          "grid",
+          "snap",
+          "minimap",
+        ] as const) {
+          if (typeof saved[key] === "boolean") next[key] = saved[key]
+        }
+        if (
+          typeof saved.speed === "number" &&
+          Number.isFinite(saved.speed) &&
+          saved.speed > 0
+        )
+          next.speed = saved.speed
+        if (saved.progress && typeof saved.progress === "object") {
+          next.progress = Object.fromEntries(
+            Object.entries(saved.progress).filter(
+              ([, value]) => value === true,
+            ),
+          )
+        }
+        return next
+      },
+      storage: createJSONStorage(() => browserStorage("localStorage")),
     },
   ),
 )

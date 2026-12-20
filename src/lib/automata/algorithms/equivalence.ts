@@ -17,7 +17,7 @@ export function equivalence(a: Automaton, b: Automaton): EquivalenceResult {
     const inB = right.accept.has(pair[1])
     if (inA === inB) return
     acceptedBy = inA ? "first" : "second"
-    counterexample = word
+    counterexample = word()
     return true
   })
   return {
@@ -33,7 +33,7 @@ export function inclusion(a: Automaton, b: Automaton) {
   let counterexample: string[] | null = null
   pairSearch(a, b, (pair, word, [left, right]) => {
     if (left.accept.has(pair[0]) && !right.accept.has(pair[1])) {
-      counterexample = word
+      counterexample = word()
       return true
     }
   })

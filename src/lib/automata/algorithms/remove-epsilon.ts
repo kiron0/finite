@@ -5,6 +5,7 @@ import {
   closure,
   indexOf,
   labelMap,
+  LimitError,
   move,
   setLabel,
   sortedIds,
@@ -35,7 +36,7 @@ function epsilonClosureTable(source: Automaton): ClosureRow[] {
   })
 }
 
-export function removeEpsilon(source: Automaton) {
+export function removeEpsilon(source: Automaton, transitionLimit = Infinity) {
   const index = indexOf(source)
   const alphabet = alphabetOf(source)
   const table = epsilonClosureTable(source)
@@ -46,13 +47,15 @@ export function removeEpsilon(source: Automaton) {
     for (const symbol of alphabet) {
       const targets = closure(move(reach, symbol, index), index)
       for (const target of source.states)
-        if (targets.has(target.id))
+        if (targets.has(target.id)) {
+          if (transitions.length >= transitionLimit) throw new LimitError()
           transitions.push({
-            id: `${state.id}-${symbol}-${target.id}`,
+            id: `t${transitions.length}`,
             from: state.id,
             to: target.id,
             symbol,
           })
+        }
     }
   }
   const accepting = new Set(

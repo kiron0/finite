@@ -92,7 +92,7 @@ function MachinePicker({
   const examples = useTranslations("examples")
   const id = useId()
   return (
-    <div className="grid gap-1.5">
+    <div className="grid grid-cols-1 gap-1.5">
       <Label htmlFor={id} className="text-xs font-medium text-secondary">
         {label}
       </Label>
@@ -100,7 +100,10 @@ function MachinePicker({
         <SelectTrigger id={id} className="w-full">
           <SelectValue />
         </SelectTrigger>
-        <SelectContent position="popper" className="max-h-80">
+        <SelectContent
+          position="popper"
+          className="max-h-80 max-w-[calc(100vw-1rem)] [overflow-wrap:anywhere]"
+        >
           <SelectItem value="current">
             {t("current", {
               name: machineName(current),
@@ -129,7 +132,7 @@ function Section({
 }) {
   return (
     <Reveal as="section" className="space-y-3 rounded-xl border bg-surface p-4">
-      <h3 className="text-sm font-medium">{title}</h3>
+      <h2 className="text-sm font-medium">{title}</h2>
       {children}
     </Reveal>
   )
@@ -371,13 +374,16 @@ function Trace({
 }) {
   const t = useTranslations("converter")
   const result = simulate(machine, word, { strict: false })
+  const sim = useTranslations("simulator")
   const labels = new Map(machine.states.map((state) => [state.id, state.label]))
   return (
     <div className="rounded-lg border p-3">
       <p className="text-sm font-medium">
         {title}:{" "}
         <span className={result.accepted ? "text-accent" : "text-danger"}>
-          {t(result.accepted ? "accepted" : "rejected")}
+          {result.status === "limit-exceeded"
+            ? sim("limit-exceeded")
+            : t(result.accepted ? "accepted" : "rejected")}
         </span>
       </p>
       <ol className="mt-2 space-y-0.5 font-mono text-xs text-secondary">
@@ -412,14 +418,10 @@ export function Converter() {
     nfa: "subset",
     "epsilon-nfa": "remove-epsilon",
   }
-  const operation =
-    chosenOperation ?? (fresh ? "subset" : defaults[current.type])
-  const first =
-    chosenMachine ??
-    (fresh && operation === "subset" ? "nfa-ends-in-01" : "current")
+  const first = chosenMachine ?? (fresh ? "nfa-ends-in-01" : "current")
   const [second, setSecond] = useKeptState("converter.second", library[2].slug)
   const { state, run, stop } = useAlgorithm()
-  const pick = (value: string) => {
+  function pick(value: string) {
     const example = library.find((entry) => entry.slug === value)
     return example
       ? { ...example.machine, name: exampleText(example.titleKey) }
@@ -427,6 +429,7 @@ export function Converter() {
   }
   const a = pick(first)
   const b = pick(second)
+  const operation = chosenOperation ?? defaults[a.type]
   const id = useId()
   function request(): AlgorithmRequest {
     switch (operation) {
@@ -446,15 +449,19 @@ export function Converter() {
   const response = state.status === "done" ? state.response : null
   const value = response?.ok ? response.value : null
   return (
-    <div className="grid gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
-      <Reveal className="space-y-4 lg:sticky lg:top-6 lg:self-start">
-        <div className="grid gap-1.5">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
+      <Reveal className="min-w-0 space-y-4 lg:top-20 lg:self-start lg:[@media(min-height:44rem)]:sticky">
+        <div className="grid grid-cols-1 gap-1.5">
           <Label htmlFor={id} className="text-xs font-medium text-secondary">
             {t("operation")}
           </Label>
           <Select
             value={operation}
-            onValueChange={(value) => setOperation(value as Operation)}
+            onValueChange={(value) => {
+              stop()
+              setFirst(first)
+              setOperation(value as Operation)
+            }}
           >
             <SelectTrigger id={id} className="w-full">
               <SelectValue />
@@ -472,14 +479,21 @@ export function Converter() {
         <MachinePicker
           label={t(binary.has(operation) ? "machineA" : "machine")}
           value={first}
-          onChange={setFirst}
+          onChange={(value) => {
+            stop()
+            setOperation(operation)
+            setFirst(value)
+          }}
           current={current}
         />
         {binary.has(operation) && (
           <MachinePicker
             label={t("machineB")}
             value={second}
-            onChange={setSecond}
+            onChange={(value) => {
+              stop()
+              setSecond(value)
+            }}
             current={current}
           />
         )}
@@ -505,7 +519,10 @@ export function Converter() {
           <Canvas machine={a} preview />
         </div>
       </Reveal>
-      <div className="min-w-0 space-y-4" aria-live="polite">
+      <div
+        className="min-w-0 space-y-4 [overflow-wrap:anywhere]"
+        aria-live="polite"
+      >
         {state.status === "idle" && (
           <Reveal className="rounded-xl border border-dashed p-10 text-center text-sm text-secondary">
             {t("empty")}

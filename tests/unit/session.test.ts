@@ -13,8 +13,7 @@ function storage() {
 }
 const session = storage()
 const local = storage()
-vi.stubGlobal("sessionStorage", session)
-vi.stubGlobal("localStorage", local)
+vi.stubGlobal("window", { sessionStorage: session, localStorage: local })
 const { useMachineStore: store } = await import("@/stores/machine-store")
 const { usePreferences: preferences } =
   await import("@/stores/preferences-store")
@@ -172,6 +171,41 @@ test("load distinguishes omitted, cleared and replaced project ids", () => {
   expect(current().projectId).toBe("next")
 })
 
+test.each(["b", null])(
+  "opening document %s isolates history and input",
+  (id) => {
+    current().load(endsInOne, "a", "011")
+    current().setName("First")
+    current().setType("nfa")
+    current().undo()
+    current().load(examples.nfa, id)
+    current().undo()
+    current().redo()
+    expect(current()).toMatchObject({
+      machine: examples.nfa,
+      projectId: id,
+      input: "",
+      past: [],
+      future: [],
+    })
+  },
+)
+
+test("an older save finishing keeps newer edits dirty across reloads", async () => {
+  current().load(endsInOne, "a", "1", "old")
+  current().setName("First")
+  const revision = current().layoutRevision
+  current().setName("Second")
+  current().markSaved("new", revision)
+  expect(current().savedRevision).toBeLessThan(current().layoutRevision)
+  const saved = JSON.parse(session.getItem("finit-editor-v1")!).state
+  store.setState(store.getInitialState(), true)
+  await restore(saved)
+  expect(current().projectVersion).toBe("new")
+  expect(current().machine.name).toBe("Second")
+  expect(current().savedRevision).toBeLessThan(current().layoutRevision)
+})
+
 test("selection changes are ordered and identical selections avoid redundant notifications", () => {
   const listener = vi.fn()
   const unsubscribe = editor.subscribe(listener)
@@ -218,6 +252,39 @@ test("only practice identity survives the editor session", async () => {
   expect(editor.getState()).toMatchObject({
     practiceId: null,
     practiceMachine: null,
+  })
+})
+
+test("corrupt practice and preference records cannot replace actions or break progress", async () => {
+  local.setItem(
+    "finit-preferences-v1",
+    JSON.stringify({
+      version: 0,
+      state: {
+        grid: "yes",
+        snap: true,
+        speed: -2,
+        progress: null,
+        solve: "broken",
+      },
+    }),
+  )
+  session.setItem(
+    "finit-practice-v1",
+    JSON.stringify({ version: 0, state: { practiceId: {}, setLocked: null } }),
+  )
+  await preferences.persist.rehydrate()
+  await editor.persist.rehydrate()
+  expect(preferences.getState()).toMatchObject({
+    grid: true,
+    snap: true,
+    speed: 1,
+    progress: {},
+    solve: expect.any(Function),
+  })
+  expect(editor.getState()).toMatchObject({
+    practiceId: null,
+    setLocked: expect.any(Function),
   })
 })
 

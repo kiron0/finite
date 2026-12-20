@@ -40,7 +40,7 @@ export function pairSearch(
   b: Automaton,
   visit: (
     pair: [string, string],
-    word: string[],
+    word: () => string[],
     dfa: [Dfa, Dfa],
   ) => boolean | void,
 ) {
@@ -63,15 +63,15 @@ export function pairSearch(
     while (current) {
       const entry: { from: string | null; symbol: string | null } =
         parent.get(current)!
-      if (entry.symbol !== null) word.unshift(entry.symbol)
+      if (entry.symbol !== null) word.push(entry.symbol)
       current = entry.from
     }
-    return word
+    return word.reverse()
   }
   while (queue.length) {
     const pair = queue.shift()!
     order.push(pair)
-    if (visit(pair, wordOf(pair), [left, right]) === true)
+    if (visit(pair, () => wordOf(pair), [left, right]) === true)
       return { alphabet, order, edges, left, right, stopped: pair }
     for (const symbol of alphabet) {
       const next: [string, string] = [

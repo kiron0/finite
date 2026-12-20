@@ -1,9 +1,9 @@
 "use client"
 
+import { automatonSchema } from "@/lib/automata/validation/schema"
 import {
   ConflictError,
   createProject,
-  getProject,
   saveProject,
   updateProject,
   type ProjectRecord,
@@ -15,92 +15,88 @@ export type SaveStatus =
   "idle" | "saving" | "saved" | "failed" | "conflict" | "unavailable"
 
 export function useAutoSave(delay = 800) {
-  const machine = useMachineStore((state) => state.machine)
   const layoutRevision = useMachineStore((state) => state.layoutRevision)
-  const projectId = useMachineStore((state) => state.projectId)
+  const documentRevision = useMachineStore((state) => state.documentRevision)
+  const savedRevision = useMachineStore((state) => state.savedRevision)
   const [status, setStatus] = useState<SaveStatus>("idle")
   const [conflict, setConflict] = useState<ProjectRecord | null>(null)
-  const known = useRef<string | null>(null)
-  const ready = useRef(false)
+  const queue = useRef(Promise.resolve(false))
 
-  const creating = useRef<Promise<unknown> | null>(null)
-
-  const persist = useCallback(async (force = false) => {
-    if (creating.current) await creating.current.catch(() => undefined)
-    const state = useMachineStore.getState()
-    try {
-      setStatus("saving")
-      if (!state.projectId) {
-        const pending = createProject(state.machine)
-        creating.current = pending
-        const record = await pending.finally(() => {
-          creating.current = null
-        })
-        known.current = record.updatedAt
-        useMachineStore.getState().setProject(record.id)
-      } else {
-        const record = await saveProject(
-          state.projectId,
-          state.machine,
-          force ? null : known.current,
-        )
-        known.current = record.updatedAt
+  const persist = useCallback((force = false, opening = false) => {
+    const document = useMachineStore.getState().documentRevision
+    const active = () =>
+      useMachineStore.getState().documentRevision === document
+    queue.current = queue.current.then(async () => {
+      if (!active()) return false
+      const state = useMachineStore.getState()
+      try {
+        setStatus("saving")
+        let version = state.projectVersion
+        if (opening && state.projectId) {
+          const record = await updateProject(state.projectId, {
+            openedAt: new Date().toISOString(),
+          })
+          if (!active()) return false
+          if (record && version && version !== record.updatedAt)
+            throw new ConflictError(record)
+          if (!record && version) throw new Error("project-deleted")
+          version = record?.updatedAt ?? null
+          if (record && state.layoutRevision === state.savedRevision) {
+            state.markSaved(record.updatedAt, state.layoutRevision)
+            setConflict(null)
+            setStatus("saved")
+            return true
+          }
+        }
+        if (!automatonSchema.safeParse(state.machine).success) {
+          setStatus("failed")
+          return false
+        }
+        const record = state.projectId
+          ? await saveProject(
+              state.projectId,
+              state.machine,
+              force ? null : version,
+            )
+          : await createProject(state.machine)
+        if (!active()) return false
+        if (!state.projectId) state.setProject(record.id)
+        state.markSaved(record.updatedAt, state.layoutRevision)
+        setConflict(null)
+        setStatus("saved")
+        return true
+      } catch (error) {
+        if (!active()) return false
+        if (error instanceof ConflictError) {
+          setConflict(error.current)
+          setStatus("conflict")
+        } else if (
+          error instanceof Error &&
+          error.message === "storage-unavailable"
+        ) {
+          setStatus("unavailable")
+        } else setStatus("failed")
+        return false
       }
-      state.markSaved()
-      setConflict(null)
-      setStatus("saved")
-    } catch (error) {
-      if (error instanceof ConflictError) {
-        setConflict(error.current)
-        setStatus("conflict")
-      } else if (
-        error instanceof Error &&
-        error.message === "storage-unavailable"
-      ) {
-        setStatus("unavailable")
-      } else setStatus("failed")
-    }
+    })
+    return queue.current
   }, [])
 
   useEffect(() => {
-    let cancelled = false
-    void (async () => {
-      try {
-        const id = useMachineStore.getState().projectId
-        if (id) {
-          const record = await getProject(id)
-          if (cancelled) return
-          known.current = record?.updatedAt ?? null
-          if (record)
-            await updateProject(id, { openedAt: new Date().toISOString() })
-        }
-        if (cancelled) return
-        ready.current = true
-        if (!id) await persist()
-      } catch {
-        if (!cancelled) setStatus("unavailable")
-      }
-    })()
-    return () => {
-      cancelled = true
-    }
-  }, [projectId, persist])
+    if (useMachineStore.getState().documentRevision === documentRevision)
+      void persist(false, true)
+  }, [documentRevision, persist])
 
-  const pending = useRef(false)
   useEffect(() => {
-    if (!ready.current) return
-    pending.current = true
-    const timer = window.setTimeout(() => {
-      pending.current = false
-      void persist()
-    }, delay)
+    if (layoutRevision === savedRevision) return
+    const timer = window.setTimeout(() => void persist(), delay)
     return () => window.clearTimeout(timer)
-  }, [layoutRevision, machine.name, delay, persist])
+  }, [layoutRevision, savedRevision, delay, persist])
+
   useEffect(() => {
     const flush = () => {
-      if (!pending.current) return
-      pending.current = false
-      void persist()
+      const state = useMachineStore.getState()
+      if (state.layoutRevision !== state.savedRevision) void persist()
     }
     window.addEventListener("pagehide", flush)
     return () => {
@@ -109,15 +105,24 @@ export function useAutoSave(delay = 800) {
     }
   }, [persist])
 
-  const saveNow = useCallback(() => void persist(), [persist])
+  const saveNow = useCallback(() => persist(), [persist])
   const keepMine = useCallback(() => void persist(true), [persist])
   const takeTheirs = useCallback(() => {
-    if (!conflict) return
-    known.current = conflict.updatedAt
-    useMachineStore.getState().load(conflict.machine)
+    const store = useMachineStore.getState()
+    if (!conflict || conflict.id !== store.projectId) return
+    store.load(conflict.machine, conflict.id, store.input, conflict.updatedAt)
     setConflict(null)
     setStatus("saved")
   }, [conflict])
 
-  return { status, conflict, saveNow, keepMine, takeTheirs }
+  return {
+    status:
+      status === "saved" && savedRevision !== layoutRevision
+        ? "saving"
+        : status,
+    conflict,
+    saveNow,
+    keepMine,
+    takeTheirs,
+  }
 }

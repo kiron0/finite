@@ -37,7 +37,9 @@ export function Playground() {
     "playground.selected",
     null,
   )
-  const selected = chosen ?? practiceId ?? problems[0].id
+  const problem =
+    problems.find((entry) => entry.id === (chosen ?? practiceId)) ?? problems[0]
+  const selected = problem.id
   const [hints, setHints] = useKeptState(`playground.hints.${selected}`, 0)
   const [solution, setSolution] = useKeptState(
     `playground.solution.${selected}`,
@@ -46,7 +48,6 @@ export function Playground() {
   const [result, setResult] = useState<ReturnType<
     typeof verifySolution
   > | null>(null)
-  const problem = problems.find((entry) => entry.id === selected)!
   const key = `items.${problem.id}`
   const solved = problems.filter((entry) => progress[entry.id]).length
   const hintList = t.raw(`${key}.hints`) as string[]
@@ -55,7 +56,7 @@ export function Playground() {
     setResult(null)
   }
   return (
-    <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
       <Reveal className="space-y-3">
         <div className="flex items-center justify-between text-sm">
           <span className="text-secondary">
@@ -67,7 +68,10 @@ export function Playground() {
             size="xs"
             className="text-secondary disabled:hidden max-lg:min-h-11"
             disabled={!solved}
-            onClick={reset}
+            onClick={() => {
+              reset()
+              setResult(null)
+            }}
           >
             {t("reset")}
           </Button>

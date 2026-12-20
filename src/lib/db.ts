@@ -66,6 +66,10 @@ export async function createProject(machine: Automaton, name = machine.name) {
   return record
 }
 
+function nextTimestamp(previous: string) {
+  return new Date(Math.max(Date.now(), Date.parse(previous) + 1)).toISOString()
+}
+
 export async function saveProject(
   id: string,
   machine: Automaton,
@@ -76,6 +80,7 @@ export async function saveProject(
     const current = await db.projects.get(id)
     const now = new Date().toISOString()
     if (!current) {
+      if (knownUpdatedAt) throw new Error("project-deleted")
       const record: ProjectRecord = {
         id,
         name: machine.name,
@@ -91,7 +96,12 @@ export async function saveProject(
     }
     if (knownUpdatedAt && current.updatedAt > knownUpdatedAt)
       throw new ConflictError(current)
-    const record = { ...current, name: machine.name, machine, updatedAt: now }
+    const record = {
+      ...current,
+      name: machine.name,
+      machine,
+      updatedAt: nextTimestamp(current.updatedAt),
+    }
     await db.projects.put(record)
     return record
   })
@@ -101,18 +111,18 @@ export async function updateProject(
   id: string,
   changes: Partial<Pick<ProjectRecord, "name" | "favorite" | "openedAt">>,
 ) {
-  const current = await getProject(id)
-  if (!current) return null
-  const record = {
-    ...current,
-    ...changes,
-    machine:
-      changes.name !== undefined
-        ? { ...current.machine, name: changes.name }
-        : current.machine,
-  }
-  await database().projects.put(record)
-  return record
+  const db = database()
+  return db.transaction("rw", db.projects, async () => {
+    const current = await db.projects.get(id)
+    if (!current) return null
+    const record = { ...current, ...changes }
+    if (changes.name !== undefined && changes.name !== current.name) {
+      record.machine = { ...current.machine, name: changes.name }
+      record.updatedAt = nextTimestamp(current.updatedAt)
+    }
+    await db.projects.put(record)
+    return record
+  })
 }
 
 export async function duplicateProject(id: string, suffix: string) {
@@ -120,7 +130,7 @@ export async function duplicateProject(id: string, suffix: string) {
   if (!current) return null
   return createProject(
     { ...current.machine, id: nanoid() },
-    `${current.name} ${suffix}`,
+    `${current.name.slice(0, 1023 - suffix.length).replace(/[\uD800-\uDBFF]$/, "")} ${suffix}`,
   )
 }
 

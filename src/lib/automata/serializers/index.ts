@@ -1,5 +1,6 @@
 import type { Automaton } from "@/types/automata"
 import { normalizeSymbol } from "../engine/tokenize"
+import { indexTransitions } from "../engine/transition-index"
 import { diagramLayout } from "../layout/diagram"
 import { shortLabel, stateRadius } from "../layout/geometry"
 
@@ -20,6 +21,7 @@ export interface TableRow {
 }
 
 export function transitionTable(machine: Automaton) {
+  const index = indexTransitions(machine.transitions)
   const columns: (string | null)[] = [
     ...machine.alphabet,
     ...(machine.type === "epsilon-nfa" ? [null] : []),
@@ -30,14 +32,8 @@ export function transitionTable(machine: Automaton) {
     initial: machine.initialStateId === state.id,
     accepting: state.isAccepting,
     cells: columns.map((symbol) => {
-      const edges = machine.transitions.filter(
-        (edge) =>
-          edge.from === state.id &&
-          (symbol === null
-            ? edge.symbol === null
-            : edge.symbol !== null &&
-              normalizeSymbol(edge.symbol) === normalizeSymbol(symbol)),
-      )
+      const key = symbol === null ? null : normalizeSymbol(symbol)
+      const edges = index.get(state.id)?.get(key) ?? []
       const targets = [...new Set(edges.map((edge) => edge.to))]
       return {
         symbol,
@@ -226,6 +222,9 @@ export function dotEscape(value: string) {
 }
 
 export function toDot(machine: Automaton) {
+  const states = new Set(machine.states.map((state) => state.id))
+  let start = "__start"
+  while (states.has(start)) start += "_"
   const groups = new Map<string, string[]>()
   for (const edge of machine.transitions) {
     const key = JSON.stringify([edge.from, edge.to])
@@ -235,13 +234,13 @@ export function toDot(machine: Automaton) {
     "digraph finite {",
     "  rankdir=LR;",
     '  node [shape=circle, fontname="Helvetica"];',
-    '  __start [shape=point, label=""];',
+    `  ${start} [shape=point, label=""];`,
     ...machine.states.map(
       (state) =>
         `  "${dotEscape(state.id)}" [label="${dotEscape(state.label)}"${state.isAccepting ? ", shape=doublecircle" : ""}];`,
     ),
     ...(machine.initialStateId
-      ? [`  __start -> "${dotEscape(machine.initialStateId)}";`]
+      ? [`  ${start} -> "${dotEscape(machine.initialStateId)}";`]
       : []),
     ...[...groups].map(([key, symbols]) => {
       const [from, to] = JSON.parse(key) as [string, string]

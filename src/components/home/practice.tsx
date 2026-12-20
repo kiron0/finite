@@ -3,17 +3,20 @@
 import { ArrowRight } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
+import { useKeptState } from "@/hooks/use-kept-state"
 import { Link } from "@/i18n/navigation"
 import { useTranslations } from "next-intl"
-import { useState } from "react"
 
 type Sample = { input: string; accepted: boolean }
 
 export function Practice({ samples }: { samples: Sample[] }) {
   const t = useTranslations("home")
   const simulator = useTranslations("simulator")
-  const [selected, setSelected] = useState<string[]>([])
-  const [checked, setChecked] = useState(false)
+  const [selected, setSelected] = useKeptState<string[]>(
+    "home.practice.answers",
+    [],
+  )
+  const [checked, setChecked] = useKeptState("home.practice.checked", false)
   const correct = samples.filter(
     ({ input, accepted }) => selected.includes(input) === accepted,
   ).length

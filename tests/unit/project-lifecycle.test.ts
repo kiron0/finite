@@ -23,12 +23,60 @@ test("upserts a missing project with the requested id and default metadata", asy
   expect(await db.getProject("new")).toEqual(created)
 })
 
+test("a stale tab cannot silently restore a deleted project", async () => {
+  const project = await db.createProject(endsInOne)
+  await db.deleteProject(project.id)
+  await expect(
+    db.saveProject(project.id, endsInOne, project.updatedAt),
+  ).rejects.toThrow("project-deleted")
+  expect(await db.listProjects()).toEqual([])
+})
+
 test("operations on absent records never create placeholder projects", async () => {
   expect(await db.getProject("missing")).toBeNull()
   expect(await db.duplicateProject("missing", "copy")).toBeNull()
   expect(await db.updateProject("missing", { name: "ignored" })).toBeNull()
   await db.deleteProject("missing")
   expect(await db.listProjects()).toEqual([])
+})
+
+test("renames invalidate stale saves even within the same millisecond", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] })
+  const original = await db.createProject(endsInOne)
+  await db.updateProject(original.id, { name: "Renamed" })
+  await expect(
+    db.saveProject(original.id, endsInOne, original.updatedAt),
+  ).rejects.toBeInstanceOf(db.ConflictError)
+  expect((await db.getProject(original.id))?.machine.name).toBe("Renamed")
+})
+
+test("concurrent metadata and content edits survive together", async () => {
+  const original = await db.createProject(endsInOne)
+  await Promise.all([
+    db.updateProject(original.id, { favorite: true }),
+    db.saveProject(
+      original.id,
+      { ...endsInOne, name: "Saved" },
+      original.updatedAt,
+    ),
+    db.updateProject(original.id, { openedAt: "2026-01-03T00:00:00Z" }),
+  ])
+  expect(await db.getProject(original.id)).toMatchObject({
+    favorite: true,
+    name: "Saved",
+    machine: { name: "Saved" },
+    openedAt: "2026-01-03T00:00:00Z",
+  })
+})
+
+test("copying a maximum-length name keeps both projects readable", async () => {
+  const original = await db.createProject(
+    endsInOne,
+    "x".repeat(1018) + "😀1234",
+  )
+  const copy = await db.duplicateProject(original.id, "copy")
+  expect(copy?.name).toBe("x".repeat(1018) + " copy")
+  expect(await db.listProjects()).toHaveLength(2)
 })
 
 test("sorts projects by last opening and filters invalid machine records", async () => {

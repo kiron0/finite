@@ -1,5 +1,6 @@
 import { siteUrl } from "@/config"
 import { cn } from "@/lib/utils"
+import { browserStorage } from "@/stores/storage"
 import { copyText } from "@/utils/clipboard"
 import { downloadText, fileName, svgToPng } from "@/utils/download"
 import { rememberLocale } from "@/utils/locale"
@@ -11,6 +12,40 @@ afterEach(() => {
   vi.unstubAllEnvs()
   vi.useRealTimers()
 })
+
+for (const key of ["sessionStorage", "localStorage"] as const) {
+  test(`${key} access can be denied without interrupting the current page`, () => {
+    vi.stubGlobal(
+      "window",
+      Object.defineProperty({}, key, {
+        get() {
+          throw new DOMException("Blocked", "SecurityError")
+        },
+      }),
+    )
+    const storage = browserStorage(key)
+    expect(storage.getItem("draft")).toBeNull()
+    expect(() => storage.setItem("draft", "new")).not.toThrow()
+    expect(() => storage.removeItem("draft")).not.toThrow()
+  })
+
+  test(`${key} removes only the requested record`, () => {
+    const records = new Map<string, string>()
+    vi.stubGlobal("window", {
+      [key]: {
+        getItem: (name: string) => records.get(name),
+        setItem: (name: string, value: string) => records.set(name, value),
+        removeItem: (name: string) => records.delete(name),
+      },
+    })
+    const storage = browserStorage(key)
+    storage.setItem("draft", "first")
+    storage.setItem("backup", "second")
+    storage.removeItem("draft")
+    expect(storage.getItem("draft")).toBeNull()
+    expect(storage.getItem("backup")).toBe("second")
+  })
+}
 
 test.each([
   [" My MACHINE 01 ", "my-machine-01"],
@@ -116,6 +151,13 @@ test.each([
     "preview.example",
     "https://custom.example",
   ],
+  [
+    " https://custom.example/// ",
+    undefined,
+    undefined,
+    "https://custom.example",
+  ],
+  [" ", "prod.example", undefined, "https://prod.example"],
   [undefined, "prod.example", "preview.example", "https://prod.example"],
   [undefined, undefined, "preview.example", "https://preview.example"],
   [undefined, undefined, undefined, "http://localhost:3000"],

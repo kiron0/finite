@@ -2,6 +2,7 @@
 
 import { OpenMachine } from "@/components/common/open-machine"
 import { Reveal } from "@/components/common/reveal"
+import { ArrowRight } from "@/components/icons"
 import { Canvas } from "@/components/simulator/canvas"
 import { RuntimeCanvas } from "@/components/simulator/canvas/runtime"
 import { Button } from "@/components/ui/button"
@@ -14,14 +15,19 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import type { AutomataExample } from "@/data/examples/library"
+import { keep, useKeptState } from "@/hooks/use-kept-state"
+import { useRouter } from "@/i18n/navigation"
 import { simulate } from "@/lib/automata/engine/simulate"
 import { cn } from "@/lib/utils"
 import { useTranslations } from "next-intl"
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
 
 export function ExampleDetail({ example }: { example: AutomataExample }) {
   const t = useTranslations("examples")
-  const [selected, setSelected] = useState<number | null>(null)
+  const [selected, setSelected] = useKeptState<number | null>(
+    `example.${example.slug}.test`,
+    null,
+  )
   const rows = useMemo(
     () =>
       example.testCases.map((test) => {
@@ -32,8 +38,9 @@ export function ExampleDetail({ example }: { example: AutomataExample }) {
   )
   const active = selected === null ? null : rows[selected]
   const name = t(example.titleKey)
+  const router = useRouter()
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="space-y-6">
         <Reveal className="h-80 overflow-hidden rounded-xl border bg-surface">
           {active?.result.steps.length ? (
@@ -53,7 +60,7 @@ export function ExampleDetail({ example }: { example: AutomataExample }) {
             {t(example.explanationKey)}
           </p>
         </Reveal>
-        <Reveal className="flex flex-wrap gap-2">
+        <Reveal className="flex flex-wrap gap-2 max-sm:[&>button]:grow">
           <OpenMachine
             machine={example.machine}
             name={name}
@@ -67,19 +74,22 @@ export function ExampleDetail({ example }: { example: AutomataExample }) {
           >
             {t("open")}
           </OpenMachine>
-          <OpenMachine
-            machine={example.machine}
-            name={name}
-            href="/converter"
+          <Button
             size="default"
+            onClick={() => {
+              keep("converter.first", example.slug)
+              keep("converter.operation", null)
+              router.push("/converter")
+            }}
           >
             {t("convert")}
-          </OpenMachine>
+            <ArrowRight />
+          </Button>
         </Reveal>
       </div>
       <Reveal as="section">
         <h2 className="mb-3 font-medium">{t("tests")}</h2>
-        <div className="overflow-hidden rounded-xl border bg-surface">
+        <div className="overflow-x-auto rounded-xl border bg-surface max-sm:[&_td]:px-1.5 max-sm:[&_th]:px-1.5">
           <Table>
             <TableHeader className="text-xs">
               <TableRow className="border-b">

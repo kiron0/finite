@@ -28,6 +28,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
+import { examples } from "@/data/examples"
 import { useMachineName } from "@/hooks/use-machine-name"
 import { useRouter } from "@/i18n/navigation"
 import { blankMachine } from "@/lib/automata/edit"
@@ -92,9 +93,13 @@ export function Projects() {
       setError(true)
     }
   }
+  function closeDeleted(id?: string) {
+    const store = useMachineStore.getState()
+    if (store.projectId && (!id || id === store.projectId))
+      store.load(examples.dfa, null, "101")
+  }
   function open(record: ProjectRecord) {
-    load(record.machine, record.id)
-    void updateProject(record.id, { openedAt: new Date().toISOString() })
+    load(record.machine, record.id, "", record.updatedAt)
     router.push("/simulator")
   }
   const shown = (records ?? [])
@@ -195,7 +200,7 @@ export function Projects() {
                   onClick={() =>
                     void run(async () => {
                       await deleteAllProjects()
-                      useMachineStore.getState().setProject(null)
+                      closeDeleted()
                     })
                   }
                 >
@@ -226,7 +231,13 @@ export function Projects() {
               <div className="flex items-start gap-2">
                 {renaming === record.id ? (
                   <form
-                    className="flex-1"
+                    className="min-w-0 flex-1"
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") {
+                        event.preventDefault()
+                        setRenaming(null)
+                      }
+                    }}
                     onSubmit={(event) => {
                       event.preventDefault()
                       const name = String(
@@ -234,11 +245,29 @@ export function Projects() {
                       ).trim()
                       setRenaming(null)
                       if (name && name !== record.name)
-                        void run(() => updateProject(record.id, { name }))
+                        void run(async () => {
+                          const updated = await updateProject(record.id, {
+                            name,
+                          })
+                          const store = useMachineStore.getState()
+                          if (updated && store.projectId === record.id) {
+                            if (store.savedRevision === store.layoutRevision) {
+                              store.load(
+                                updated.machine,
+                                updated.id,
+                                store.input,
+                                updated.updatedAt,
+                              )
+                            } else {
+                              store.setName(updated.name)
+                            }
+                          }
+                        })
                     }}
                   >
                     <Input
                       name="name"
+                      maxLength={1024}
                       autoFocus
                       defaultValue={record.name}
                       aria-label={t("rename")}
@@ -320,7 +349,7 @@ export function Projects() {
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
-                    <AlertDialogTitle>
+                    <AlertDialogTitle className="[overflow-wrap:anywhere]">
                       {t("deleteTitle", { name: record.name })}
                     </AlertDialogTitle>
                     <AlertDialogDescription>
@@ -333,8 +362,7 @@ export function Projects() {
                         onClick={() =>
                           void run(async () => {
                             await deleteProject(record.id)
-                            if (record.id === currentId)
-                              useMachineStore.getState().setProject(null)
+                            closeDeleted(record.id)
                           })
                         }
                       >

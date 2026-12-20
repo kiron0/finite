@@ -21,9 +21,12 @@ export function PracticeBanner() {
   )
   const setPractice = useEditorStore((state) => state.setPractice)
   const solve = usePreferences((state) => state.solve)
-  const [result, setResult] = useState<ReturnType<
-    typeof verifySolution
-  > | null>(null)
+  const revision = useMachineStore((state) => state.revision)
+  const [check, setCheck] = useState<{
+    revision: number
+    result: ReturnType<typeof verifySolution>
+  } | null>(null)
+  const result = check?.revision === revision ? check.result : null
   const problem = findProblem(id)
   if (!problem) return null
   return (
@@ -46,7 +49,7 @@ export function PracticeBanner() {
               useMachineStore.getState().machine,
               problem,
             )
-            setResult(outcome)
+            setCheck({ revision, result: outcome })
             if (outcome.status === "correct") solve(problem.id)
           }}
         >

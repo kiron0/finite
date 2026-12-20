@@ -1,4 +1,5 @@
 import type { Automaton } from "@/types/automata"
+import { normalizeSymbol } from "./tokenize"
 import { indexTransitions } from "./transition-index"
 
 export interface ComputationNode {
@@ -52,7 +53,8 @@ export function computationTree(
     if (node.status === "merged") continue
     const outgoing = index.get(node.state)
     const symbol = tokens[node.inputPosition]
-    const matching = symbol === undefined ? [] : (outgoing?.get(symbol) ?? [])
+    const matching =
+      symbol === undefined ? [] : (outgoing?.get(normalizeSymbol(symbol)) ?? [])
     const epsilon =
       machine.type === "epsilon-nfa" ? (outgoing?.get(null) ?? []) : []
     if (!matching.length && !epsilon.length && node.status !== "accepting")

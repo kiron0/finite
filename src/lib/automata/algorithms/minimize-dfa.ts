@@ -1,7 +1,13 @@
 import type { Automaton, Transition } from "@/types/automata"
 import { normalizeSymbol } from "../engine/tokenize"
 import { withLayout } from "../layout"
-import { alphabetOf, DeterminismError, labelMap, setLabel } from "./shared"
+import {
+  alphabetOf,
+  DeterminismError,
+  labelMap,
+  setLabel,
+  uniqueLabels,
+} from "./shared"
 
 interface SplitStep {
   splitter: string
@@ -22,8 +28,6 @@ export interface MinimizeResult {
   completed: boolean
 }
 
-const sink = "__sink"
-
 export function minimizeDfa(source: Automaton): MinimizeResult {
   if (
     source.transitions.some((edge) => edge.symbol === null) ||
@@ -34,6 +38,8 @@ export function minimizeDfa(source: Automaton): MinimizeResult {
   const startId = source.initialStateId
   const alphabet = alphabetOf(source)
   const ids = new Set(source.states.map((state) => state.id))
+  let sink = "__sink"
+  while (ids.has(sink)) sink += "_"
   const labels = labelMap(source)
   const delta = new Map<string, Map<string, string>>()
   for (const state of source.states) delta.set(state.id, new Map())
@@ -55,7 +61,10 @@ export function minimizeDfa(source: Automaton): MinimizeResult {
       }
   if (completed) {
     delta.set(sink, new Map(alphabet.map((symbol) => [symbol, sink])))
-    labels.set(sink, "∅")
+    let label = "∅"
+    const used = new Set(labels.values())
+    while (used.has(label)) label += "′"
+    labels.set(sink, label)
   }
   const accept = new Set(
     source.states.filter((state) => state.isAccepting).map((state) => state.id),
@@ -166,12 +175,14 @@ export function minimizeDfa(source: Automaton): MinimizeResult {
     type: "dfa",
     alphabet,
     initialStateId: "m0",
-    states: partition.map((block, i) => ({
-      id: `m${i}`,
-      label: blockLabel(block),
-      isAccepting: [...block].some((id) => accept.has(id)),
-      position: { x: 0, y: 0 },
-    })),
+    states: uniqueLabels(
+      partition.map((block, i) => ({
+        id: `m${i}`,
+        label: blockLabel(block),
+        isAccepting: [...block].some((id) => accept.has(id)),
+        position: { x: 0, y: 0 },
+      })),
+    ),
     transitions,
   })
   return {
@@ -179,12 +190,11 @@ export function minimizeDfa(source: Automaton): MinimizeResult {
     mapping: [...reachable]
       .sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0))
       .map((state) => {
-        const block = partition[blockOf.get(state)!]
         return {
           state,
           label: labels.get(state) ?? state,
           block: `m${blockOf.get(state)}`,
-          blockLabel: blockLabel(block),
+          blockLabel: machine.states[blockOf.get(state)!].label,
         }
       }),
     initial,

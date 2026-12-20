@@ -6,6 +6,7 @@ import { automatonSchema } from "@/lib/automata/validation/schema"
 import type { Automaton, MachineType, Position } from "@/types/automata"
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
+import { browserStorage } from "./storage"
 
 type Entry = { machine: Automaton; semantic: boolean; input?: string }
 type Store = {
@@ -17,11 +18,18 @@ type Store = {
   future: Entry[]
   group: string | null
   projectId: string | null
+  documentRevision: number
+  projectVersion: string | null
   savedRevision: number
   layoutRevision: number
   setProject: (id: string | null) => void
-  markSaved: () => void
-  load: (machine: Automaton, projectId?: string | null) => void
+  markSaved: (version?: string, revision?: number) => void
+  load: (
+    machine: Automaton,
+    projectId?: string | null,
+    input?: string,
+    version?: string,
+  ) => void
   setName: (name: string) => void
   moveMany: (positions: ReadonlyMap<string, Position>) => void
   edit: (
@@ -60,13 +68,35 @@ export const useMachineStore = create<Store>()(
       group: null,
       projectId: null,
       savedRevision: 0,
+      documentRevision: 0,
+      projectVersion: null,
       layoutRevision: 0,
-      setProject: (projectId) => set({ projectId }),
-      markSaved: () =>
-        set((state) => ({ savedRevision: state.layoutRevision })),
-      load: (machine, projectId) => {
-        get().edit(() => machine)
-        if (projectId !== undefined) set({ projectId })
+      setProject: (projectId) => set({ projectId, projectVersion: null }),
+      markSaved: (version, revision) =>
+        set((state) => ({
+          savedRevision: revision ?? state.layoutRevision,
+          projectVersion: version ?? state.projectVersion,
+        })),
+      load: (machine, projectId, input = "", version) => {
+        if (projectId === undefined) {
+          get().edit(() => machine)
+          return
+        }
+        set((state) => ({
+          documentRevision: state.documentRevision + 1,
+          projectVersion: version ?? null,
+          machine,
+          projectId,
+          input,
+          past: [],
+          future: [],
+          group: null,
+          revision: state.revision + 1,
+          layoutRevision: state.layoutRevision + 1,
+          savedRevision: projectId
+            ? state.layoutRevision + 1
+            : state.savedRevision,
+        }))
       },
       setName: (name) =>
         get().edit((machine) => ({ ...machine, name }), false, "name"),
@@ -143,20 +173,37 @@ export const useMachineStore = create<Store>()(
     }),
     {
       name: "finit-editor-v1",
-      storage: createJSONStorage(() => sessionStorage),
-      partialize: ({ machine, input, strict, projectId }) => ({
+      storage: createJSONStorage(() => browserStorage("sessionStorage")),
+      partialize: ({
+        machine,
+        input,
+        strict,
+        projectId,
+        projectVersion,
+        layoutRevision,
+        savedRevision,
+      }) => ({
+        ...(projectVersion && {
+          projectVersion,
+          dirty: layoutRevision !== savedRevision,
+        }),
         machine,
         input,
         strict,
         projectId,
       }),
       merge: (persisted, current) => {
-        const saved = (persisted ?? {}) as Partial<Store>
+        const saved = (persisted ?? {}) as Partial<Store> & { dirty?: boolean }
         const machine = automatonSchema.safeParse(saved.machine)
         if (!machine.success) return current
         return {
           ...current,
           machine: machine.data,
+          projectVersion:
+            typeof saved.projectVersion === "string"
+              ? saved.projectVersion
+              : null,
+          savedRevision: saved.dirty === true ? -1 : 0,
           input:
             typeof saved.input === "string"
               ? saved.input.slice(0, 10000)

@@ -2,7 +2,9 @@
 
 import { ArrowRight } from "@/components/icons"
 import { Button } from "@/components/ui/button"
+import { keep } from "@/hooks/use-kept-state"
 import { useRouter } from "@/i18n/navigation"
+import { tokenize } from "@/lib/automata/engine/tokenize"
 import { useEditorStore } from "@/stores/editor-store"
 import { useMachineStore } from "@/stores/machine-store"
 import type { Automaton } from "@/types/automata"
@@ -14,7 +16,6 @@ export function OpenMachine({
   name,
   input,
   practice,
-  href = "/simulator",
   children,
   ...props
 }: {
@@ -22,7 +23,6 @@ export function OpenMachine({
   name?: string
   input?: string
   practice?: string | null
-  href?: "/simulator" | "/converter"
   children: ReactNode
 } & Omit<ComponentProps<typeof Button>, "onClick">) {
   const router = useRouter()
@@ -31,16 +31,22 @@ export function OpenMachine({
       {...props}
       onClick={() => {
         const store = useMachineStore.getState()
-        if (href === "/simulator") store.setProject(null)
         const id = nanoid()
-        store.load({
-          ...structuredClone(machine),
-          id,
-          name: name ?? machine.name,
-        })
-        if (input !== undefined) store.setInput(input)
+        store.load(
+          {
+            ...structuredClone(machine),
+            id,
+            name: name ?? machine.name,
+          },
+          null,
+          input ?? "",
+        )
+        keep(
+          "simulator.tokens",
+          machine.alphabet.some((symbol) => tokenize(symbol).length > 1),
+        )
         useEditorStore.getState().setPractice(practice ?? null, id)
-        router.push(href)
+        router.push("/simulator")
       }}
     >
       {children}

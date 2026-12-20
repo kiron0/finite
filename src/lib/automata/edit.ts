@@ -249,7 +249,7 @@ export function setCellTargets(
     present.add(edge.to)
     return true
   })
-  for (const to of targets)
+  for (const to of wanted)
     if (!present.has(to)) transitions.push({ id: nanoid(), from, to, symbol })
   return { ...machine, transitions }
 }
@@ -274,10 +274,15 @@ export function addSymbol(machine: Automaton, raw: string) {
 }
 
 export function removeSymbol(machine: Automaton, symbol: string) {
+  const key = normalizeSymbol(symbol)
   return {
     ...machine,
-    alphabet: machine.alphabet.filter((entry) => entry !== symbol),
-    transitions: machine.transitions.filter((edge) => edge.symbol !== symbol),
+    alphabet: machine.alphabet.filter(
+      (entry) => normalizeSymbol(entry) !== key,
+    ),
+    transitions: machine.transitions.filter(
+      (edge) => edge.symbol === null || normalizeSymbol(edge.symbol) !== key,
+    ),
   }
 }
 

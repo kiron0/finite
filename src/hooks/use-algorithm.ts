@@ -29,25 +29,29 @@ export function useAlgorithm() {
   const run = useCallback((request: AlgorithmRequest) => {
     const id = ++counter.current
     setState({ status: "running" })
-    if (typeof Worker === "undefined") {
-      setState({ status: "done", response: runAlgorithm(request), request })
-      return
-    }
-    worker.current ??= new Worker(
-      new URL("../workers/automata.worker.ts", import.meta.url),
-      { type: "module" },
-    )
-    worker.current.onmessage = (
-      event: MessageEvent<{ id: number; response: AlgorithmResponse }>,
-    ) => {
-      if (event.data.id !== counter.current) return
-      setState({ status: "done", response: event.data.response, request })
-    }
-    worker.current.onerror = () => {
+    const fallback = () => {
       if (id !== counter.current) return
+      worker.current?.terminate()
+      worker.current = null
       setState({ status: "done", response: runAlgorithm(request), request })
     }
-    worker.current.postMessage({ id, request })
+    if (typeof Worker === "undefined") return fallback()
+    try {
+      worker.current ??= new Worker(
+        new URL("../workers/automata.worker.ts", import.meta.url),
+        { type: "module" },
+      )
+      worker.current.onmessage = (
+        event: MessageEvent<{ id: number; response: AlgorithmResponse }>,
+      ) => {
+        if (event.data.id !== counter.current) return
+        setState({ status: "done", response: event.data.response, request })
+      }
+      worker.current.onerror = fallback
+      worker.current.postMessage({ id, request })
+    } catch {
+      fallback()
+    }
   }, [])
 
   return { state, run, stop }

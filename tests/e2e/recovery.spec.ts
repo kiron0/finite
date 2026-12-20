@@ -109,7 +109,49 @@ test("the converter still runs when workers are unavailable", async ({
   await expect(page.getByText("DFA · 3 states · 6 transitions")).toBeVisible()
 })
 
-test("simulation remains usable without IndexedDB", async ({ page }) => {
+test("a blocked worker constructor falls back on every conversion", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "Worker", {
+      value: class {
+        constructor() {
+          throw new DOMException("Worker disabled", "SecurityError")
+        }
+      },
+    })
+  })
+  await page.goto("/en/converter")
+  await page.getByRole("button", { name: "Run", exact: true }).click()
+  await expect(page.getByText("DFA · 3 states · 6 transitions")).toBeVisible()
+  await page.getByRole("combobox", { name: "Operation" }).click()
+  await page.getByRole("option", { name: "Kleene star" }).click()
+  await page.getByRole("button", { name: "Run", exact: true }).click()
+  await expect(page.getByText(/ε-NFA · 4 states/)).toBeVisible()
+})
+
+test("storage quota errors leave editing and playback usable @mobile", async ({
+  page,
+}) => {
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException("Storage full", "QuotaExceededError")
+    }
+  })
+  await page.goto("/en/examples/ends-in-1")
+  await page.getByRole("button", { name: "Open in simulator" }).click()
+  await page.getByRole("textbox", { name: "Input string" }).fill("000")
+  await expect(
+    page.getByRole("status").filter({ hasText: /^Rejected$/ }),
+  ).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test("simulation remains usable without IndexedDB @mobile", async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, "indexedDB", { value: undefined })
   })

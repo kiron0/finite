@@ -4,6 +4,7 @@ import type { Fragment } from "@/lib/automata/edit"
 import type { Position } from "@/types/automata"
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
+import { browserStorage } from "./storage"
 
 type CanvasView = {
   fit: () => void
@@ -87,7 +88,20 @@ export const useEditorStore = create<Store>()(
     }),
     {
       name: "finit-practice-v1",
-      storage: createJSONStorage(() => sessionStorage),
+      storage: createJSONStorage(() => browserStorage("sessionStorage")),
+      merge: (persisted, current) => {
+        const state = persisted as Partial<Store> | undefined
+        if (
+          typeof state?.practiceId !== "string" ||
+          typeof state.practiceMachine !== "string"
+        )
+          return current
+        return {
+          ...current,
+          practiceId: state.practiceId,
+          practiceMachine: state.practiceMachine,
+        }
+      },
       partialize: ({ practiceId, practiceMachine }) => ({
         practiceId,
         practiceMachine,

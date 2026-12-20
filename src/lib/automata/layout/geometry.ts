@@ -105,6 +105,15 @@ export function edgePath(
   }
 }
 
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" })
+
 export function shortLabel(text: string) {
-  return text.length > 10 ? text.slice(0, 9) + "…" : text
+  if (text.length <= 10) return text
+  let count = 0
+  let end = 0
+  for (const { index } of graphemes.segment(text)) {
+    if (++count === 10) end = index
+    if (count > 10) return text.slice(0, end) + "…"
+  }
+  return text
 }

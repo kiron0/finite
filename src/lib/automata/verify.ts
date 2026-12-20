@@ -2,6 +2,7 @@ import type { Automaton } from "@/types/automata"
 import { equivalence } from "./algorithms"
 import { LimitError } from "./algorithms/shared"
 import { simulate } from "./engine/simulate"
+import { normalizeSymbol } from "./engine/tokenize"
 import { validateMachine } from "./validation"
 
 export function verifySolution(
@@ -34,8 +35,9 @@ export function verifySolution(
       hiddenPassed,
       counterexample: null,
     }
+  const alphabet = new Set(problem.alphabet.map(normalizeSymbol))
   const extra = candidate.alphabet.filter(
-    (symbol) => !problem.alphabet.includes(symbol),
+    (symbol) => !alphabet.has(normalizeSymbol(symbol)),
   )
   if (extra.length)
     return {

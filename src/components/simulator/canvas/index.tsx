@@ -58,6 +58,7 @@ export function Canvas({
   const container = useRef<HTMLDivElement>(null)
   const marker = useId()
   const [exploring, setExploring] = useState(false)
+  const exitedOnTouch = useRef(false)
   const interactive = !preview && (!embedded || exploring)
   const selected = useEditorStore((state) => state.selected)
   const locked = useEditorStore((state) => state.locked)
@@ -263,7 +264,28 @@ export function Canvas({
                 variant={exploring ? "default" : "ghost"}
                 size="sm"
                 className="h-9 px-2 text-xs max-sm:h-10"
-                onClick={() => setExploring(!exploring)}
+                onPointerDown={() => {
+                  exitedOnTouch.current = false
+                }}
+                onPointerUp={(event) => {
+                  if (
+                    !exploring ||
+                    event.pointerType !== "touch" ||
+                    !event.isPrimary
+                  )
+                    return
+                  const released = document.elementFromPoint(
+                    event.clientX,
+                    event.clientY,
+                  )
+                  if (!event.currentTarget.contains(released)) return
+                  exitedOnTouch.current = true
+                  setExploring(false)
+                }}
+                onClick={(event) => {
+                  if (event.detail > 0 && exitedOnTouch.current) return
+                  setExploring(!exploring)
+                }}
               >
                 {t(exploring ? "doneExploring" : "panZoom")}
               </Button>

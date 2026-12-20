@@ -57,6 +57,37 @@ test.describe("embedded converter graph", () => {
     }
     return { button, pane, scroll, transform, drag }
   }
+
+  test("Done releases a panned graph even without a synthesized click", async ({
+    page,
+  }) => {
+    const { button, pane, drag, scroll, transform } = await openResult(
+      page,
+      "touch",
+    )
+    await button("Pan & zoom").tap()
+    await expect(pane).toHaveCSS("touch-action", "none")
+    const initial = await transform()
+    await drag()
+    await expect.poll(transform).not.toBe(initial)
+    const done = button("Done")
+    await done.evaluate((element) => {
+      element.addEventListener("touchend", (event) => event.preventDefault(), {
+        once: true,
+        passive: false,
+      })
+    })
+    await done.tap()
+    await expect(pane).toHaveCSS("touch-action", "auto")
+    await button("Pan & zoom").press("Enter")
+    await expect(pane).toHaveCSS("touch-action", "none")
+    await done.press("Space")
+    await expect(pane).toHaveCSS("touch-action", "auto")
+    const before = await scroll()
+    await drag()
+    await expect.poll(scroll).toBeGreaterThan(before + 40)
+  })
+
   for (const gesture of ["wheel", "touch"] as const) {
     test(`${gesture} over a minimized DFA scrolls the page by default`, async ({
       page,

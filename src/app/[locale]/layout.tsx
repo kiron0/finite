@@ -1,4 +1,3 @@
-import "@xyflow/react/dist/style.css"
 import "katex/dist/katex.min.css"
 import "@/styles/globals.css"
 import { Config } from "@/config"

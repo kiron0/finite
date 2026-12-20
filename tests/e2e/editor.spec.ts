@@ -97,9 +97,11 @@ test("import and export JSON", async ({ page }, info) => {
 test("keyboard workflow on the canvas", async ({ page }) => {
   await page.goto("/en/simulator")
   await page.getByRole("button", { name: "Machine", exact: true }).click()
-  await page.locator(".react-flow__pane").click({ position: { x: 40, y: 200 } })
+  await page
+    .locator("[data-canvas-pane]")
+    .click({ position: { x: 40, y: 200 } })
   await page.keyboard.press("s")
-  const rename = page.locator(".react-flow__node input")
+  const rename = page.locator("[data-state-id] input")
   await expect(rename).toBeFocused()
   await rename.fill("kb")
   await rename.press("Enter")

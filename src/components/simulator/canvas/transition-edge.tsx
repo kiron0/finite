@@ -1,115 +1,64 @@
-"use client"
+import type { Diagram } from "@/lib/automata/layout/diagram"
 
-import {
-  edgePath,
-  labelGlyph,
-  loopAngle,
-  loopPath,
-  shortLabel,
-  type Point,
-} from "@/lib/automata/layout/geometry"
-import { BaseEdge, useInternalNode, useInternalNodes } from "@xyflow/react"
-import type { Edge, EdgeProps, InternalNode } from "@xyflow/react"
-
-type EdgeData = {
-  curved: boolean
+type Props = {
+  edge: Diagram["edges"][number]
   active: boolean
-  initial: boolean
-  neighbors: string[]
-  problem: string | null
+  problem?: string
   editable: boolean
-}
-export type GraphEdge = Edge<EdgeData, "finit">
-
-const size = 56
-const none: string[] = []
-
-function centerOf(node: InternalNode | undefined): Point | null {
-  if (!node) return null
-  const { x, y } = node.internals.positionAbsolute
-  return {
-    x: x + (node.measured.width ?? node.width ?? size) / 2,
-    y: y + (node.measured.height ?? node.height ?? size) / 2,
-  }
+  marker: string
 }
 
 export function TransitionShape({
-  id,
-  source,
-  target,
-  markerEnd,
-  data,
-  label,
-}: EdgeProps<GraphEdge>) {
-  const start = centerOf(useInternalNode(source))
-  const end = centerOf(useInternalNode(target))
-  const neighbors = useInternalNodes(data?.neighbors ?? none)
-  if (!start || !end) return null
-  const full = typeof label === "string" ? label : ""
-  const shown = shortLabel(full)
-  const width = shown.length * labelGlyph
-  const active = Boolean(data?.active)
-  const problem = data?.problem ?? null
-  const geometry =
-    source === target
-      ? loopPath(
-          start,
-          loopAngle(
-            start,
-            neighbors.map(centerOf).filter((point) => point !== null),
-            Boolean(data?.initial),
-          ),
-          width,
-        )
-      : edgePath(start, end, Boolean(data?.curved), width)
-  if (!geometry) return null
-  const color = active
-    ? "var(--accent)"
-    : problem
-      ? "var(--danger)"
-      : "var(--secondary)"
+  edge,
+  active,
+  problem,
+  editable,
+  marker,
+}: Props) {
+  const { geometry, label, shown, from, to } = edge
+  const tone = active ? "accent" : problem ? "danger" : "secondary"
+  const color = "var(--" + tone + ")"
   return (
-    <>
-      <BaseEdge
-        id={id}
-        path={geometry.path}
-        markerEnd={markerEnd}
+    <g
+      data-from={from}
+      data-to={to}
+      className={editable ? "cursor-pointer" : "pointer-events-none"}
+    >
+      {(problem || label !== shown) && (
+        <title>{[label, problem].filter(Boolean).join(" — ")}</title>
+      )}
+      <path
+        d={geometry.path}
+        fill="none"
+        stroke={color}
+        strokeWidth={active ? 2.25 : 1.5}
+        strokeDasharray={problem && !active ? "5 4" : undefined}
+        markerEnd={"url(#" + marker + "-" + tone + ")"}
         className={active ? "current-edge" : undefined}
-        style={{
-          stroke: color,
-          strokeWidth: active ? 2.25 : 1.5,
-          strokeDasharray: problem && !active ? "5 4" : undefined,
-        }}
-        interactionWidth={data?.editable ? 18 : 0}
       />
+      {editable && (
+        <path
+          d={geometry.path}
+          fill="none"
+          stroke="transparent"
+          strokeWidth="18"
+        />
+      )}
       <text
-        x={geometry.label.x}
-        y={geometry.label.y}
+        x={geometry.label.x.toFixed(3)}
+        y={geometry.label.y.toFixed(3)}
         textAnchor="middle"
         dominantBaseline="central"
-        className={
-          data?.editable
-            ? "cursor-pointer font-mono select-none"
-            : "pointer-events-none font-mono select-none"
-        }
+        className="font-mono select-none"
         fontSize="15"
-        fill={
-          active
-            ? "var(--accent)"
-            : problem
-              ? "var(--danger)"
-              : "var(--foreground)"
-        }
+        fill={active || problem ? color : "var(--foreground)"}
         stroke="var(--surface)"
         strokeWidth="5"
         strokeLinejoin="round"
         paintOrder="stroke"
       >
-        {(problem || full !== shown) && (
-          <title>{[full, problem].filter(Boolean).join(" — ")}</title>
-        )}
         {shown}
       </text>
-    </>
+    </g>
   )
 }

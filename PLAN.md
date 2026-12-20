@@ -70,7 +70,7 @@ code formatting, and developer tooling.
 
 | Package | Purpose |
 | --- | --- |
-| @xyflow/react | Interactive automata canvas |
+| Native SVG and HTML | Interactive automata canvas |
 | katex | Typeset formal definitions and lesson formulas |
 | zustand | Editor and simulation state |
 | immer | Immutable state updates |
@@ -660,7 +660,7 @@ Rules:
 ## 9. Core TypeScript Models
 
 The automata engine must remain independent of React, Zustand,
-React Flow, and translation libraries.
+the canvas renderer and translation libraries.
 
 ```ts
 export type MachineType = "dfa" | "nfa" | "epsilon-nfa"
@@ -717,7 +717,7 @@ export interface AutomatonProject {
 - Generate the transition table from machine data.
 - Generate the formal definition from machine data.
 - Keep viewport, selection, playback, and hover state separate.
-- Do not store React Flow-specific objects in the core model.
+- Do not store renderer-specific objects in the core model.
 - Keep multiple symbols between the same nodes as separate
   logical transitions and group them visually.
 
@@ -725,7 +725,7 @@ export interface AutomatonProject {
 
 ## 10. Interactive Canvas
 
-Use `@xyflow/react` with custom nodes and edges.
+Use native SVG transitions and HTML states with Pointer Events.
 
 ### State Operations
 
@@ -2305,7 +2305,7 @@ Deliverable: A bilingual validation engine with actionable diagnostics.
 ### Phase 4 — Interactive Editor
 
 - [x] Build the simulator workspace.
-- [x] Integrate React Flow.
+- [x] Implement the interactive SVG canvas.
 - [x] Create custom state nodes.
 - [x] Create custom transition edges.
 - [x] Implement self-loops.

@@ -37,7 +37,7 @@ The default machine accepts binary strings ending in `1`. Type `101` in **Input 
 
 Press <kbd>?</kbd> in the simulator for keyboard shortcuts and <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd> for the command palette.
 
-The editor uses [React Flow](https://reactflow.dev/) under the [MIT license](./public/react-flow-LICENSE.txt).
+The editor uses native SVG and HTML. The interactive diagram and SVG export share the same transition geometry.
 
 ## Quick start
 

@@ -13,4 +13,4 @@ The revised homepage and simulator follow [GraphViz](https://graph.kiron.dev) an
 
 ## Verification
 
-Chrome checks covered English and Bangla at desktop and phone widths, theme switching, editing, undo and redo, invalid input, stepping and rewinding, panel resizing and path centering. The runtime checks counted nodes and edges on DFA, NFA and ε-NFA runs. The simulator and example rendered without a grid or attribution element. React Flow’s [MIT license](../public/react-flow-LICENSE.txt) ships with the site.
+Chrome checks covered English and Bangla at desktop and phone widths, theme switching, editing, undo and redo, invalid input, stepping and rewinding, panel resizing and path centering. The runtime checks counted nodes and edges on DFA, NFA and ε-NFA runs. The simulator and example rendered without a grid or attribution element.

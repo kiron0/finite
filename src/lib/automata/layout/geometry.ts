@@ -7,6 +7,12 @@ const loopDirections = [-90, -45, -135, 0, 180, 45, 135, 90].map(
   (degrees) => (degrees * Math.PI) / 180,
 )
 
+// Trigonometric results can differ in the last digit between Node and browsers.
+// Serialize SVG coordinates consistently during server rendering and hydration.
+function svgPoint({ x, y }: Point) {
+  return `${Number(x.toFixed(3))},${Number(y.toFixed(3))}`
+}
+
 function gap(a: number, b: number) {
   const difference = Math.abs(a - b) % (2 * Math.PI)
   return difference > Math.PI ? 2 * Math.PI - difference : difference
@@ -53,7 +59,7 @@ export function loopPath(center: Point, angle: number, labelWidth: number) {
     Math.abs(Math.cos(angle)) * (labelWidth / 2) +
     Math.abs(Math.sin(angle)) * 2
   return {
-    path: `M ${from.x},${from.y} C ${first.x},${first.y} ${second.x},${second.y} ${to.x},${to.y}`,
+    path: `M ${svgPoint(from)} C ${svgPoint(first)} ${svgPoint(second)} ${svgPoint(to)}`,
     label: {
       x: center.x + Math.cos(angle) * reach,
       y: center.y + Math.sin(angle) * reach,
@@ -89,7 +95,7 @@ export function edgePath(
   }
   const offset = 11 + Math.abs(nx) * (labelWidth / 2)
   return {
-    path: `M ${from.x},${from.y} Q ${control.x},${control.y} ${to.x},${to.y}`,
+    path: `M ${svgPoint(from)} Q ${svgPoint(control)} ${svgPoint(to)}`,
     label: {
       x: 0.25 * from.x + 0.5 * control.x + 0.25 * to.x + nx * offset,
       y: 0.25 * from.y + 0.5 * control.y + 0.25 * to.y + ny * offset,

@@ -2,7 +2,7 @@
 
 ## Single source of truth
 
-The machine model in `src/stores/machine-store.ts` is authoritative. The canvas, transition table, formal definition, validation, analysis and simulation are all derived from it. React Flow nodes are rebuilt from the model; only positions of nodes being dragged are held locally until the drag ends, so a drag is one history entry.
+The machine model in `src/stores/machine-store.ts` is authoritative. The canvas, transition table, formal definition, validation, analysis and simulation are all derived from it. The canvas draws transitions with native SVG and positions HTML states in the same coordinate system. During a drag, temporary positions stay local until release so each drag creates one history entry.
 
 History stores whole machine snapshots (up to 100). Edits can share a group key so typing a state name produces one undo step. Position-only edits do not increase the semantic revision, so they never reset a simulation.
 

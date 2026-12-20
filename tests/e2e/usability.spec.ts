@@ -39,14 +39,14 @@ test("examples keep keyboard focus visible and defer offscreen diagrams", async 
 }) => {
   await page.goto("/en/examples")
   const cards = page.locator("main li").filter({ has: page.locator("h2 a") })
-  await expect(cards.first().locator(".react-flow")).toBeVisible()
-  await expect(cards.last().locator(".react-flow")).toHaveCount(0)
+  await expect(cards.first().locator("[data-canvas-pane]")).toBeVisible()
+  await expect(cards.last().locator("[data-canvas-pane]")).toHaveCount(0)
   await page.getByRole("button", { name: "Bangla", exact: true }).focus()
   await page.keyboard.press("Tab")
   await expect(cards.first().getByRole("link")).toBeFocused()
   await expect(cards.first()).toHaveCSS("outline-style", "solid")
   await cards.last().scrollIntoViewIfNeeded()
-  await expect(cards.last().locator(".react-flow")).toBeVisible()
+  await expect(cards.last().locator("[data-canvas-pane]")).toBeVisible()
 })
 
 test("practice actions and lesson example come before long lists @mobile", async ({

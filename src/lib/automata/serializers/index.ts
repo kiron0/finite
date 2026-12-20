@@ -1,13 +1,7 @@
 import type { Automaton } from "@/types/automata"
 import { normalizeSymbol } from "../engine/tokenize"
-import {
-  edgePath,
-  labelGlyph,
-  loopAngle,
-  loopPath,
-  shortLabel,
-  stateRadius,
-} from "../layout/geometry"
+import { diagramLayout } from "../layout/diagram"
+import { shortLabel, stateRadius } from "../layout/geometry"
 
 export interface TableCell {
   symbol: string | null
@@ -274,55 +268,10 @@ export function toSvg(
     edge: "#5d5d65",
   },
 ) {
-  const centers = new Map(
-    machine.states.map((state) => [
-      state.id,
-      { x: state.position.x + stateRadius, y: state.position.y + stateRadius },
-    ]),
-  )
-  const groups = new Map<string, string[]>()
-  const neighbors = new Map<string, Set<string>>()
-  for (const edge of machine.transitions) {
-    if (!centers.has(edge.from) || !centers.has(edge.to)) continue
-    const key = JSON.stringify([edge.from, edge.to])
-    groups.set(key, [...(groups.get(key) ?? []), edge.symbol ?? "ε"])
-    if (edge.from !== edge.to) {
-      neighbors.set(
-        edge.from,
-        (neighbors.get(edge.from) ?? new Set()).add(edge.to),
-      )
-      neighbors.set(
-        edge.to,
-        (neighbors.get(edge.to) ?? new Set()).add(edge.from),
-      )
-    }
-  }
+  const { centers, edges } = diagramLayout(machine)
   const parts: string[] = []
   const points: { x: number; y: number }[] = []
-  for (const [key, symbols] of groups) {
-    const [from, to] = JSON.parse(key) as [string, string]
-    const label = [...new Set(symbols)].join(", ")
-    const shown = shortLabel(label)
-    const width = shown.length * labelGlyph
-    const start = centers.get(from)!
-    const geometry =
-      from === to
-        ? loopPath(
-            start,
-            loopAngle(
-              start,
-              [...(neighbors.get(from) ?? [])].map((id) => centers.get(id)!),
-              machine.initialStateId === from,
-            ),
-            width,
-          )
-        : edgePath(
-            start,
-            centers.get(to)!,
-            groups.has(JSON.stringify([to, from])),
-            width,
-          )
-    if (!geometry) continue
+  for (const { shown, geometry } of edges) {
     points.push(geometry.label)
     parts.push(
       `<path d="${geometry.path}" fill="none" stroke="${colors.edge}" stroke-width="1.5" marker-end="url(#arrow)"/>`,
